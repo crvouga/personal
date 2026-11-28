@@ -2859,6 +2859,8 @@
             "FLEET_DATABASE_PATH": "/var/lib/fleet/fleet.db",
             "FLEET_S3_PREFIX": "fleet-api/production",
             "FLEET_STARTUP_TIMEOUT_SECONDS": "60",
+            "FLEET_OWNERSHIP_RENEW_SECONDS": "60",
+            "FLEET_OWNERSHIP_EXPIRE_SECONDS": "360",
             "FLEET_LITESTREAM_BIN": "/usr/local/bin/litestream",
             "FLEET_PUBLIC_ORIGIN": "https://fleet.chrisvouga.dev",
             "FLEET_OIDC_ISSUER": "https://auth.chrisvouga.dev/realms/projects",

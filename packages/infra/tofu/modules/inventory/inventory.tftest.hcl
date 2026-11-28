@@ -157,3 +157,14 @@ run "private_caches_retired" {
     error_message = "The private caches must not be hosted or distribute Turbo credentials."
   }
 }
+
+run "fleet_api_ownership_lease_is_cheap" {
+  command = plan
+  assert {
+    condition = (
+      tonumber(one([for service in output.config.services : service if service.id == "fleet-api"]).env.FLEET_OWNERSHIP_RENEW_SECONDS) >= 60 &&
+      tonumber(one([for service in output.config.services : service if service.id == "fleet-api"]).env.FLEET_OWNERSHIP_EXPIRE_SECONDS) >= 6 * tonumber(one([for service in output.config.services : service if service.id == "fleet-api"]).env.FLEET_OWNERSHIP_RENEW_SECONDS)
+    )
+    error_message = "Each Fleet ownership renewal is a billed R2 PUT; renew at most once a minute and expire after at least six renewals."
+  }
+}
