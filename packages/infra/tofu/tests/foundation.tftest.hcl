@@ -95,6 +95,13 @@ run "complete_adoption_plan" {
     condition     = length(github_actions_secret.repository) == 31 && length(output.unavailable_repository_secrets) == 0
     error_message = "GitHub-only secrets must be adopted without a duplicate plaintext Vault input."
   }
+  assert {
+    condition = toset(keys(cloudflare_r2_bucket_lifecycle.shared)) == toset(keys(cloudflare_r2_bucket.shared)) && alltrue([for lifecycle in cloudflare_r2_bucket_lifecycle.shared :
+      length([for rule in lifecycle.rules : rule if rule.enabled && rule.conditions.prefix == "turbo-cache/" && rule.delete_objects_transition.condition.max_age == 86400]) == 1 &&
+      alltrue([for rule in lifecycle.rules : rule.delete_objects_transition == null if rule.conditions.prefix != "turbo-cache/"])
+    ])
+    error_message = "Every shared bucket must expire the retired Turborepo cache prefix after one day and delete nothing else."
+  }
 }
 
 

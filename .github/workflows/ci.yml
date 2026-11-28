@@ -446,7 +446,7 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/setup
       - name: Read optional integration credentials
-        uses: ./.github/actions/turborepo-vault-secrets
+        uses: ./.github/actions/integration-vault-secrets
         continue-on-error: true
         with:
           vault_config: dev
@@ -457,7 +457,7 @@ jobs:
           CI: "true"
           VAULT_CONFIG: dev
           VAULT_PROJECT: personal
-        run: bun run --filter @pkgs/turborepo-remote-cache smoke:secrets
+        run: bun scripts/secret-integrations.ts
   # Required merge gate: the fast lanes only. Slow lanes report in Slow checks.
   check:
     name: Check

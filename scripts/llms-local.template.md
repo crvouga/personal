@@ -89,15 +89,7 @@ them and never creates or changes them.
 
 ## Turborepo caching (local only)
 
-Turborepo remote caching is retired. The server source remains dormant at {{path:packages/turborepo-remote-cache}}. Do not configure clients, copy cache credentials or probe the former Turbo endpoint.
-
-Use local caching; remove `TURBO_API`, `TURBO_TOKEN` and `TURBO_TEAM` from client environments. Replace any `TURBO_CACHE=remote:rw` setting with `TURBO_CACHE=local:rw`. In `turbo.json`, set:
-
-```json
-{ "remoteCache": { "enabled": false } }
-```
-
-GitHub Actions may continue persisting `.turbo` through `actions/cache`.
+Turborepo caches locally only; there is no remote cache. The root `turbo.json` sets `remoteCache.enabled` to `false`. Use `TURBO_CACHE=local:rw` and leave `TURBO_API`, `TURBO_TOKEN` and `TURBO_TEAM` unset. GitHub Actions persists `.turbo` through `actions/cache`.
 
 ---
 

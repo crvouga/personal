@@ -17,9 +17,9 @@
   "preventDestroyGuards": 47,
   "healthChecks": 14,
   "inventoryServices": 26,
-  "packages": 17,
-  "workspaceTestFiles": 186,
-  "workspaceTestCallSites": 982,
+  "packages": 15,
+  "workspaceTestFiles": 174,
+  "workspaceTestCallSites": 924,
   "agentCommandHarnesses": [
     "Claude Code",
     "Cursor",

@@ -41,7 +41,9 @@ function runCommand(args: string[], env: NodeJS.ProcessEnv): number {
     spawnSync(process.execPath, args, {
       env,
       stdio: 'inherit',
-      timeout: args.includes('smoke:secrets') ? 30_000 : undefined,
+      timeout: args.includes('scripts/secret-integrations.ts')
+        ? 30_000
+        : undefined,
     }).status ?? 1
   );
 }
@@ -50,10 +52,7 @@ export function runChecks(
   env: NodeJS.ProcessEnv,
   run: typeof runCommand = runCommand
 ): number {
-  const optional = run(
-    ['run', '--filter', '@pkgs/turborepo-remote-cache', 'smoke:secrets'],
-    env
-  );
+  const optional = run(['scripts/secret-integrations.ts'], env);
   if (optional !== 0)
     console.warn(
       'WARN optional secret integration failed; core checks continue'

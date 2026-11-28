@@ -303,8 +303,10 @@ reviewed infrastructure change. See [agent onboarding](../../auth-relay/README.m
 The shared Turbo/Nix cache service is retired. The services root removes its
 Railway service, variable collection, domain and DNS records. The vault root
 removes the isolated publisher document, policy and both JWT roles, and filters
-retired Turbo credentials out of older complete secret inputs. Shared R2 buckets
-and their contents remain unchanged.
+retired Turbo credentials out of older complete secret inputs. The foundation
+root gives both shared R2 buckets a lifecycle rule that deletes everything under
+`turbo-cache/` one day after upload, at no request cost; nothing writes that
+prefix any more.
 
 ## Application retirement
 

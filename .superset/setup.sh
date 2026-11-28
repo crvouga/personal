@@ -21,7 +21,7 @@ if [[ -n "$root" && "$(cd "$root" && pwd -P)" != "$(pwd -P)" ]]; then
     # These runtimes configure themselves. Never inherit another checkout's
     # provider selection, runtime token, database target, or development port.
     case "$rel" in
-      packages/auth-relay/.env|packages/turborepo-remote-cache/.env) continue ;;
+      packages/auth-relay/.env) continue ;;
     esac
     if [[ ! -e "$rel" ]]; then
       mkdir -p "$(dirname "$rel")"

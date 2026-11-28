@@ -19,11 +19,9 @@ COPY packages/auth-relay/package.json ./packages/auth-relay/
 COPY packages/personal-cli/package.json ./packages/personal-cli/
 COPY packages/infra/package.json ./packages/infra/
 COPY packages/logger/package.json ./packages/logger/
-COPY packages/object-store/package.json ./packages/object-store/
 COPY packages/openrouter/package.json ./packages/openrouter/
 COPY packages/secret-store/package.json ./packages/secret-store/
 COPY packages/secret-string/package.json ./packages/secret-string/
-COPY packages/turborepo-remote-cache/package.json ./packages/turborepo-remote-cache/
 COPY packages/vault/package.json ./packages/vault/
 COPY packages/workstation/package.json ./packages/workstation/
 COPY packages/password-manager/package.json ./packages/password-manager/

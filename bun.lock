@@ -108,19 +108,6 @@
         "typescript": "catalog:",
       },
     },
-    "packages/object-store": {
-      "name": "@pkgs/object-store",
-      "version": "0.0.0",
-      "dependencies": {
-        "@pkgs/assert": "workspace:*",
-        "aws4fetch": "catalog:",
-      },
-      "devDependencies": {
-        "@types/bun": "catalog:",
-        "eslint-plugin-lingui": "catalog:",
-        "typescript": "catalog:",
-      },
-    },
     "packages/openrouter": {
       "name": "@pkgs/openrouter",
       "version": "0.0.0",
@@ -221,22 +208,6 @@
       "devDependencies": {
         "@types/bun": "catalog:",
         "eslint-plugin-lingui": "catalog:",
-        "typescript": "catalog:",
-      },
-    },
-    "packages/turborepo-remote-cache": {
-      "name": "@pkgs/turborepo-remote-cache",
-      "version": "1.0.0",
-      "dependencies": {
-        "@pkgs/assert": "workspace:*",
-        "@pkgs/logger": "workspace:*",
-        "@pkgs/object-store": "workspace:*",
-        "@pkgs/secret-store": "workspace:*",
-        "hono": "catalog:",
-        "yaml": "catalog:",
-      },
-      "devDependencies": {
-        "@types/bun": "catalog:",
         "typescript": "catalog:",
       },
     },
@@ -1014,8 +985,6 @@
 
     "@pkgs/logger": ["@pkgs/logger@workspace:packages/logger"],
 
-    "@pkgs/object-store": ["@pkgs/object-store@workspace:packages/object-store"],
-
     "@pkgs/openrouter": ["@pkgs/openrouter@workspace:packages/openrouter"],
 
     "@pkgs/password-manager": ["@pkgs/password-manager@workspace:packages/password-manager"],
@@ -1025,8 +994,6 @@
     "@pkgs/secret-store": ["@pkgs/secret-store@workspace:packages/secret-store"],
 
     "@pkgs/secret-string": ["@pkgs/secret-string@workspace:packages/secret-string"],
-
-    "@pkgs/turborepo-remote-cache": ["@pkgs/turborepo-remote-cache@workspace:packages/turborepo-remote-cache"],
 
     "@pkgs/vault": ["@pkgs/vault@workspace:packages/vault"],
 
@@ -1259,8 +1226,6 @@
     "asynckit": ["asynckit@0.4.0", "", {}, "sha512-Oei9OH4tRh0YqU3GxhX79dM/mwVgvbZJaSNaRk+bshkj0S5cfHcgYakreBjrHwatXKbz+IoIdYLxrKim2MjW0Q=="],
 
     "atomic-sleep": ["atomic-sleep@1.0.0", "", {}, "sha512-kNOjDqAh7px0XWNI+4QbzoiR/nTkHAWNud2uvnJquD1/x5a7EQZMJT0AczqK0Qn67oY/TTQ1LbUKajZpp3I9tQ=="],
-
-    "aws4fetch": ["aws4fetch@1.0.20", "", {}, "sha512-/djoAN709iY65ETD6LKCtyyEI04XIBP5xVvfmNxsEP0uJB5tyaGBztSryRr4HqMStr9R06PisQE7m9zDTXKu6g=="],
 
     "axe-core": ["axe-core@4.14.0", "", {}, "sha512-9WTZxEjsZ7b13TH8JPmbV2z8CHbl80/2hm3XPEG4JgNdQLK81IBRXmSxHfMAOkSqQeRxT/0dwNDz2GOm3zzpcQ=="],
 
