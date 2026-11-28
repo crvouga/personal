@@ -14,7 +14,7 @@
     "state",
     "vault"
   ],
-  "preventDestroyGuards": 47,
+  "preventDestroyGuards": 48,
   "healthChecks": 14,
   "inventoryServices": 26,
   "packages": 17,

@@ -75,9 +75,15 @@ run "complete_adoption_plan" {
     condition = alltrue([for id, store in local.config.dedicated_object_stores :
       toset(keys(jsondecode(one(cloudflare_account_token.dedicated_storage[id].policies).resources))) == toset([
         "com.cloudflare.edge.r2.bucket.${var.cloudflare_account_id}_default_${store.bucket}"
-      ]) && !contains(keys(jsondecode(one(cloudflare_account_token.r2.policies).resources)), "com.cloudflare.edge.r2.bucket.${var.cloudflare_account_id}_default_${store.bucket}")
+      ])
+      ]) && alltrue([for id, store in local.own_bucket_stores :
+      !contains(keys(jsondecode(one(cloudflare_account_token.r2.policies).resources)), "com.cloudflare.edge.r2.bucket.${var.cloudflare_account_id}_default_${store.bucket}")
     ])
-    error_message = "Dedicated bucket tokens must reach only their own bucket, and the shared application token must exclude dedicated buckets."
+    error_message = "Dedicated store tokens must reach only their one bucket, and the shared application token must exclude buckets a dedicated store owns."
+  }
+  assert {
+    condition     = local.config.dedicated_object_stores["fleet-state"].bucket == local.config.object_stores[index(local.config.object_stores[*].id, "production")].bucket && !contains(keys(cloudflare_r2_bucket.dedicated), "fleet-state") && cloudflare_r2_bucket.retired_fleet_state.name == "crvouga-fleet-state"
+    error_message = "Fleet state must share the production bucket under its prefix, and its former bucket must stay protected until it is emptied."
   }
   assert {
     condition     = planetscale_postgres_branch.openbao.cluster_size == "PS_5_AWS_ARM" && planetscale_postgres_branch.openbao.region == "us-east" && planetscale_postgres_branch.openbao.major_version == "18"

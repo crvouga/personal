@@ -136,7 +136,7 @@
     }
   },
   "state": {
-    "bucket": "crvouga-fleet-state",
+    "bucket": "crvouga-production",
     "region": "auto",
     "endpoint": "https://2698e76355a8c8d1ee21e15fa9fd44f7.r2.cloudflarestorage.com",
     "prefix": "dev-fleet"
