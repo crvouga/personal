@@ -51,6 +51,13 @@ because its attached volume starts with root ownership. The working file is
 ordinary restarts. R2 replication remains necessary for replacement-volume recovery.
 Startup readiness has a 180-second budget and shutdown has 60 seconds.
 
+Writer ownership renews once a minute and expires after six minutes
+(`FLEET_OWNERSHIP_RENEW_SECONDS=60`, `FLEET_OWNERSHIP_EXPIRE_SECONDS=360`).
+Every renewal is a billed R2 `PutObject`; Fleet's 5-second default alone is
+about 518,000 Class A requests a month, the 60-second interval about 43,000.
+Graceful stops still release ownership at once, so ordinary deploys are not
+slower. Only a crashed writer now blocks its successor for up to six minutes.
+
 The retired `FLEET_ADMIN_TOKEN` Vault value was confirmed absent. A new generated
 `FLEET_CONTROLLER_ADMIN_TOKEN` is mapped to Fleet's runtime `FLEET_ADMIN_TOKEN`;
 this does not rotate another active service's credential. Shared R2 bindings use
