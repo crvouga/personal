@@ -98,7 +98,7 @@ export function deploymentPlan(config: InfraConfig, request: Request) {
     throw new Error('deploy-service requires a service id');
   const changed = (pattern: RegExp) => paths.some((p) => pattern.test(p));
   const shared = changed(
-    /^(bun\.lock|package\.json|turbo\.json|tsconfig(?:\.strict)?\.json|\.dockerignore)$|^packages\/(admin-ui|assert|logger|object-store|secret-store|secret-string|vault)\//
+    /^(bun\.lock|package\.json|turbo\.json|tsconfig(?:\.strict)?\.json|\.dockerignore)$|^packages\/(admin-ui|assert|logger|secret-store|secret-string|vault)\//
   );
   const affected = local.filter((s) => {
     const directory = s.dockerfile?.slice(0, s.dockerfile.lastIndexOf('/') + 1);

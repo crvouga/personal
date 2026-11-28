@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { checkSecretIntegrations } from './secret-checks';
+import { checkSecretIntegrations } from './secret-integrations';
 
 const s3Env = {
   S3_ENDPOINT: 'https://fixture.r2.cloudflarestorage.com',
@@ -29,7 +29,7 @@ test('missing or malformed R2 inputs skip the probe without exposing values', as
   }
 });
 
-test('missing portfolio token does not skip R2 and retired cache settings are ignored', async () => {
+test('missing portfolio token does not skip R2 and unrelated settings are ignored', async () => {
   const messages: string[] = [];
   let probes = 0;
   await checkSecretIntegrations(
@@ -64,8 +64,21 @@ test('rejected credentials skip the optional probe; actual probe bugs still fail
   await expect(
     checkSecretIntegrations(
       s3Env,
-      async () => 'S3 put succeeded but HEAD returned false',
+      async () => 'socket closed unexpectedly',
       () => {}
     )
-  ).rejects.toThrow('HEAD returned false');
+  ).rejects.toThrow('socket closed unexpectedly');
+});
+
+test('the R2 probe receives exactly the trimmed shared bucket credentials', async () => {
+  let seen: Record<string, string> | undefined;
+  await checkSecretIntegrations(
+    { ...s3Env, S3_BUCKET: ' fixture-bucket ' },
+    async (access) => {
+      seen = access;
+      return null;
+    },
+    () => {}
+  );
+  expect(seen).toEqual(s3Env);
 });

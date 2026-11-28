@@ -20,7 +20,6 @@ const readers = new Set([
   'auth-relay',
   'password-manager',
   'portfolio',
-  'turborepo-remote-cache',
 ]);
 const commands = new Set(['tc', 'lint', 'test', 'build']);
 

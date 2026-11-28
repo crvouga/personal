@@ -78,7 +78,7 @@ test('deployment requires successful checks on a main push and cannot cancel act
   expect(
     steps.some(
       (step: { uses?: string }) =>
-        step.uses === './.github/actions/turborepo-vault-secrets'
+        step.uses === './.github/actions/integration-vault-secrets'
     )
   ).toBe(false);
 });

@@ -1,4 +1,4 @@
-name: Turborepo Vault secrets (OIDC)
+name: Integration Vault secrets (OIDC)
 description: Load independent R2 and portfolio credential groups from OpenBao.
 inputs:
   vault_config:

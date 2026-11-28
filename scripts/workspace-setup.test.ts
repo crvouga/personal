@@ -10,7 +10,7 @@ import {
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
-test('fresh workspace setup excludes runtime auth/cache environments and preserves existing configuration', () => {
+test('fresh workspace setup excludes runtime auth environments and preserves existing configuration', () => {
   const temp = mkdtempSync(join(tmpdir(), 'workspace-setup-'));
   const primary = join(temp, 'primary');
   const workspace = join(temp, 'workspace');
@@ -22,7 +22,7 @@ test('fresh workspace setup excludes runtime auth/cache environments and preserv
     '#!/bin/sh\ntest "$1" = install && test "$2" = --frozen-lockfile\n',
     { mode: 0o700 }
   );
-  for (const name of ['auth-relay', 'turborepo-remote-cache', 'portfolio']) {
+  for (const name of ['auth-relay', 'portfolio']) {
     const directory = join(primary, 'packages', name);
     mkdirSync(directory, { recursive: true });
     writeFileSync(join(directory, '.env'), 'FIXTURE=primary\n');
@@ -38,8 +38,7 @@ test('fresh workspace setup excludes runtime auth/cache environments and preserv
     });
   try {
     expect(run().exitCode).toBe(0);
-    for (const name of ['auth-relay', 'turborepo-remote-cache'])
-      expect(existsSync(join(workspace, 'packages', name, '.env'))).toBe(false);
+    expect(existsSync(join(workspace, 'packages/auth-relay/.env'))).toBe(false);
     const portfolio = join(workspace, 'packages/portfolio/.env');
     expect(readFileSync(portfolio, 'utf8')).toBe('FIXTURE=primary\n');
     writeFileSync(portfolio, 'FIXTURE=workspace\n');

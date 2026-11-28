@@ -15,19 +15,18 @@ bun run gh:ci:watch  # after pushing; a green local check is not green CI
 
 ## Packages
 
-| Package                                                                                                                | Purpose                                               |
-| ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| [`portfolio`](packages/portfolio)                                                                                      | Astro site, GitHub insights and generated resume      |
-| [`infra`](packages/infra/tofu/README.md)                                                                               | OpenTofu infrastructure and read-only health adapters |
-| [`vault-service`](packages/vault-service)                                                                              | OpenBao runtime image and Vault CLI                   |
-| [`auth-relay`](packages/auth-relay/README.md)                                                                          | Shared Google-to-OIDC broker                          |
-| [`9router`](packages/9router)                                                                                          | Railway routing app with SQLite replicated to R2      |
-| [`zoomies`](packages/zoomies/README.md)                                                                                | Self-hosted GitHub Actions runner controller          |
-| [`personal-cli`](packages/personal-cli/README.md)                                                                      | The `personal` CLI                                    |
-| [`workstation`](packages/workstation/README.md)                                                                        | Portable dev-machine configuration                    |
-| [`password-manager`](packages/password-manager/README.md)                                                              | Local account discovery and Bitwarden maintenance     |
-| [`turborepo-remote-cache`](packages/turborepo-remote-cache)                                                            | Dormant cache server                                  |
-| `admin-ui`, `assert`, `logger`, `object-store`, `openrouter`, `secret-store`, `secret-string`, `vault`, `eslint-rules` | Shared libraries                                      |
+| Package                                                                                                | Purpose                                               |
+| ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
+| [`portfolio`](packages/portfolio)                                                                      | Astro site, GitHub insights and generated resume      |
+| [`infra`](packages/infra/tofu/README.md)                                                               | OpenTofu infrastructure and read-only health adapters |
+| [`vault-service`](packages/vault-service)                                                              | OpenBao runtime image and Vault CLI                   |
+| [`auth-relay`](packages/auth-relay/README.md)                                                          | Shared Google-to-OIDC broker                          |
+| [`9router`](packages/9router)                                                                          | Railway routing app with SQLite replicated to R2      |
+| [`zoomies`](packages/zoomies/README.md)                                                                | Self-hosted GitHub Actions runner controller          |
+| [`personal-cli`](packages/personal-cli/README.md)                                                      | The `personal` CLI                                    |
+| [`workstation`](packages/workstation/README.md)                                                        | Portable dev-machine configuration                    |
+| [`password-manager`](packages/password-manager/README.md)                                              | Local account discovery and Bitwarden maintenance     |
+| `admin-ui`, `assert`, `logger`, `openrouter`, `secret-store`, `secret-string`, `vault`, `eslint-rules` | Shared libraries                                      |
 
 ## Infrastructure
 

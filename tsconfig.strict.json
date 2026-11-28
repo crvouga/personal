@@ -21,16 +21,12 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "paths": {
-      "@pkgs/turborepo-remote-cache/*": [
-        "./packages/turborepo-remote-cache/src/*"
-      ],
       "@pkgs/assert": ["./packages/assert/src/index.ts"],
       "@pkgs/assert/*": ["./packages/assert/src/*"],
       "@pkgs/logger": ["./packages/logger/src/index.ts"],
       "@pkgs/logger/*": ["./packages/logger/src/*"],
       "@pkgs/vault": ["./packages/vault/src/index.ts"],
       "@pkgs/vault/*": ["./packages/vault/src/*"],
-      "@pkgs/object-store/*": ["./packages/object-store/src/*"],
       "@pkgs/openrouter": ["./packages/openrouter/src/index.ts"],
       "@pkgs/openrouter/*": ["./packages/openrouter/src/*"],
       "@pkgs/secret-store": ["./packages/secret-store/src/index.ts"],

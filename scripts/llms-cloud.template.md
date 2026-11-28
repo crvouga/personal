@@ -218,7 +218,7 @@ Shared buckets, one per Vault config; apps partition them by key prefix.
 
 **Rules**
 
-- **Prefix every key with your app id**: `<app-id>/…` (e.g. `moviefinder/posters/123.webp`). Never write, list, or delete outside your prefix — other apps share the bucket, and `{{objectKeyPrefix}}/` is reserved (retired Turborepo cache data). Make the prefix a single constant at the composition root.
+- **Prefix every key with your app id**: `<app-id>/…` (e.g. `moviefinder/posters/123.webp`). Never write, list, or delete outside your prefix — other apps share the bucket. Make the prefix a single constant at the composition root.
 - The current credentials can reach a shared bucket; the prefix is an isolation contract, not an IAM boundary. Validate every caller-supplied key after normalization, reject `..`, leading `/`, empty segments and backslashes, and never accept a complete object key directly from an HTTP request.
 - Read the bucket from `S3_BUCKET`; never hardcode bucket names. dev vs prd is selected purely by the Vault config you run with.
 - Use path-style addressing: `${S3_ENDPOINT}/${S3_BUCKET}/${key}`.
@@ -748,4 +748,4 @@ Hosting requests are issues titled `[hosting] <id> — …` (`gh issue list -R {
 
 ## Maintaining this file (agents working inside `{{infraRepo}}`)
 
-`llms-cloud.txt` is generated — never edit it by hand. Prose lives in {{path:scripts/llms-cloud.template.md}}; the generator rejects local-development content here (see `BOUNDARY` in {{path:scripts/llms-txt.ts}}); values, tables and the publish workflow come from {{path:packages/infra/tofu/modules/inventory/inventory.tf.json}}, {{path:.github/workflows/publish.yml}} and {{path:.github/workflows/deploy.yml}}, {{path:packages/turborepo-remote-cache/scripts/vault-secrets-registry.ts}} and {{path:packages/infra/lib/publish-workflow.ts}} via {{path:scripts/llms-txt.ts}}. Run `{{script:llms:sync}}` after changing any of them; `{{script:check:llms}}` (part of `bun run check`) fails CI on drift, on a dangling file reference, or on an unknown `bun run` script.
+`llms-cloud.txt` is generated — never edit it by hand. Prose lives in {{path:scripts/llms-cloud.template.md}}; the generator rejects local-development content here (see `BOUNDARY` in {{path:scripts/llms-txt.ts}}); values, tables and the publish workflow come from {{path:packages/infra/tofu/modules/inventory/inventory.tf.json}}, {{path:.github/workflows/publish.yml}} and {{path:.github/workflows/deploy.yml}}, {{path:scripts/secret-integrations.ts}} and {{path:packages/infra/lib/publish-workflow.ts}} via {{path:scripts/llms-txt.ts}}. Run `{{script:llms:sync}}` after changing any of them; `{{script:check:llms}}` (part of `bun run check`) fails CI on drift, on a dangling file reference, or on an unknown `bun run` script.

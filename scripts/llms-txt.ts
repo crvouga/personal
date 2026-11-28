@@ -39,8 +39,7 @@ import {
   PUBLISH_WORKFLOW_PATH,
   renderPublishWorkflow,
 } from '../packages/infra/lib/publish-workflow.js';
-import { VAULT_SECRET_REGISTRY } from '../packages/turborepo-remote-cache/scripts/vault-secrets-registry.js';
-import { OBJECT_KEY_PREFIX } from '../packages/object-store/src/object-key.js';
+import { secretHint } from './secret-integrations.js';
 import { TOPIC_TO_IMAGE_SRC } from '../packages/portfolio/src/content/topic.js';
 
 const ROOT = join(import.meta.dirname, '..');
@@ -168,10 +167,6 @@ function table(
   ].join('\n');
 }
 
-function registryHint(key: string): string {
-  return VAULT_SECRET_REGISTRY.find((e) => e.key === key)?.hint ?? '';
-}
-
 function service(ctx: Context, id: string): ServiceSpec {
   return need(
     ctx.config.services.find((s) => s.id === id),
@@ -283,7 +278,6 @@ function values(ctx: Context): Record<string, string> {
     runtimeTokenPeriod: token.period,
     databaseSecret: databaseSecret.name,
     platformDatabaseSecret: platformDatabase.secret_name,
-    objectKeyPrefix: OBJECT_KEY_PREFIX,
     railwayProject: config.railway.project,
     railwayRegion: config.railway.region,
     imagePrefix: imagePrefix(config),
@@ -441,7 +435,7 @@ function blocks(ctx: Context): Record<string, string> {
     ),
     s3Env: table(
       ['Var', 'Meaning'],
-      s3Keys.map((k) => [code(k), registryHint(k)])
+      s3Keys.map((k) => [code(k), secretHint(k)])
     ),
     serviceExample: JSON.stringify(exampleService(ctx), null, 2),
     publishWorkflow: renderPublishWorkflow(

@@ -6,7 +6,7 @@ test('Docker frozen workspace installs receive every declared package manifest',
   const manifests = readdirSync('packages').filter((name) =>
     existsSync(join('packages', name, 'package.json'))
   );
-  for (const image of ['portfolio', 'turborepo-remote-cache', 'auth-relay']) {
+  for (const image of ['portfolio', 'auth-relay']) {
     const dockerfile = readFileSync(
       join('packages', image, 'Dockerfile'),
       'utf8'

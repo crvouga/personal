@@ -13,7 +13,7 @@ test('optional integrations fail independently and core checks always run', () =
   const calls: string[][] = [];
   const result = runChecks({ TURBO_CACHE: 'invalid' }, (args, env) => {
     calls.push(args);
-    if (args.includes('smoke:secrets')) return 1;
+    if (args.includes('scripts/secret-integrations.ts')) return 1;
     expect(env.TURBO_CACHE).toBe('local:rw');
     return 0;
   });
@@ -24,6 +24,8 @@ test('optional integrations fail independently and core checks always run', () =
 
 test('a core check failure propagates even after an optional integration failure', () => {
   expect(
-    runChecks({}, (args) => (args.includes('smoke:secrets') ? 1 : 2))
+    runChecks({}, (args) =>
+      args.includes('scripts/secret-integrations.ts') ? 1 : 2
+    )
   ).toBe(2);
 });
