@@ -2031,7 +2031,8 @@
       },
       "dedicated_object_stores": {
         "fleet-state": {
-          "bucket": "crvouga-fleet-state",
+          "bucket": "crvouga-production",
+          "prefix": "dev-fleet",
           "credential_path": "fleet-recovery/state"
         },
         "beszel-backups": {

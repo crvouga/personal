@@ -308,6 +308,35 @@ root gives both shared R2 buckets a lifecycle rule that deletes everything under
 `turbo-cache/` one day after upload, at no request cost; nothing writes that
 prefix any more.
 
+## Fleet state bucket
+
+The homelab fleet state lives under `dev-fleet/` in the shared production
+bucket (`dedicated_object_stores.fleet-state` names that bucket and prefix).
+R2 tokens cannot be scoped to a key prefix, so the `fleet-state` token, and the
+`secret/fleet-recovery/state` document Vault writes from it, now reach the whole
+production bucket. Beszel keeps its own bucket: PocketBase writes backups at
+the bucket root and its backups API lists and deletes any key in the bucket.
+
+The deploy workflow's foundation apply moves the former bucket to
+`cloudflare_r2_bucket.retired_fleet_state` (no change to the bucket or its
+objects) and re-scopes the token in place; the vault apply then writes the
+production bucket name into `secret/fleet-recovery/state`. No objects are
+copied: homelab seeds an empty bucket from the manager's local copy of the
+state. On the manager, from this repository, after that deploy:
+
+1. `bun run fleet state` — expect `unpublished` (the new location is empty).
+2. Read `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` from
+   `secret/fleet-recovery/state` and run
+   `HOMELAB_BUCKET_ACCESS_KEY_ID=… HOMELAB_BUCKET_SECRET_ACCESS_KEY=… bun run fleet state --init`
+   so unattended runs save credentials for the new bucket.
+3. `bun run fleet state --push`, then `bun run fleet state` — expect `in-sync`.
+4. `bun run fleet:sync` installs the new `fleet.json` on every machine.
+
+Until step 3 the bucket the manager last used keeps the state, and
+`crvouga-fleet-state` is left as it was, so reverting this change is a
+complete rollback. Delete the former bucket in a separate change only after
+step 3 succeeds.
+
 ## Application retirement
 
 See [application decommissioning](../docs/application-decommission.md) before applying the retirement records. The renamed `services` root continues to use the existing `fleet.tfstate` object; changing that key would detach all unrelated Railway services from their state.
