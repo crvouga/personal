@@ -142,6 +142,13 @@ resource "graphql_mutation" "settings" {
     serviceId     = railway_service.this.id
     environmentId = var.environment_id
   }
+  # The provider replaces this resource when the create or delete mutation
+  # text changes, and a replacement first runs the reset mutation stored in
+  # state. Edit those texts without replacing; settings changes still apply
+  # through update_mutation.
+  lifecycle {
+    ignore_changes = [create_mutation, delete_mutation]
+  }
 }
 
 resource "railway_variable_collection" "this" {
