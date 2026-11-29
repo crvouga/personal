@@ -317,25 +317,13 @@ R2 tokens cannot be scoped to a key prefix, so the `fleet-state` token, and the
 production bucket. Beszel keeps its own bucket: PocketBase writes backups at
 the bucket root and its backups API lists and deletes any key in the bucket.
 
-The deploy workflow's foundation apply moves the former bucket to
-`cloudflare_r2_bucket.retired_fleet_state` (no change to the bucket or its
-objects) and re-scopes the token in place; the vault apply then writes the
-production bucket name into `secret/fleet-recovery/state`. No objects are
-copied: homelab seeds an empty bucket from the manager's local copy of the
-state. On the manager, from this repository, after that deploy:
-
-1. `bun run fleet state` — expect `unpublished` (the new location is empty).
-2. Read `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY` from
-   `secret/fleet-recovery/state` and run
-   `HOMELAB_BUCKET_ACCESS_KEY_ID=… HOMELAB_BUCKET_SECRET_ACCESS_KEY=… bun run fleet state --init`
-   so unattended runs save credentials for the new bucket.
-3. `bun run fleet state --push`, then `bun run fleet state` — expect `in-sync`.
-4. `bun run fleet:sync` installs the new `fleet.json` on every machine.
-
-Until step 3 the bucket the manager last used keeps the state, and
-`crvouga-fleet-state` is left as it was, so reverting this change is a
-complete rollback. Delete the former bucket in a separate change only after
-step 3 succeeds.
+The former dedicated bucket, `crvouga-fleet-state`, is deleted. To move fleet
+state to another bucket again: point `dedicated_object_stores.fleet-state` at
+it, let the deploy re-scope the token and rewrite `secret/fleet-recovery/state`,
+then on the manager run `bun run fleet state --init` with the new credentials
+(`HOMELAB_BUCKET_ACCESS_KEY_ID` / `HOMELAB_BUCKET_SECRET_ACCESS_KEY`),
+`bun run fleet state --push` and `bun run fleet:sync`. homelab seeds an empty
+location from the manager's local copy, so no objects need copying.
 
 ## Application retirement
 
