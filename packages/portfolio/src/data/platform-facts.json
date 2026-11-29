@@ -19,7 +19,7 @@
   "inventoryServices": 26,
   "packages": 15,
   "workspaceTestFiles": 174,
-  "workspaceTestCallSites": 924,
+  "workspaceTestCallSites": 925,
   "agentCommandHarnesses": [
     "Claude Code",
     "Cursor",
@@ -29,11 +29,11 @@
     "Codex / Agent Skills"
   ],
   "aiCoAuthorTrailers": {
-    "asOfCommit": "a5b98995e60fc07549614731ecdcf983dbab7a07",
-    "asOfDate": "2026-11-28T17:43:39-07:00",
-    "commits": 2130,
+    "asOfCommit": "1dc98443b2446e8e3a7937c0086e025117dd9c90",
+    "asOfDate": "2026-11-28T18:51:04-07:00",
+    "commits": 2136,
     "byTool": [
-      { "tool": "Claude Code", "trailers": 226 },
+      { "tool": "Claude Code", "trailers": 231 },
       { "tool": "Cursor", "trailers": 78 }
     ]
   }
