@@ -171,14 +171,6 @@
               "content": "100::",
               "id": "b3221d3ff0f4ed1c97958c6bbb7edb25"
             },
-            "aaaa-92daf1bf3b7f06fb": {
-              "name": "auth.gamezilla.app",
-              "type": "AAAA",
-              "ttl": 1,
-              "proxied": true,
-              "content": "100::",
-              "id": "4e16a83bc0b83274801adea0e3950442"
-            },
             "aaaa-d3dca6627625ab3a": {
               "name": "dev.gamezilla.app",
               "type": "AAAA",
