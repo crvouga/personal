@@ -45,7 +45,6 @@ locals {
         autoInstrumentationEnabled: false
         buildCommand: null
         builder: RAILPACK
-        cronSchedule: null
         dockerfilePath: null
         drainingSeconds: $drainingSeconds
         healthcheckPath: $healthcheckPath
@@ -120,7 +119,6 @@ resource "graphql_mutation" "settings" {
         autoInstrumentationEnabled: false
         buildCommand: null
         builder: RAILPACK
-        cronSchedule: null
         dockerfilePath: null
         drainingSeconds: null
         healthcheckPath: null
