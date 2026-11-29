@@ -1,24 +1,22 @@
 {
   "version": 1,
-  "fetchedAt": "2026-11-28T13:15:43.327Z",
+  "fetchedAt": "2026-11-29T13:15:52.079Z",
   "login": "crvouga",
-  "totalContributions": 32986,
-  "longestStreak": 77,
-  "currentStreak": 77,
+  "totalContributions": 33293,
+  "longestStreak": 78,
+  "currentStreak": 78,
   "publicRepos": 95,
   "followers": 13,
   "ranges": [
     {
       "id": "last-12-months",
       "label": "Last 12 months",
-      "from": "2025-11-28",
-      "to": "2026-11-28",
-      "totalContributions": 32986,
+      "from": "2025-11-29",
+      "to": "2026-11-29",
+      "totalContributions": 33293,
       "privateContributions": 1,
-      "firstDay": "2025-11-28",
+      "firstDay": "2025-11-30",
       "counts": [
-        20,
-        19,
         3,
         7,
         17,
@@ -381,16 +379,17 @@
         401,
         341,
         487,
-        195,
-        73
+        221,
+        228,
+        146
       ]
     },
     {
       "id": "2026",
       "label": "2026",
       "from": "2026-01-01",
-      "to": "2026-11-28",
-      "totalContributions": 32567,
+      "to": "2026-11-29",
+      "totalContributions": 32894,
       "privateContributions": 1,
       "firstDay": "2026-01-01",
       "counts": [
@@ -724,8 +723,9 @@
         401,
         341,
         487,
-        195,
-        73
+        221,
+        228,
+        146
       ]
     },
     {
