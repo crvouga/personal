@@ -24,6 +24,8 @@ resource "railway_service" "this" {
   regions      = [{ region = var.region, num_replicas = try(var.service.railway.replicas, 1) }]
   volume       = try(var.service.railway.volume, null)
   lifecycle {
+    # graphql_mutation.image owns the image; see below.
+    ignore_changes  = [source_image]
     prevent_destroy = true
     precondition {
       condition     = try(var.service.railway.volume, null) == null || try(var.service.railway.replicas, 1) == 1
@@ -39,6 +41,13 @@ locals {
   # The Railway provider can reset unmodeled deployment settings when updating
   # the image. Include its revision in the GraphQL operation name so this
   # resource reapplies the declared settings after every image update.
+  connect_image   = <<-GRAPHQL
+    mutation Image($serviceId: String!, $image: String!) {
+      serviceConnect(id: $serviceId, input: { image: $image }) {
+        id
+      }
+    }
+  GRAPHQL
   update_settings = <<-GRAPHQL
     mutation Settings_${substr(sha256(var.image), 0, 12)}($serviceId: String!, $environmentId: String!, $healthcheckPath: String, $sleepApplication: Boolean!, $startCommand: String, $drainingSeconds: Int, $healthcheckTimeout: Int) {
       serviceInstanceUpdate(serviceId: $serviceId, environmentId: $environmentId, input: {
@@ -146,6 +155,49 @@ resource "graphql_mutation" "settings" {
   # text changes, and a replacement first runs the reset mutation stored in
   # state. Edit those texts without replacing; settings changes still apply
   # through update_mutation.
+  lifecycle {
+    ignore_changes = [create_mutation, delete_mutation]
+  }
+}
+
+# Railway now rejects `cronSchedule: null` in serviceInstanceUpdate, and the
+# Railway provider (0.6.2 and 0.6.3) sends it on every service update, so it
+# can no longer change the image. serviceConnect switches the image and starts
+# a deployment, as the provider itself does after its instance update.
+resource "graphql_mutation" "image" {
+  mutation_variables = {
+    serviceId = railway_service.this.id
+    image     = var.image
+  }
+  read_query_variables = {
+    serviceId     = railway_service.this.id
+    environmentId = var.environment_id
+  }
+  compute_mutation_keys = {}
+  create_mutation       = local.connect_image
+  update_mutation       = local.connect_image
+  read_query            = <<-GRAPHQL
+    query Image($serviceId: String!, $environmentId: String!) {
+      serviceInstance(serviceId: $serviceId, environmentId: $environmentId) {
+        serviceId
+        source {
+          image
+        }
+      }
+    }
+  GRAPHQL
+  # Services are never destroyed (prevent_destroy); deleting this record
+  # leaves the deployed image in place.
+  delete_mutation = <<-GRAPHQL
+    query Keep($serviceId: String!) {
+      service(id: $serviceId) {
+        id
+      }
+    }
+  GRAPHQL
+  delete_mutation_variables = {
+    serviceId = railway_service.this.id
+  }
   lifecycle {
     ignore_changes = [create_mutation, delete_mutation]
   }
