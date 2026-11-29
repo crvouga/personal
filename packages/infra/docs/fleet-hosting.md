@@ -58,6 +58,13 @@ about 518,000 Class A requests a month, the 60-second interval about 43,000.
 Graceful stops still release ownership at once, so ordinary deploys are not
 slower. Only a crashed writer now blocks its successor for up to six minutes.
 
+Litestream uploads once a minute (`FLEET_REPLICATION_SYNC_SECONDS=60`), which
+also slows its L0 retention check to every five minutes and compacts at
+5 minutes / 1 hour / 24 hours. At Fleet's one-second default the retention
+check alone is about 346,000 billed LISTs a month even when idle. An abrupt
+host loss can lose up to about two minutes of writes; graceful stops and
+hand-overs still run the final sync.
+
 The retired `FLEET_ADMIN_TOKEN` Vault value was confirmed absent. A new generated
 `FLEET_CONTROLLER_ADMIN_TOKEN` is mapped to Fleet's runtime `FLEET_ADMIN_TOKEN`;
 this does not rotate another active service's credential. Shared R2 bindings use
