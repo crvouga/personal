@@ -14,7 +14,7 @@
     "state",
     "vault"
   ],
-  "preventDestroyGuards": 48,
+  "preventDestroyGuards": 47,
   "healthChecks": 14,
   "inventoryServices": 26,
   "packages": 15,
@@ -29,11 +29,11 @@
     "Codex / Agent Skills"
   ],
   "aiCoAuthorTrailers": {
-    "asOfCommit": "2dfcdb0947c5ec7c65a2cb54fe1e2f13bc9eddb7",
-    "asOfDate": "2026-11-28T09:17:56Z",
-    "commits": 2121,
+    "asOfCommit": "a5b98995e60fc07549614731ecdcf983dbab7a07",
+    "asOfDate": "2026-11-28T17:43:39-07:00",
+    "commits": 2130,
     "byTool": [
-      { "tool": "Claude Code", "trailers": 220 },
+      { "tool": "Claude Code", "trailers": 226 },
       { "tool": "Cursor", "trailers": 78 }
     ]
   }
