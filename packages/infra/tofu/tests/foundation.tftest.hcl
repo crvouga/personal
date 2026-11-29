@@ -82,8 +82,8 @@ run "complete_adoption_plan" {
     error_message = "Dedicated store tokens must reach only their one bucket, and the shared application token must exclude buckets a dedicated store owns."
   }
   assert {
-    condition     = local.config.dedicated_object_stores["fleet-state"].bucket == local.config.object_stores[index(local.config.object_stores[*].id, "production")].bucket && !contains(keys(cloudflare_r2_bucket.dedicated), "fleet-state") && cloudflare_r2_bucket.retired_fleet_state.name == "crvouga-fleet-state"
-    error_message = "Fleet state must share the production bucket under its prefix, and its former bucket must stay protected until it is emptied."
+    condition     = local.config.dedicated_object_stores["fleet-state"].bucket == local.config.object_stores[index(local.config.object_stores[*].id, "production")].bucket && !contains(keys(cloudflare_r2_bucket.dedicated), "fleet-state")
+    error_message = "Fleet state must share the production bucket under its prefix and have no bucket of its own."
   }
   assert {
     condition     = planetscale_postgres_branch.openbao.cluster_size == "PS_5_AWS_ARM" && planetscale_postgres_branch.openbao.region == "us-east" && planetscale_postgres_branch.openbao.major_version == "18"
