@@ -60,6 +60,22 @@ export function imageBuilds(
   });
 }
 
+/**
+ * Services whose image this repository builds. A deployment may also carry
+ * external services (built and published by their own repository, such as a
+ * recovered cancelled `deploy-service` request); those deploy the tag they
+ * arrived with and are never rebuilt here.
+ */
+export function locallyBuilt(
+  config: InfraConfig,
+  ids: readonly string[]
+): string[] {
+  return ids.filter((id) => {
+    const service = findService(config, id);
+    return !service || service.github_repo === infraGithubRepo(config);
+  });
+}
+
 function buildImage(build: Build): Promise<void> {
   console.log(`Publishing ${build.id}`);
   return new Promise((resolve, reject) => {
@@ -103,12 +119,15 @@ if (import.meta.main) {
   const ids: unknown = JSON.parse(process.env.SERVICE_IDS ?? '[]');
   if (!Array.isArray(ids) || !ids.every((id) => typeof id === 'string'))
     throw new Error('SERVICE_IDS must contain service ids');
-  await publishImages(
-    imageBuilds(
-      loadServicesConfig(),
-      ids,
-      process.env.GITHUB_SHA ?? '',
-      process.env.PUBLISH_FRESH === 'true'
-    )
-  );
+  const config = loadServicesConfig();
+  const local = locallyBuilt(config, ids);
+  if (local.length)
+    await publishImages(
+      imageBuilds(
+        config,
+        local,
+        process.env.GITHUB_SHA ?? '',
+        process.env.PUBLISH_FRESH === 'true'
+      )
+    );
 }
