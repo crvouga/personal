@@ -15,6 +15,7 @@ service_id = "00000000-0000-4000-8000-000000000001"
 environment_id = "00000000-0000-4000-8000-000000000002"
 state = {"serviceId": service_id, "environmentId": environment_id}
 writes = []
+images = []
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -25,13 +26,20 @@ class Handler(BaseHTTPRequestHandler):
         request = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         variables = request["variables"]
         assert variables["serviceId"] == service_id
-        assert variables["environmentId"] == environment_id
-        if "mutation Settings" in request["query"]:
+        if "serviceConnect" in request["query"]:
+            images.append(variables["image"])
+            result = {"serviceConnect": {"id": service_id}}
+        elif "query Image" in request["query"]:
+            assert variables["environmentId"] == environment_id
+            result = {"serviceInstance": {"serviceId": service_id, "source": {"image": images[-1] if images else None}}}
+        elif "mutation Settings" in request["query"]:
+            assert variables["environmentId"] == environment_id
             assert isinstance(variables["sleepApplication"], bool)
             state.update(variables)
             writes.append(dict(variables))
             result = {"serviceInstanceUpdate": True}
         else:
+            assert variables["environmentId"] == environment_id
             result = {"serviceInstance": dict(state)}
         body = json.dumps({"data": result}).encode()
         self.send_response(200)
@@ -89,6 +97,7 @@ provider "graphql" { url = "http://127.0.0.1:PORT/graphql" }
         run("init", "-input=false", "-lockfile=readonly")
         run("apply", "-auto-approve", "-input=false")
         assert len(writes) == 1
+        assert images == ["ghcr.io/example/app:deployed"]
         run("plan", "-detailed-exitcode", "-input=false")
         state.update({"healthcheckPath": "/wrong", "sleepApplication": True,
                       "startCommand": "wrong command", "drainingSeconds": 0, "healthcheckTimeout": 1})
@@ -116,6 +125,9 @@ provider "graphql" { url = "http://127.0.0.1:PORT/graphql" }
         run("apply", "-input=false", "image-update.tfplan")
         assert state["drainingSeconds"] == 60
         assert len(writes) == 3
+        # The image changes through serviceConnect, never the provider's
+        # serviceInstanceUpdate (Railway rejects its `cronSchedule: null`).
+        assert images == ["ghcr.io/example/app:deployed", "ghcr.io/example/app:next"]
         run("plan", "-detailed-exitcode", "-input=false")
         inputs["service"]["railway"].pop("start_command")
         inputs["service"]["railway"].pop("draining_seconds")
@@ -126,6 +138,6 @@ provider "graphql" { url = "http://127.0.0.1:PORT/graphql" }
         assert state["drainingSeconds"] is None
         assert state["healthcheckTimeout"] is None
         run("plan", "-detailed-exitcode", "-input=false")
-        print("PASS: Railway settings apply, stable plan, detect drift, repair, clear command, stable plan")
+        print("PASS: Railway settings apply, stable plan, detect drift, repair, image via serviceConnect, clear command, stable plan")
 finally:
     server.shutdown()
