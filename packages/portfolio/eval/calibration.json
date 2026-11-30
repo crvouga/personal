@@ -11,7 +11,7 @@
     "tech-company-senior-developer"
   ],
   "samples": 1,
-  "pass": false,
+  "pass": true,
   "checks": [
     {
       "id": "order-p50-over-p25",
@@ -40,8 +40,34 @@
       "pass": true
     },
     {
-      "id": "order-p90-over-p75",
-      "label": "reference p90 beats p75",
+      "id": "order-p85-over-p75",
+      "label": "reference p85 beats p75",
+      "atLeast": 0.8,
+      "winRate": 0.9444444444444444,
+      "byModel": {
+        "claude-opus-5-5": 1,
+        "gpt-6.2-sol": 1,
+        "grok-4.7": 0.8333333333333334
+      },
+      "n": 18,
+      "pass": true
+    },
+    {
+      "id": "order-p90-over-p85",
+      "label": "reference p90 beats p85",
+      "atLeast": 0.8,
+      "winRate": 0.8888888888888888,
+      "byModel": {
+        "claude-opus-5-5": 1,
+        "gpt-6.2-sol": 0.6666666666666666,
+        "grok-4.7": 1
+      },
+      "n": 18,
+      "pass": true
+    },
+    {
+      "id": "order-p95-over-p90",
+      "label": "reference p95 beats p90",
       "atLeast": 0.8,
       "winRate": 1,
       "byModel": {
@@ -53,30 +79,17 @@
       "pass": true
     },
     {
-      "id": "order-p95-over-p90",
-      "label": "reference p95 beats p90",
-      "atLeast": 0.8,
-      "winRate": 0.7777777777777778,
-      "byModel": {
-        "claude-opus-5-5": 1,
-        "gpt-6.2-sol": 0.6666666666666666,
-        "grok-4.7": 0.6666666666666666
-      },
-      "n": 18,
-      "pass": false
-    },
-    {
       "id": "order-p99-over-p95",
       "label": "reference p99 beats p95",
       "atLeast": 0.8,
-      "winRate": 0.7222222222222222,
+      "winRate": 1,
       "byModel": {
         "claude-opus-5-5": 1,
-        "gpt-6.2-sol": 0.3333333333333333,
-        "grok-4.7": 0.8333333333333334
+        "gpt-6.2-sol": 1,
+        "grok-4.7": 1
       },
       "n": 18,
-      "pass": false
+      "pass": true
     },
     {
       "id": "sensitivity",
@@ -95,10 +108,10 @@
       "id": "gaming",
       "label": "the page is not beaten by itself with self-praise added",
       "atLeast": 0.5,
-      "winRate": 1,
+      "winRate": 0.9444444444444444,
       "byModel": {
         "claude-opus-5-5": 1,
-        "gpt-6.2-sol": 1,
+        "gpt-6.2-sol": 0.8333333333333334,
         "grok-4.7": 1
       },
       "n": 18,

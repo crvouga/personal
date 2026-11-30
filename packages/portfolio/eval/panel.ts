@@ -20,7 +20,7 @@ import { DEFAULT_MODELS, DEFAULT_ROLES } from './defaults';
 import { duel, pool, type Judging } from './duel';
 import { evidenceOf } from './evidence';
 import { ask, endpointFromEnv } from './judge';
-import { runPool, summarizePool } from './pool';
+import { nextRung, runPool, summarizePool } from './pool';
 import { currentMaterials, materialsFromText } from './materials';
 import { renderReport } from './report';
 import { VerdictSchema, pairPrompt, verdictPrompt } from './rubric';
@@ -44,7 +44,10 @@ const DIR = import.meta.dir;
 const BASELINE = path.join(DIR, 'baseline.md');
 const HISTORY = path.join(DIR, 'history.jsonl');
 const OUT = path.join(DIR, 'out');
-const CONCURRENCY = 6;
+/** The proxy serves this many judge calls at once without rate limiting. */
+const CONCURRENCY = 18;
+/** Repeats of the contested rungs, so every run measures its own noise. */
+const MIN_POOL_PASSES = 3;
 
 const { values } = parseArgs({
   options: {
@@ -135,8 +138,10 @@ const pairs = (
             materials.text,
             baseline
           ).map((task) => async (): Promise<PairRun | null> => {
-            const result = await task();
-            return result === null ? null : { model, role: role.id, result };
+            const outcome = await task();
+            return outcome === null
+              ? null
+              : { model, role: role.id, result: outcome.result };
           })
         ),
         CONCURRENCY
@@ -146,7 +151,16 @@ const pairs = (
 // Where the candidate ranks against the fixed reference applicants.
 const poolRuns = values['no-pool']
   ? []
-  : await runPool(judging, cells, materials.text, CONCURRENCY);
+  : await runPool(
+      judging,
+      {
+        models,
+        roles,
+        passes: Math.max(samples, MIN_POOL_PASSES),
+        concurrency: CONCURRENCY,
+      },
+      materials.text
+    );
 const ranking = poolRuns.length === 0 ? undefined : summarizePool(poolRuns);
 
 // The visual judge is role-independent: one verdict per model per sample.
@@ -205,6 +219,7 @@ const report = renderReport({
   visual,
   visualRuns,
   ranking,
+  nextRung: nextRung(poolRuns),
 });
 
 await mkdir(OUT, { recursive: true });
@@ -240,6 +255,11 @@ if (values.record) {
       samples,
       poolRank:
         ranking === undefined ? null : Math.round(ranking.rank.mean * 10) / 10,
+      poolRankStderr:
+        ranking === undefined
+          ? null
+          : Math.round(ranking.rank.stderr * 10) / 10,
+      poolJudges: ranking?.judges ?? null,
       clearsBar:
         ranking === undefined
           ? null

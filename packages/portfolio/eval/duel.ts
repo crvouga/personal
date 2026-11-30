@@ -35,8 +35,16 @@ export type Judging = {
   readonly log: (line: string) => void;
 };
 
+export type Outcome = {
+  readonly result: Result;
+  /** The judge's one-sentence reason, in its own words. */
+  readonly reason: string;
+  /** Which text the judge saw first. */
+  readonly order: 'subject-first' | 'opponent-first';
+};
+
 /**
- * Two tasks, one per order, each resolving to the result from `subject`'s
+ * Two tasks, one per order, each resolving to the outcome from `subject`'s
  * point of view (or null when the judge call failed).
  */
 export const duel = (
@@ -46,12 +54,12 @@ export const duel = (
   prompt: (first: string, second: string) => string,
   subject: string,
   opponent: string
-): (() => Promise<Result | null>)[] =>
+): (() => Promise<Outcome | null>)[] =>
   (['subject-first', 'opponent-first'] as const).map((order) => async () => {
     const [a, b] =
       order === 'subject-first' ? [subject, opponent] : [opponent, subject];
     try {
-      const { winner } = await ask(
+      const { winner, reason } = await ask(
         judging.endpoint,
         model,
         prompt(a, b),
@@ -61,7 +69,7 @@ export const duel = (
       const result: Result =
         winner === 'tie' ? 'tie' : winner === mine ? 'win' : 'loss';
       judging.log(`${label} ${model} (${order}): ${result}`);
-      return result;
+      return { result, reason, order };
     } catch (error) {
       judging.failures.push(
         error instanceof Error ? error.message : String(error)

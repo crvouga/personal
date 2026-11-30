@@ -7,6 +7,7 @@ import { currentMaterials } from './materials';
 import {
   ANCHOR_PERCENTILES,
   loadAnchors,
+  nextRung,
   rankOf,
   summarizePool,
   type PoolRun,
@@ -119,8 +120,17 @@ test('a missing judge key fails with the fix', () => {
 const poolRun = (
   percentile: PoolRun['percentile'],
   result: PoolRun['result'],
-  model = 'a'
-): PoolRun => ({ model, role: 'r', sample: 0, percentile, result });
+  extra: Partial<PoolRun> = {}
+): PoolRun => ({
+  model: 'a',
+  role: 'r',
+  pass: 0,
+  percentile,
+  result,
+  reason: 'B documents measured outcomes',
+  order: 'subject-first',
+  ...extra,
+});
 
 test('pool rank is the share of the pool beaten', () => {
   const all = (result: PoolRun['result']): PoolRun[] =>
@@ -129,20 +139,40 @@ test('pool rank is the share of the pool beaten', () => {
   // reference; beating everyone leaves half of the top 1% unbeaten.
   expect(rankOf(all('loss'))).toBeCloseTo(12.5);
   expect(rankOf(all('win'))).toBeCloseTo(99.5);
-  // Beats p25–p75, loses to p90 and above: between the 75th and 90th.
+  // Beats p25–p75, loses to p85 and above: half-way between the two.
   const mid = ANCHOR_PERCENTILES.map((p) =>
     poolRun(p, p <= 75 ? 'win' : 'loss')
   );
-  expect(rankOf(mid)).toBeCloseTo(82.5);
+  expect(rankOf(mid)).toBeCloseTo(80);
   const summary = summarizePool([
     ...mid,
     ...all('win').map((r) => ({ ...r, model: 'b' })),
   ]);
   expect(summary.clearsBar).toBe(0.5);
-  expect(summary.byModel).toEqual({ a: 83, b: 100 });
-  expect(summary.ladder.map((p) => p.winRate)).toEqual([
-    1, 1, 1, 0.5, 0.5, 0.5,
+  expect(summary.byModel).toEqual({ a: 80, b: 100 });
+  expect(summary.judges).toEqual(['a', 'b']);
+  expect(nextRung(mid)?.percentile).toBe(85);
+  expect(nextRung(mid)?.reasons[0]).toContain('candidate is A');
+});
+
+test('later passes repeat only contested rungs and measure the noise', () => {
+  const first = ANCHOR_PERCENTILES.flatMap((p) => [
+    poolRun(p, p <= 75 ? 'win' : 'loss'),
+    // The second judge disagrees at p85 only, so only p85 is contested.
+    poolRun(p, p <= 85 ? 'win' : 'loss', { model: 'b' }),
   ]);
+  const second = [
+    poolRun(85, 'win', { pass: 1 }),
+    poolRun(85, 'win', { pass: 1, model: 'b' }),
+  ];
+  const summary = summarizePool([...first, ...second]);
+  // Pass 0: p85 at 50% → 83.75. Pass 1: p85 at 100% → 87.5.
+  expect(summary.passes[0]).toBeCloseTo(83.75);
+  expect(summary.passes[1]).toBeCloseTo(87.5);
+  expect(summary.rank.stderr).toBeCloseTo(1.875);
+  expect(summary.ladder.find((r) => r.percentile === 85)?.judgments).toBe(4);
+  // One pass: the error comes from the win rates instead.
+  expect(summarizePool(first).rank.stderr).toBeGreaterThan(0);
 });
 
 test('every reference applicant is anonymised', () => {

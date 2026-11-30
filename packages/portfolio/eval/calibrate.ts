@@ -101,7 +101,10 @@ const results = await Promise.all(
                 (a, b) => slotPrompt(role, a, b),
                 check.subject,
                 check.opponent
-              ).map((task) => async () => ({ model, result: await task() }))
+              ).map((task) => async () => ({
+                model,
+                result: (await task())?.result ?? null,
+              }))
             ).flat()
           )
         ),
