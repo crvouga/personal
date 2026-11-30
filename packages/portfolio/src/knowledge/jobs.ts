@@ -49,7 +49,7 @@ export const JOBS: readonly Job[] = [
     achievements: [
       {
         id: 'triangulator-tech-lead',
-        text: `Technical lead on [**Triangulator**](${TRIANGULATOR_DEMO_URL}), which automates university transfer-credit evaluation: staff approve, adjust, or reject ranked suggestions instead of reviewing each course by hand.`,
+        text: `Technical lead on [**Triangulator**](${TRIANGULATOR_DEMO_URL}), which automates university transfer-credit evaluation: staff approve, adjust, or reject ranked suggestions instead of reviewing each course by hand. Chose the tech stack, approved the design docs, set engineering practices such as CI/CD and feature flags, and took part in every technical design discussion.`,
         themes: [
           'leadership',
           'architecture',
@@ -78,7 +78,7 @@ export const JOBS: readonly Job[] = [
       },
       {
         id: 'study-hall-payments',
-        text: 'Rebuilt payment processing for [**Study Hall**](https://gostudyhall.com/), the learning platform ASU runs with Crash Course, cutting failed payments and making the flow safe to change.',
+        text: 'Rebuilt payment processing for [**Study Hall**](https://gostudyhall.com/), the learning platform ASU runs with Crash Course, taking failed payments to zero and making the flow safe to change.',
         themes: [
           'payments',
           'modernization',

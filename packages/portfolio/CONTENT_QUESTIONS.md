@@ -16,10 +16,10 @@ Status key: **open**, **derived** (answered from repository evidence; confirm), 
 
 ## One Origin (2022 – 2025) — `src/knowledge/jobs.ts`
 
-6. **open** — Triangulator: institutions using it, evaluations processed, staff hours or days saved, acceptance rate of ranked suggestions, team size you led, decisions you owned. → `WORK[1].highlights` and the Triangulator case study (`src/content/case-studies/`). The homepage flagship trio uses Triangulator only once its case study exists (every homepage project needs code or a case study).
+6. **partly answered (2026-11-30)** — Triangulator: Chris chose the tech stack, approved design docs, set practices (CI/CD, feature flags) and took part in every technical design discussion (now in `jobs.ts`). Still open: institutions using it, evaluations processed, staff hours or days saved, acceptance rate of ranked suggestions, team size you led, decisions you owned. → `WORK[1].highlights` and the Triangulator case study (`src/content/case-studies/`). The homepage flagship trio uses Triangulator only once its case study exists (every homepage project needs code or a case study).
 7. **open** — Orchard LMS integration: courses or students, grade-sync volume, failure-path incident count.
 8. **open** — ASU Earned Admissions: learner volume, sync volume, what the opt-in flow changed.
-9. **open** — Study Hall payments: failed-payment rate before → after; transaction volume. The current bullet says the rebuild cut failed payments; a number would make it evidence.
+9. **partly answered (2026-11-30)** — Study Hall payments: failed payments dropped to zero after the rebuild (now in `jobs.ts`). Still open: the rate before, transaction volume, and what made the flow safe to change.
 10. **open** — Sun Devils: traffic or usage numbers.
 11. **open** — Award citation text for each quarterly recognition (the certificates are images only). → `WORK[1].awards`
 12. **open** — Exact start and end months for One Origin and Freelancing. → `start.month` / `end.month`. Year-only ranges render as years; nothing is smoothed.
