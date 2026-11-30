@@ -47,7 +47,7 @@ ${JOBS.map(
 <h2>Projects</h2>
 ${PROJECTS.map(
   (p) =>
-    `<div class="entry"><div class="row"><h3>${p.name}</h3><span class="muted">${host(p.live ?? p.code ?? '')}</span></div><p>${inlineHtml(p.description)}</p></div>`
+    `<div class="entry"><div class="row"><h3>${p.name}</h3><span class="muted">${host(p.live ?? p.code ?? '')}</span></div><p>${inlineHtml(p.description)}${p.evidence ? ` ${inlineHtml(p.evidence.text)}.` : ''}</p></div>`
 ).join('')}
 <h2>Skills</h2>
 <p>${SKILLS}</p>

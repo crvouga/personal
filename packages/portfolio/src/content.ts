@@ -7,6 +7,7 @@ import { EDUCATION as DEGREES } from './knowledge/education';
 import { IDENTITY, LOGISTICS, WORK_PREFERENCE } from './knowledge/identity';
 import { JOBS as JOB_FACTS } from './knowledge/jobs';
 import { PROJECT_FACTS } from './knowledge/projects';
+import { EVIDENCE } from './knowledge/measured/evidence';
 import { TOPIC_NAMES, type Topic } from './knowledge/topic';
 import type { Job as JobFact } from './knowledge/types';
 import DEFAULT_ROLE from './market/roles/tech-company-senior-developer';
@@ -104,16 +105,22 @@ export type Project = {
   readonly description: string;
   readonly live?: string;
   readonly code?: string;
+  /** The project's first measurement, with where to check it. */
+  readonly evidence?: { readonly text: string; readonly source: string };
 };
 
 export const PROJECTS: readonly Project[] = SHOWN_PROJECTS.map((id) => {
   const fact = PROJECT_FACTS.find((p) => p.id === id);
   if (fact === undefined) throw new Error(`No project fact "${id}"`);
+  const evidence = EVIDENCE[id]?.[0];
   return {
     name: fact.title,
     description: fact.description,
     ...(fact.deployment.t === 'public' ? { live: fact.deployment.url } : {}),
     ...(fact.code.t === 'public' ? { code: fact.code.url } : {}),
+    ...(evidence === undefined
+      ? {}
+      : { evidence: { text: evidence.text, source: evidence.source } }),
   };
 });
 

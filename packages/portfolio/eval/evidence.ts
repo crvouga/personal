@@ -15,7 +15,7 @@ const LINK = /\[[^\]]+\]\(https?:\/\/[^)]+\)/;
  * quarter label ("cut failed payments 40%", "6,834 tests", "3× faster").
  */
 const MEASURE =
-  /(?<![\w-])(?!(?:19|20)\d\d\b)\d[\d,.]*\s*(%|×|x\b|ms\b|s\b|k\b|m\b|\+|\s+(?:users|members|students|tests|requests|hours|days|weeks|engineers|people|teams|universities|courses|services|customers|clients|pull requests|PRs))/i;
+  /(?<![\w-])(?!(?:19|20)\d\d\b)\d[\d,.]*\s*(%|×|x\b|ms\b|s\b|k\b|m\b|\+|\s+(?:users|members|students|tests|requests|hours|days|weeks|engineers|people|teams|universities|courses|services|customers|clients|pull requests|PRs|emulators|operations|specs|behavior specs|executable behavior specs|scenarios|stars|GitHub stars|downloads|npm downloads|packages))/i;
 
 /**
  * Self-praise a careful screener discounts. The list is short on purpose:

@@ -40,8 +40,10 @@ export const PROJECT_FACTS: readonly ProjectFact[] = [
       t: 'public',
       url: 'https://www.gamezilla.app/',
     },
+    // Public since November 2026, source-available (not open-source) licence.
     code: {
-      t: 'private',
+      t: 'public',
+      url: 'https://github.com/crvouga/gamezilla',
     },
     description:
       'A local-first multiplayer game platform for phones: a live space keeps working offline, then catches up on its own when the connection returns.',

@@ -26,7 +26,11 @@ const projectLine = (project: ShownProject): string => {
     project.live && `live: ${project.live}`,
     project.code && `code: ${project.code}`,
   ].filter(Boolean);
-  return `- ${project.name} (${links.join(', ') || 'no public link'}): ${plainTextWithUrls(project.description)}`;
+  const evidence =
+    project.evidence === undefined
+      ? ''
+      : ` Measured: ${project.evidence.text} (source: ${project.evidence.source}).`;
+  return `- ${project.name} (${links.join(', ') || 'no public link'}): ${plainTextWithUrls(project.description)}${evidence}`;
 };
 
 /** A project counts as linked when it has a live site or public code. */
@@ -34,7 +38,7 @@ const projectClaim = (project: ShownProject): string => {
   const url = project.live ?? project.code;
   return url === undefined
     ? project.description
-    : `[${project.name}](${url}) ${project.description}`;
+    : `[${project.name}](${url}) ${project.description} ${project.evidence?.text ?? ''}`;
 };
 
 export const currentMaterials = (): Materials => {

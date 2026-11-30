@@ -42,10 +42,12 @@ test('evidence counts links and measured outcomes, not years', () => {
       'Cut failed payments 40%',
       'Served 12,000 students',
       'Worked 2022 – 2025',
+      '46 GitHub stars; 265 npm downloads',
+      '406 executable behavior specs',
     ],
   });
-  expect(e.linkedShare).toBe(0.25);
-  expect(e.measuredShare).toBe(0.5);
+  expect(e.linkedShare).toBe(1 / 6);
+  expect(e.measuredShare).toBe(4 / 6);
   expect(e.unsupportedPhrases).toEqual(['Passionate']);
 });
 

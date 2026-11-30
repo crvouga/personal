@@ -59,6 +59,11 @@ import {
             </span>
           </div>
           <p>{project.description}</p>
+          {project.evidence && (
+            <p class="evidence">
+              {project.evidence.text} (<a href={project.evidence.source}>source</a>)
+            </p>
+          )}
         </article>
       ))
     }
@@ -108,7 +113,11 @@ import {
   li + li {
     margin-top: 4px;
   }
-  article p:last-child {
+  article p + p {
     margin-top: 4px;
+  }
+  .evidence {
+    font-size: 14px;
+    color: var(--muted);
   }
 </style>
