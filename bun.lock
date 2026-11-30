@@ -213,7 +213,7 @@
       "name": "@pkgs/workstation",
       "version": "0.0.0",
       "dependencies": {
-        "@crvouga/homelab": "0.23.8",
+        "@crvouga/homelab": "0.23.10",
         "@inquirer/prompts": "catalog:",
         "@opencode-ai/plugin": "1.19.6",
         "@pkgs/assert": "workspace:*",
@@ -417,7 +417,7 @@
 
     "@conventional-changelog/template": ["@conventional-changelog/template@1.4.0", "", {}, "sha512-aalGyl7dbB5PArRebDIX43ZvBlXrYm9uWzGJ26t+4SzJVPsOuvfILGGbw5X4yX7i50YEmJ8zvbiWnqH/AAnZqg=="],
 
-    "@crvouga/homelab": ["@crvouga/homelab@0.23.8", "", { "dependencies": { "@inquirer/prompts": "8.8.1", "boxen": "9.0.0", "bun": "1.4.5", "chalk": "6.0.1", "cli-table3": "0.6.5", "commander": "15.1.0", "fuse.js": "7.5.0", "ora": "10.0.0", "yaml": "^2.8.0" }, "bin": { "homelab": "bin/homelab.mjs" } }, "sha512-iaRWZGbyeRvbh/gcH+2674C3iGBz9RAa/Ypsv47CKTtZJ2by1uVat/5CROTwfTIB/f3jREU8xWu8n7kATxN1WQ=="],
+    "@crvouga/homelab": ["@crvouga/homelab@0.23.10", "", { "dependencies": { "@inquirer/prompts": "8.8.1", "boxen": "9.0.0", "bun": "1.4.5", "chalk": "6.0.1", "cli-table3": "0.6.5", "commander": "15.1.0", "fuse.js": "7.5.0", "ora": "10.0.0", "yaml": "^2.8.0" }, "bin": { "homelab": "bin/homelab.mjs" } }, "sha512-dM9ZhxGHDTiLLeQqLDaveBxL8Eembdmn4ZM8J2ED8qlTD1omAQWvqyWu1p77046NlOJ5WZB5I0/77E0V8mAZAg=="],
 
     "@crvouga/personal": ["@crvouga/personal@workspace:packages/personal-cli"],
 
