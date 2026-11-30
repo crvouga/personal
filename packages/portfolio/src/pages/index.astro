@@ -1,4 +1,6 @@
 ---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import Base from '../layouts/Base.astro';
 import {
   AGENTS,
@@ -10,6 +12,17 @@ import {
   RESUME_PATH,
   inlineHtml,
 } from '../content';
+
+/** Screenshots live in `src/assets` so Astro sizes and fingerprints them. */
+const SCREENSHOTS = import.meta.glob<{ default: ImageMetadata }>(
+  '../assets/*.webp',
+  { eager: true }
+);
+const screenshot = (src: string): ImageMetadata => {
+  const found = SCREENSHOTS[`../assets${src}`];
+  if (found === undefined) throw new Error(`No screenshot in src/assets for ${src}`);
+  return found.default;
+};
 ---
 
 <Base>
@@ -57,12 +70,13 @@ import {
           <article class="card">
             {project.image && (
               <div class="thumb">
-                <img
+                <Image
                   class={`focus-${project.image.focus}`}
-                  src={project.image.src}
+                  src={screenshot(project.image.src)}
                   alt={project.image.alt}
-                  width={project.image.width}
-                  height={project.image.height}
+                  widths={[700, 1400]}
+                  sizes="(min-width: 700px) 50vw, 100vw"
+                  format="webp"
                   loading="lazy"
                   decoding="async"
                 />
