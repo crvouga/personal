@@ -1,11 +1,15 @@
 ---
-import Page from '../layouts/Page.astro';
-import NotFoundScreen from '../screens/NotFoundScreen.astro';
-import { seoForNotFound } from '../lib/seo';
-
-const seo = seoForNotFound();
+import Base from '../layouts/Base.astro';
+import { PERSON } from '../content';
 ---
 
-<Page seo={seo}>
-  <NotFoundScreen />
-</Page>
+<Base title={`Not found — ${PERSON.name}`} noindex>
+  <h1>That page does not exist.</h1>
+  <p><a href="/">Go to the homepage</a></p>
+</Base>
+
+<style>
+  p {
+    margin-top: 16px;
+  }
+</style>

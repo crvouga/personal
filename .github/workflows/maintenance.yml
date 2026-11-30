@@ -4,10 +4,6 @@ on:
     # Daily health + portfolio links. Uptime monitoring should move to an
     # external monitor rather than scheduled GitHub Actions runs.
     - cron: 30 15 * * *
-    # Daily GitHub snapshot refresh.
-    - cron: 13 13 * * *
-    # Weekly dependency update (Mondays).
-    - cron: 19 14 * * 1
   workflow_dispatch:
     inputs:
       task:
@@ -18,8 +14,6 @@ on:
           - deployment-logs
           - storage-metadata
           - domains
-          - snapshot
-          - dependencies
           - vault-inputs
           - links
         default: health
@@ -239,132 +233,6 @@ jobs:
         run: >
           bun run packages/portfolio/scripts/health-check-urls.ts
           --timeout-ms 30000 --retries 4 --retry-delay-ms 5000
-  update:
-    name: Update
-    if: github.ref == 'refs/heads/main' && ((github.event_name == 'schedule' &&
-      github.event.schedule != '30 15 * * *') || (github.event_name ==
-      'workflow_dispatch' && (inputs.task == 'snapshot' || inputs.task ==
-      'dependencies')))
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      id-token: write
-      actions: read
-      pull-requests: read
-    env:
-      REFRESH_BRANCH: chore/github-insights-refresh
-      SNAPSHOT: packages/portfolio/src/data/github-insights.json
-      VERIFICATION: packages/portfolio/src/data/verification.json
-      FACTS: packages/portfolio/src/data/platform-facts.json
-      PROFILE_README: packages/portfolio/generated/github-profile-README.md
-      CHECKLIST: packages/portfolio/CONSISTENCY_CHECKLIST.md
-      LANDSCAPE: packages/portfolio/src/data/market/landscape.json
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          ref: main
-          token: ${{ secrets.DEPLOY_DISPATCH_TOKEN }}
-      - name: Install dependencies
-        uses: ./.github/actions/setup
-      - name: Choose update
-        id: task
-        env:
-          TASK: ${{ inputs.task }}
-          SCHEDULE: ${{ github.event.schedule }}
-        run: >
-          task="$TASK"
-
-          if [ -z "$task" ]; then
-            if [ "$SCHEDULE" = "19 14 * * 1" ]; then task=dependencies; else task=snapshot; fi
-          fi
-
-          echo "task=$task" >> "$GITHUB_OUTPUT"
-      - name: Read snapshot credentials
-        if: steps.task.outputs.task == 'snapshot'
-        uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
-        continue-on-error: true
-        with:
-          url: https://vault.chrisvouga.dev
-          method: jwt
-          path: jwt
-          role: github-actions
-          jwtGithubAudience: https://vault.chrisvouga.dev
-          secrets: secret/data/personal/prd PORTFOLIO_GITHUB_TOKEN |
-            PORTFOLIO_GITHUB_TOKEN
-      - name: Refresh GitHub snapshot
-        id: refresh
-        if: steps.task.outputs.task == 'snapshot'
-        working-directory: packages/portfolio
-        run: bun run refresh-github
-      - name: Recompute platform facts
-        id: facts
-        if: ${{ !cancelled() && steps.task.outputs.task == 'snapshot' }}
-        working-directory: packages/portfolio
-        run: bun run facts
-      - name: Refresh verification snapshot
-        id: verification
-        if: ${{ !cancelled() && steps.task.outputs.task == 'snapshot' }}
-        working-directory: packages/portfolio
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
-        run: bun run refresh-verification
-      - name: Refresh the job-market landscape once it is a week old
-        id: market
-        if: ${{ !cancelled() && steps.task.outputs.task == 'snapshot' }}
-        working-directory: packages/portfolio
-        run: bun run market:refresh --max-age-days=7
-      - name: Regenerate the GitHub profile README and consistency checklist
-        if: ${{ !cancelled() && steps.task.outputs.task == 'snapshot' }}
-        working-directory: packages/portfolio
-        run: bun run gen:profile-readme
-      - name: Open a self-merging PR for the refreshed snapshot
-        if: ${{ !cancelled() && steps.task.outputs.task == 'snapshot' }}
-        env:
-          GH_TOKEN: ${{ secrets.DEPLOY_DISPATCH_TOKEN }}
-          TITLE: "chore(portfolio): refresh GitHub insights snapshot"
-          PR_BODY: Automated daily refresh of the committed GitHub proof snapshot (the
-            offline fallback rendered when GitHub is unreachable at build time),
-            the verification snapshot, the platform facts and, weekly, the
-            job-market landscape. Opened by Maintenance.
-        run: >
-          set -euo pipefail
-
-          if [ -z "$(git status --porcelain -- "${SNAPSHOT}" "${VERIFICATION}"
-          "${FACTS}" "${PROFILE_README}" "${CHECKLIST}" "${LANDSCAPE}")" ]; then
-            echo 'No refreshed data to commit'
-            exit 0
-          fi
-
-          git config user.name 'github-actions[bot]'
-
-          git config user.email
-          '41898282+github-actions[bot]@users.noreply.github.com'
-
-          git checkout -b "${REFRESH_BRANCH}"
-
-          git add -- "${SNAPSHOT}" "${VERIFICATION}" "${FACTS}"
-          "${PROFILE_README}" "${CHECKLIST}" "${LANDSCAPE}"
-
-          git commit -m "${TITLE}"
-
-          git fetch origin "${REFRESH_BRANCH}" || true
-
-          git push --force-with-lease origin "${REFRESH_BRANCH}"
-
-
-          if [ -z "$(gh pr list --head "${REFRESH_BRANCH}" --state open --json
-          number --jq '.[].number')" ]; then
-            gh pr create \
-              --base main \
-              --head "${REFRESH_BRANCH}" \
-              --title "${TITLE}" \
-              --body "$PR_BODY"
-          fi
-
-          gh pr merge "${REFRESH_BRANCH}" --auto --squash
   repair:
     name: Repair
     if: github.event_name == 'workflow_dispatch' && inputs.task == 'vault-inputs' &&
@@ -439,7 +307,7 @@ jobs:
   failure_issues:
     name: Open or close failure issues
     if: "!cancelled() && github.ref == 'refs/heads/main'"
-    needs: [storage-metadata, deployment-logs, health, links, update, repair]
+    needs: [storage-metadata, deployment-logs, health, links, repair]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:

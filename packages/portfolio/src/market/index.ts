@@ -11,7 +11,7 @@
  * The personal knowledge base (`src/knowledge/`) is the other input. A
  * presentation, a résumé and the gap analysis are functions of the two.
  */
-import { LANDSCAPE } from '../roles/landscape';
+import { LANDSCAPE } from './landscape';
 import { RESEARCH, FINDINGS, researchFor } from './research';
 
 export const MARKET = {

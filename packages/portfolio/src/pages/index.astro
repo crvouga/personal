@@ -1,9 +1,114 @@
 ---
-import { DEFAULT_PRESENTATION } from '../roles/presentation';
-import Home from '../layouts/Home.astro';
-
-// `/` is the default role. Every other one is its own page at `/a/<id>/`.
-Astro.locals.presentation = DEFAULT_PRESENTATION;
+import Base from '../layouts/Base.astro';
+import {
+  EDUCATION,
+  JOBS,
+  PERSON,
+  PROJECTS,
+  RESUME_PATH,
+  inlineHtml,
+} from '../content';
 ---
 
-<Home />
+<Base>
+  <header>
+    <h1>{PERSON.name}</h1>
+    <p class="title">{PERSON.title}</p>
+    <p class="pitch">{PERSON.pitch}</p>
+    <p class="muted">{PERSON.location}</p>
+    <nav aria-label="Contact">
+      <a href={`mailto:${PERSON.email}`}>{PERSON.email}</a>
+      <a href={RESUME_PATH}>Résumé (PDF)</a>
+      <a href={PERSON.github}>GitHub</a>
+      <a href={PERSON.linkedin}>LinkedIn</a>
+    </nav>
+  </header>
+
+  <section aria-labelledby="experience">
+    <h2 id="experience">Experience</h2>
+    {
+      JOBS.map((job) => (
+        <article>
+          <div class="row">
+            <h3>
+              {job.url ? <a href={job.url}>{job.employer}</a> : job.employer}
+            </h3>
+            <span class="muted">{job.dates}</span>
+          </div>
+          <p class="muted">{job.title}</p>
+          <ul>
+            {job.bullets.map((bullet) => (
+              <li set:html={inlineHtml(bullet)} />
+            ))}
+          </ul>
+        </article>
+      ))
+    }
+  </section>
+
+  <section aria-labelledby="projects">
+    <h2 id="projects">Projects</h2>
+    {
+      PROJECTS.map((project) => (
+        <article>
+          <div class="row">
+            <h3>{project.name}</h3>
+            <span class="links">
+              {project.live && <a href={project.live}>Live</a>}
+              {project.code && <a href={project.code}>Code</a>}
+            </span>
+          </div>
+          <p>{project.description}</p>
+        </article>
+      ))
+    }
+  </section>
+
+  <section aria-labelledby="education">
+    <h2 id="education">Education</h2>
+    <p>{EDUCATION}</p>
+  </section>
+</Base>
+
+<style>
+  .title {
+    font-size: 18px;
+    margin-top: 4px;
+  }
+  .pitch {
+    margin: 16px 0 4px;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-top: 16px;
+  }
+  article + article {
+    margin-top: 28px;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .row > span {
+    flex: none;
+    font-size: 14px;
+  }
+  .links {
+    display: flex;
+    gap: 12px;
+  }
+  ul {
+    padding-left: 20px;
+    margin-top: 6px;
+  }
+  li + li {
+    margin-top: 4px;
+  }
+  article p:last-child {
+    margin-top: 4px;
+  }
+</style>

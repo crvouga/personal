@@ -6,7 +6,7 @@
  * words) and, where it applies, `topics` (the technologies behind it). Those
  * two tags are all a presentation needs to rank facts for an audience.
  */
-import type { Topic } from '../content/topic';
+import type { Topic } from './topic';
 import type { Theme } from './themes';
 
 /** A fact may carry at most this many themes: a tag on everything ranks nothing. */

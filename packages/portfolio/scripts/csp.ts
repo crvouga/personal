@@ -132,8 +132,6 @@ export const buildPolicy = (sources: InlineSources): string => {
     "img-src 'self' data:",
     "font-src 'self'",
     "connect-src 'self'",
-    // Project galleries open YouTube embeds on demand.
-    // Gallery videos open on YouTube in a new tab; nothing is framed.
     "frame-src 'none'",
     "object-src 'none'",
     "base-uri 'self'",

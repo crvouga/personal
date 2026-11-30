@@ -2,7 +2,7 @@
 #
 # Build from the repo root: docker build -f packages/portfolio/Dockerfile .
 # Debian, not Alpine: the build renders the resume PDF with Playwright's
-# Chromium (src/pages/chris-vouga-resume.pdf.ts), which ships glibc-only.
+# Chromium (src/resume.ts), which ships glibc-only.
 FROM node:22-bookworm-slim AS dependencies
 
 # bun binary for `bun install --frozen-lockfile`; astro build runs via node.
@@ -40,14 +40,7 @@ COPY packages/portfolio ./packages/portfolio
 
 WORKDIR /app/packages/portfolio
 
-RUN --mount=type=secret,id=github_token,required=true \
-  PORTFOLIO_GITHUB_TOKEN="$(cat /run/secrets/github_token)" \
-  bun run build
-
-# The static Storybook (every component and screen in every role's
-# theme), served at /storybook/ with its own headers (nginx/storybook-headers.conf).
-# Built after the site, so the site's CSP hashes never include its scripts.
-RUN bun run storybook:build && mv storybook-static dist/storybook
+RUN bun run build
 
 # Pre-compress text assets for nginx's gzip_static. No .br: nginx:alpine has no
 # Brotli module to serve them. The build also wrote the hashed CSP snippet to
@@ -66,7 +59,6 @@ RUN rm /etc/nginx/conf.d/default.conf
 COPY packages/portfolio/nginx.conf /etc/nginx/conf.d/
 # Snippets live outside conf.d, which nginx.conf includes at http level.
 COPY packages/portfolio/nginx/security-headers.conf /etc/nginx/snippets/
-COPY packages/portfolio/nginx/storybook-headers.conf /etc/nginx/snippets/
 COPY --from=build /app/packages/portfolio/.astro/csp-header.conf /etc/nginx/snippets/
 
 COPY --from=build /app/packages/portfolio/dist /usr/share/nginx/html

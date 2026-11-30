@@ -53,10 +53,4 @@ test('custom Vault operations live behind personal, with no global copied wrappe
   );
   expect(installer).toContain('personal:install');
   expect(installer).not.toContain('cp -R');
-  const manifest = JSON.parse(
-    readFileSync(join(root, 'packages/portfolio/package.json'), 'utf8')
-  );
-  expect(manifest.scripts.dev).toContain(
-    'personal-cli/src/cli.ts infra-vault run'
-  );
 });

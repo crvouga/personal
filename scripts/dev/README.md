@@ -346,5 +346,5 @@ previews. `converge --dry-run` does not publish the global mise config. Fleet ac
 run this repository's bootstrap. Every other action runs it first, reusing installed
 locked tools and converging dependencies for the current branch. `warm` performs
 only that setup. No global `ws` or `personal` launcher is required. Setup may
-install tools on first use; application logins (including Vault for portfolio)
+install tools on first use; application logins
 remain per-machine prerequisites. Configuration actions affect the current machine.

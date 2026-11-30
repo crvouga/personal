@@ -1,0 +1,112 @@
+/** The panel's result as Markdown: for the terminal, a PR comment or an issue. */
+import type { Evidence } from './evidence';
+import { CRITERIA } from './rubric';
+import { recurring, type Estimate, type Run, type Summary } from './score';
+
+export const REPORT_MARKER = '<!-- candidate-panel -->';
+
+const pct = (value: number): string => `${String(Math.round(value * 100))}%`;
+
+const est = (e: Estimate, scale = 1, unit = ''): string =>
+  Number.isNaN(e.stderr)
+    ? `${(e.mean * scale).toFixed(0)}${unit}`
+    : `${(e.mean * scale).toFixed(0)}${unit} ± ${(e.stderr * scale).toFixed(0)}`;
+
+export type ReportInput = {
+  readonly summary: Summary;
+  readonly evidence: Evidence;
+  readonly runs: readonly Run[];
+  readonly failures: readonly string[];
+  readonly models: readonly string[];
+  readonly roles: readonly string[];
+  readonly samples: number;
+  readonly hasBaseline: boolean;
+};
+
+const joined = (entries: Readonly<Record<string, number>>): string =>
+  Object.entries(entries)
+    .map(([k, v]) => `${k} ${String(v)}`)
+    .join(' · ');
+
+const metrics = ({ summary, evidence }: ReportInput): string[] => [
+  '| Metric | Value | Better |',
+  '| --- | --- | --- |',
+  `| **Panel score** (0–100, mean screening decision) | **${est(summary.panelScore)}** | higher |`,
+  `| Would interview (yes or strong yes) | ${pct(summary.interviewRate)} | higher |`,
+  ...(summary.winRate === undefined
+    ? []
+    : [
+        `| Beats the baseline version (A/B, both orders) | ${est(summary.winRate, 100, '%')} | above 50% |`,
+      ]),
+  `| Claims with a link (code) | ${pct(evidence.linkedShare)} | higher |`,
+  `| Claims with a measured outcome (code) | ${pct(evidence.measuredShare)} | higher |`,
+  `| Claims judges could verify | ${pct(summary.judgedVerifiable)} | higher |`,
+  `| Reading time (code) | ${evidence.readingMinutes.toFixed(1)} min, ${String(evidence.words)} words | lower |`,
+  `| Unsupported self-praise (code) | ${evidence.unsupportedPhrases.length === 0 ? 'none' : evidence.unsupportedPhrases.join(', ')} | none |`,
+  '',
+  '**Criteria** (1–5, 3 = typical applicant): ' +
+    CRITERIA.map(([id]) => `${id} ${summary.criteria[id].toFixed(1)}`).join(
+      ' · '
+    ),
+  '',
+  `**By model:** ${joined(summary.byModel)}`,
+  '',
+  `**By role:** ${joined(summary.byRole)}`,
+];
+
+const list = (
+  title: string,
+  items: readonly { text: string; count: number }[],
+  note?: string
+): string[] => [
+  '',
+  `### ${title}`,
+  '',
+  ...(note === undefined ? [] : [note, '']),
+  ...items.map((item) => `- (${String(item.count)}×) ${item.text}`),
+];
+
+const failed = (failures: readonly string[]): string[] =>
+  failures.length === 0
+    ? []
+    : [
+        '',
+        `<details><summary>${String(failures.length)} judge call(s) failed and are excluded</summary>`,
+        '',
+        ...failures.map((f) => `- ${f.slice(0, 300)}`),
+        '',
+        '</details>',
+      ];
+
+export const renderReport = (input: ReportInput): string => {
+  const { runs } = input;
+  return [
+    REPORT_MARKER,
+    '## Candidate panel',
+    '',
+    `${String(runs.length)} verdicts from ${String(input.models.length)} models × ${String(input.roles.length)} role briefs × ${String(input.samples)} sample(s). ± is one standard error; a change smaller than that is noise.`,
+    '',
+    ...metrics(input),
+    ...list(
+      'Questions that would most raise the decision',
+      recurring(runs.flatMap((r) => r.verdict.questions)),
+      'Only the candidate can answer these. Add the answers to `src/knowledge/` with a link or a number, never an estimate.'
+    ),
+    ...list(
+      'Recurring gaps',
+      recurring(
+        runs.flatMap((r) => r.verdict.gaps),
+        8
+      )
+    ),
+    ...list(
+      'Recurring strengths',
+      recurring(
+        runs.flatMap((r) => r.verdict.strengths),
+        5
+      )
+    ),
+    ...failed(input.failures),
+    '',
+  ].join('\n');
+};

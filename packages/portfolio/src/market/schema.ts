@@ -6,7 +6,7 @@
  */
 import { z } from 'zod';
 
-import { SKILLS } from '../roles/skills';
+import { SKILLS } from '../knowledge/skills';
 import { THEME_IDS, type Theme } from '../knowledge/themes';
 
 const SKILL_IDS = SKILLS.map((skill) => skill.id) as [string, ...string[]];

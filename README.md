@@ -17,7 +17,7 @@ bun run gh:ci:watch  # after pushing; a green local check is not green CI
 
 | Package                                                                                                | Purpose                                               |
 | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------- |
-| [`portfolio`](packages/portfolio)                                                                      | Astro site, GitHub insights and generated resume      |
+| [`portfolio`](packages/portfolio)                                                                      | One-page Astro site and generated résumé PDF          |
 | [`infra`](packages/infra/tofu/README.md)                                                               | OpenTofu infrastructure and read-only health adapters |
 | [`vault-service`](packages/vault-service)                                                              | OpenBao runtime image and Vault CLI                   |
 | [`auth-relay`](packages/auth-relay/README.md)                                                          | Shared Google-to-OIDC broker                          |
