@@ -16,8 +16,10 @@ import { writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
+import { format } from 'prettier';
+
 import { ROLE_DEFINITIONS } from '../src/market/roles/index';
-import { duel, pool, resultValue, type Judging } from './duel';
+import { duels, resultValue, type Judging, type Match } from './duel';
 import { endpointFromEnv } from './judge';
 import { currentMaterials } from './materials';
 import { loadAnchors, slotPrompt } from './pool';
@@ -87,32 +89,29 @@ const checks: Check[] = [
   },
 ];
 
+const CONCURRENCY = 18;
+
+const matchesFor = (check: Check): Match<{ model: string }>[] =>
+  models.flatMap((model) =>
+    roles.flatMap((role) =>
+      Array.from({ length: samples }, () => ({
+        model,
+        label: `${check.id} × ${role.id}`,
+        prompt: (a: string, b: string) => slotPrompt(role, a, b),
+        subject: check.subject,
+        opponent: check.opponent,
+        tag: { model },
+      }))
+    )
+  );
+
 const results = await Promise.all(
   checks.map(async (check) => {
-    const outcomes = (
-      await pool(
-        models.flatMap((model) =>
-          roles.flatMap((role) =>
-            Array.from({ length: samples }, () =>
-              duel(
-                judging,
-                model,
-                `${check.id} × ${role.id}`,
-                (a, b) => slotPrompt(role, a, b),
-                check.subject,
-                check.opponent
-              ).map((task) => async () => ({
-                model,
-                result: (await task())?.result ?? null,
-              }))
-            ).flat()
-          )
-        ),
-        3
-      )
-    ).flatMap(({ model, result }) =>
-      result === null ? [] : [{ model, value: resultValue(result) }]
-    );
+    const judged = await duels(judging, matchesFor(check), CONCURRENCY);
+    const outcomes = judged.map((o) => ({
+      model: o.model,
+      value: resultValue(o.result),
+    }));
     const winRate = estimate(outcomes.map((o) => o.value)).mean;
     const byModel = Object.fromEntries(
       models.map((model) => [
@@ -142,9 +141,10 @@ const calibration = {
   checks: results,
   failedCalls: failures.length,
 };
+// Formatted like the rest of the repository, so the format check passes.
 await writeFile(
   path.join(import.meta.dir, 'calibration.json'),
-  `${JSON.stringify(calibration, null, 2)}\n`
+  await format(JSON.stringify(calibration), { parser: 'json' })
 );
 
 const pct = (v: number): string => `${String(Math.round(v * 100))}%`;

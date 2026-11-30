@@ -17,7 +17,7 @@ import { parseArgs } from 'node:util';
 import { ROLE_DEFINITIONS } from '../src/market/roles/index';
 import type { RoleSpec } from '../src/market/roles/define';
 import { DEFAULT_MODELS, DEFAULT_ROLES } from './defaults';
-import { duel, pool, type Judging } from './duel';
+import { duels, pool, type Judging } from './duel';
 import { evidenceOf } from './evidence';
 import { ask, endpointFromEnv } from './judge';
 import { nextRung, runPool, summarizePool } from './pool';
@@ -125,28 +125,21 @@ const runs = (
 ).filter((run): run is Run => run !== null);
 
 // Asked in both orders (see duel.ts), so position bias cancels.
-const pairs = (
+const pairs: PairRun[] =
   baseline === undefined
     ? []
-    : await pool(
-        cells.flatMap(({ model, role }) =>
-          duel(
-            judging,
-            model,
-            `pair × ${role.id}`,
-            (a, b) => pairPrompt(role, a, b),
-            materials.text,
-            baseline
-          ).map((task) => async (): Promise<PairRun | null> => {
-            const outcome = await task();
-            return outcome === null
-              ? null
-              : { model, role: role.id, result: outcome.result };
-          })
-        ),
+    : await duels(
+        judging,
+        cells.map(({ model, role }) => ({
+          model,
+          label: `pair × ${role.id}`,
+          prompt: (a: string, b: string) => pairPrompt(role, a, b),
+          subject: materials.text,
+          opponent: baseline,
+          tag: { model, role: role.id },
+        })),
         CONCURRENCY
-      )
-).filter((pair): pair is PairRun => pair !== null);
+      );
 
 // Where the candidate ranks against the fixed reference applicants.
 const poolRuns = values['no-pool']

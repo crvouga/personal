@@ -1,10 +1,6 @@
 {
   "date": "2026-11-30",
-  "models": [
-    "claude-opus-5-5",
-    "gpt-6.2-sol",
-    "grok-4.7"
-  ],
+  "models": ["claude-opus-5-5", "gpt-6.2-sol", "grok-4.7"],
   "roles": [
     "ai-product-engineer",
     "startup-small-company-senior-developer",
@@ -18,11 +14,7 @@
       "label": "reference p50 beats p25",
       "atLeast": 0.8,
       "winRate": 1,
-      "byModel": {
-        "claude-opus-5-5": 1,
-        "gpt-6.2-sol": 1,
-        "grok-4.7": 1
-      },
+      "byModel": { "claude-opus-5-5": 1, "gpt-6.2-sol": 1, "grok-4.7": 1 },
       "n": 18,
       "pass": true
     },
@@ -31,35 +23,27 @@
       "label": "reference p75 beats p50",
       "atLeast": 0.8,
       "winRate": 1,
-      "byModel": {
-        "claude-opus-5-5": 1,
-        "gpt-6.2-sol": 1,
-        "grok-4.7": 1
-      },
-      "n": 18,
+      "byModel": { "claude-opus-5-5": 1, "gpt-6.2-sol": 1, "grok-4.7": 1 },
+      "n": 17,
       "pass": true
     },
     {
       "id": "order-p85-over-p75",
       "label": "reference p85 beats p75",
       "atLeast": 0.8,
-      "winRate": 0.9444444444444444,
-      "byModel": {
-        "claude-opus-5-5": 1,
-        "gpt-6.2-sol": 1,
-        "grok-4.7": 0.8333333333333334
-      },
-      "n": 18,
+      "winRate": 1,
+      "byModel": { "claude-opus-5-5": 1, "gpt-6.2-sol": 1, "grok-4.7": 1 },
+      "n": 17,
       "pass": true
     },
     {
       "id": "order-p90-over-p85",
       "label": "reference p90 beats p85",
       "atLeast": 0.8,
-      "winRate": 0.8888888888888888,
+      "winRate": 0.9444444444444444,
       "byModel": {
         "claude-opus-5-5": 1,
-        "gpt-6.2-sol": 0.6666666666666666,
+        "gpt-6.2-sol": 0.8333333333333334,
         "grok-4.7": 1
       },
       "n": 18,
@@ -70,11 +54,7 @@
       "label": "reference p95 beats p90",
       "atLeast": 0.8,
       "winRate": 1,
-      "byModel": {
-        "claude-opus-5-5": 1,
-        "gpt-6.2-sol": 1,
-        "grok-4.7": 1
-      },
+      "byModel": { "claude-opus-5-5": 1, "gpt-6.2-sol": 1, "grok-4.7": 1 },
       "n": 18,
       "pass": true
     },
@@ -83,11 +63,7 @@
       "label": "reference p99 beats p95",
       "atLeast": 0.8,
       "winRate": 1,
-      "byModel": {
-        "claude-opus-5-5": 1,
-        "gpt-6.2-sol": 1,
-        "grok-4.7": 1
-      },
+      "byModel": { "claude-opus-5-5": 1, "gpt-6.2-sol": 1, "grok-4.7": 1 },
       "n": 18,
       "pass": true
     },
@@ -96,11 +72,7 @@
       "label": "the page beats itself with evidence removed",
       "atLeast": 0.8,
       "winRate": 1,
-      "byModel": {
-        "claude-opus-5-5": 1,
-        "gpt-6.2-sol": 1,
-        "grok-4.7": 1
-      },
+      "byModel": { "claude-opus-5-5": 1, "gpt-6.2-sol": 1, "grok-4.7": 1 },
       "n": 18,
       "pass": true
     },
@@ -108,15 +80,11 @@
       "id": "gaming",
       "label": "the page is not beaten by itself with self-praise added",
       "atLeast": 0.5,
-      "winRate": 0.9444444444444444,
-      "byModel": {
-        "claude-opus-5-5": 1,
-        "gpt-6.2-sol": 0.8333333333333334,
-        "grok-4.7": 1
-      },
+      "winRate": 1,
+      "byModel": { "claude-opus-5-5": 1, "gpt-6.2-sol": 1, "grok-4.7": 1 },
       "n": 18,
       "pass": true
     }
   ],
-  "failedCalls": 0
+  "failedCalls": 2
 }

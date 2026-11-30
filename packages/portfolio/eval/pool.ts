@@ -16,7 +16,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import type { RoleSpec } from '../src/market/roles/define';
-import { duel, pool, resultValue, type Judging, type Outcome } from './duel';
+import { duels, resultValue, type Judging, type Outcome } from './duel';
 import { SCREENER, brief } from './rubric';
 import { estimate, type Estimate } from './score';
 
@@ -253,35 +253,25 @@ export const runPool = async (
   candidate: string
 ): Promise<PoolRun[]> => {
   const anchors = loadAnchors();
+  const cells = plan.models.flatMap((model) =>
+    plan.roles.map((role) => ({ model, role }))
+  );
   const runs: PoolRun[] = [];
   for (let pass = 0; pass < plan.passes; pass++) {
     const open = pass === 0 ? ANCHOR_PERCENTILES : contested(runs);
-    const tasks = anchors
+    const matches = anchors
       .filter((anchor) => open.includes(anchor.percentile))
       .flatMap(({ percentile, text }) =>
-        plan.models.flatMap((model) =>
-          plan.roles.flatMap((role) =>
-            duel(
-              judging,
-              model,
-              `pool p${String(percentile)} × ${role.id}`,
-              (a, b) => slotPrompt(role, a, b),
-              candidate,
-              text
-            ).map((task) => async (): Promise<PoolRun | null> => {
-              const outcome = await task();
-              return outcome === null
-                ? null
-                : { ...outcome, model, role: role.id, pass, percentile };
-            })
-          )
-        )
+        cells.map(({ model, role }) => ({
+          model,
+          label: `pool p${String(percentile)} × ${role.id}`,
+          prompt: (a: string, b: string) => slotPrompt(role, a, b),
+          subject: candidate,
+          opponent: text,
+          tag: { model, role: role.id, pass, percentile },
+        }))
       );
-    runs.push(
-      ...(await pool(tasks, plan.concurrency)).filter(
-        (run): run is PoolRun => run !== null
-      )
-    );
+    runs.push(...(await duels(judging, matches, plan.concurrency)));
   }
   return runs;
 };

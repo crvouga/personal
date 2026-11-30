@@ -43,37 +43,60 @@ export type Outcome = {
   readonly order: 'subject-first' | 'opponent-first';
 };
 
-/**
- * Two tasks, one per order, each resolving to the outcome from `subject`'s
- * point of view (or null when the judge call failed).
- */
-export const duel = (
+/** One pairing for one judge, with whatever the caller wants back (`tag`). */
+export type Match<T> = {
+  readonly model: string;
+  readonly label: string;
+  readonly prompt: (first: string, second: string) => string;
+  readonly subject: string;
+  readonly opponent: string;
+  readonly tag: T;
+};
+
+const ORDERS = ['subject-first', 'opponent-first'] as const;
+
+/** One judge call; the outcome is from `subject`'s point of view. */
+const judge = async <T>(
   judging: Judging,
-  model: string,
-  label: string,
-  prompt: (first: string, second: string) => string,
-  subject: string,
-  opponent: string
-): (() => Promise<Outcome | null>)[] =>
-  (['subject-first', 'opponent-first'] as const).map((order) => async () => {
-    const [a, b] =
-      order === 'subject-first' ? [subject, opponent] : [opponent, subject];
-    try {
-      const { winner, reason } = await ask(
-        judging.endpoint,
-        model,
-        prompt(a, b),
-        PairSchema
-      );
-      const mine = order === 'subject-first' ? 'A' : 'B';
-      const result: Result =
-        winner === 'tie' ? 'tie' : winner === mine ? 'win' : 'loss';
-      judging.log(`${label} ${model} (${order}): ${result}`);
-      return { result, reason, order };
-    } catch (error) {
-      judging.failures.push(
-        error instanceof Error ? error.message : String(error)
-      );
-      return null;
-    }
-  });
+  match: Match<T>,
+  order: Outcome['order']
+): Promise<(Outcome & T) | null> => {
+  const [a, b] =
+    order === 'subject-first'
+      ? [match.subject, match.opponent]
+      : [match.opponent, match.subject];
+  try {
+    const { winner, reason } = await ask(
+      judging.endpoint,
+      match.model,
+      match.prompt(a, b),
+      PairSchema
+    );
+    const mine = order === 'subject-first' ? 'A' : 'B';
+    const result: Result =
+      winner === 'tie' ? 'tie' : winner === mine ? 'win' : 'loss';
+    judging.log(`${match.label} ${match.model} (${order}): ${result}`);
+    return { ...match.tag, result, reason, order };
+  } catch (error) {
+    judging.failures.push(
+      error instanceof Error ? error.message : String(error)
+    );
+    return null;
+  }
+};
+
+/**
+ * Every match in both orders, at most `concurrency` calls in flight. Failed
+ * calls are recorded in `judging.failures` and left out.
+ */
+export const duels = async <T>(
+  judging: Judging,
+  matches: readonly Match<T>[],
+  concurrency: number
+): Promise<(Outcome & T)[]> => {
+  const tasks = matches.flatMap((match) =>
+    ORDERS.map((order) => () => judge(judging, match, order))
+  );
+  const outcomes = await pool(tasks, concurrency);
+  return outcomes.filter((o): o is Outcome & T => o !== null);
+};
