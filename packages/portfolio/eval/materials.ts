@@ -40,6 +40,7 @@ const projectLine = (project: ShownProject): string => {
       ? ''
       : ` Measured: ${project.evidence.text} (source: ${project.evidence.source}).`;
   if (project.caseStudy) links.unshift(`case study: ${project.caseStudy}`);
+  links.unshift(project.kind);
   return `- ${project.name} (${links.join(', ') || 'no public link'}): ${plainTextWithUrls(project.description)}${evidence}`;
 };
 
@@ -101,7 +102,10 @@ export const currentMaterials = (): Materials => {
     );
     claims.push(`${point.text} [${point.link.label}](${point.link.href})`);
   }
-  lines.push(AGENTS.tooling);
+  lines.push(
+    `Case study: ${AGENTS.caseStudy.label} (${AGENTS.caseStudy.href})`,
+    AGENTS.tooling
+  );
   lines.push('', '## Skills', SKILLS, '', '## Education', EDUCATION);
   const page = lines.join('\n');
   return { text: `${page}\n\n${caseStudyText()}`, page, claims };

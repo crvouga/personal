@@ -20,6 +20,17 @@ export type Measurement = {
 
 const count = (n: number): string => n.toLocaleString('en-US');
 
+/**
+ * gamezilla's executable specs: `find . -name '*.feature'` and their
+ * `Scenario` lines, counted at commit 04b586c of crvouga/gamezilla.
+ */
+export const GAMEZILLA_SPECS = {
+  features: 406,
+  scenarios: 2880,
+  source: 'https://github.com/crvouga/gamezilla/tree/main/specs',
+  asOf: '2026-11-30',
+} as const;
+
 export const EVIDENCE: Readonly<Record<string, readonly Measurement[]>> = {
   mockingbird: [
     {
@@ -31,10 +42,9 @@ export const EVIDENCE: Readonly<Record<string, readonly Measurement[]>> = {
   ],
   gamezilla: [
     {
-      // `find . -name '*.feature'` and their Scenario lines at commit 04b586c.
-      text: '406 executable behavior specs with 2,880 scenarios define the product',
-      source: 'https://github.com/crvouga/gamezilla/tree/main/specs',
-      asOf: '2026-11-30',
+      text: `${count(GAMEZILLA_SPECS.features)} executable behavior specs with ${count(GAMEZILLA_SPECS.scenarios)} scenarios define the product`,
+      source: GAMEZILLA_SPECS.source,
+      asOf: GAMEZILLA_SPECS.asOf,
     },
   ],
   'headless-combobox': [

@@ -11,7 +11,7 @@ import { yearsOfExperience } from './knowledge/index';
 import { JOBS as JOB_FACTS } from './knowledge/jobs';
 import { PROJECT_FACTS } from './knowledge/projects';
 import { ARCHIVE_PROJECT_FACTS } from './knowledge/projects-archive';
-import { EVIDENCE } from './knowledge/measured/evidence';
+import { EVIDENCE, GAMEZILLA_SPECS } from './knowledge/measured/evidence';
 import platformFacts from './knowledge/measured/platform-facts.json';
 import verification from './knowledge/measured/verification.json';
 import { PROJECT_MEDIA } from './knowledge/media';
@@ -42,12 +42,16 @@ const UNLINKED: ReadonlySet<string> = new Set([
 /** Projects whose code link stays off until their default branch is green. */
 const HIDDEN_CODE: ReadonlySet<string> = new Set(['gamezilla']);
 
-/** Projects on the page, in order; the first carries the case study. */
+/**
+ * Projects on the page, in order: shipped products from paid work first,
+ * then the two strongest side projects. The workspace platform's case study
+ * is linked from the AI section instead; every other project is on /projects/.
+ */
 const SHOWN_PROJECTS = [
-  'workspace-platform',
+  'triangulator',
+  'study-hall',
   'mockingbird',
   'gamezilla',
-  'headless-combobox',
 ] as const;
 
 /** The one long-form write-up the page links. */
@@ -147,6 +151,8 @@ export const JOBS: readonly Job[] = JOB_FACTS.map((job) => ({
 
 export type Project = {
   readonly name: string;
+  /** "Work" for a product built in a paid role, else "Side project". */
+  readonly kind: string;
   readonly description: string;
   readonly live?: string;
   readonly code?: string;
@@ -166,34 +172,53 @@ export type Image = {
   readonly focus: string;
 };
 
-/**
- * The shown thumbnails: intrinsic size, for layout stability, and which crop
- * makes them legible at card size. A project missing here shows no image
- * (headless-combobox's only screenshot carries a "work in progress" banner).
- */
-const IMAGES: Readonly<
-  Record<
-    string,
-    { readonly size: readonly [number, number]; readonly focus: string }
-  >
-> = {
-  '/workspace-platform-diagram.svg': { size: [1200, 640], focus: 'top-left' },
-  '/mockingbird-screenshot.optimized.webp': {
+type ShownImage = {
+  /** One of the project's screenshots in the knowledge base's media. */
+  readonly src: string;
+  /** When the chosen screenshot is not the one the media's alt text describes. */
+  readonly alt?: string;
+  /** Intrinsic size, for layout stability. */
+  readonly size: readonly [number, number];
+  /** The crop that makes it legible at card size. */
+  readonly focus: string;
+};
+
+/** Each shown project's thumbnail: the product's own interface where one exists. */
+const IMAGES: Readonly<Record<string, ShownImage>> = {
+  triangulator: {
+    src: '/triangulator.optimized.webp',
+    size: [1400, 875],
+    focus: 'app',
+  },
+  'study-hall': {
+    src: '/studyhall.optimized.webp',
+    alt: 'Study Hall course page: Code and Programming for Beginners, with its modules and enrollment details',
+    size: [1400, 875],
+    focus: 'app',
+  },
+  mockingbird: {
+    src: '/mockingbird-screenshot.optimized.webp',
     size: [1400, 788],
     focus: 'hero',
   },
-  '/gamezilla.optimized.webp': { size: [1400, 788], focus: 'phone' },
+  gamezilla: {
+    src: '/gamezilla.optimized.webp',
+    size: [1400, 788],
+    focus: 'phones',
+  },
 };
 
 const imageFor = (id: string): Image | undefined => {
   const media = PROJECT_MEDIA[id];
-  const src = media?.imageSrc[0];
-  const shown = src === undefined ? undefined : IMAGES[src];
-  if (media === undefined || src === undefined || shown === undefined)
-    return undefined;
+  const shown = IMAGES[id];
+  if (media === undefined || shown === undefined) return undefined;
+  if (![...media.imageSrc, ...media.galleryImageSrc].includes(shown.src))
+    throw new Error(
+      `${shown.src} is not in the knowledge base's media for ${id}`
+    );
   return {
-    src,
-    alt: media.imageAlt,
+    src: shown.src,
+    alt: shown.alt ?? media.imageAlt,
     width: shown.size[0],
     height: shown.size[1],
     focus: shown.focus,
@@ -207,6 +232,7 @@ export const PROJECTS: readonly Project[] = SHOWN_PROJECTS.map((id) => {
   const image = imageFor(id);
   return {
     name: fact.title,
+    kind: fact.setting === 'work' ? 'Work' : 'Side project',
     description: fact.description,
     ...(fact.deployment.t === 'public' ? { live: fact.deployment.url } : {}),
     ...(fact.code.t === 'public' && !HIDDEN_CODE.has(id)
@@ -267,6 +293,10 @@ export const AGENTS = {
       link: CANDOR_PR ?? first(GATE.receipts),
     },
   ] satisfies readonly AgentPoint[],
+  caseStudy: {
+    label: CASE_STUDY.title,
+    href: `/case-studies/${CASE_STUDY.slug}/`,
+  },
   tooling: `Daily tools: ${TRAILERS.map((t) => `${t.tool} (${n(t.trailers)} co-authored commits)`).join(', ')}.`,
 } as const;
 
@@ -363,11 +393,8 @@ export const PROOF: readonly Proof[] = [
     href: 'https://mockingbird.chrisvouga.dev/services',
   },
   {
-    value: `${n(
-      verification.repos.find((r) => r.repo === 'crvouga/headless-combobox')
-        ?.stars ?? 0
-    )}★`,
-    label: 'GitHub stars on headless-combobox',
-    href: 'https://github.com/crvouga/headless-combobox',
+    value: n(GAMEZILLA_SPECS.scenarios),
+    label: 'executable behavior scenarios specify gamezilla',
+    href: GAMEZILLA_SPECS.source,
   },
 ];

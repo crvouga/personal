@@ -82,6 +82,7 @@ import {
               </div>
             )}
             <div class="card-body">
+              <p class="kind">{project.kind}</p>
               <h3>{project.name}</h3>
               <p>{project.description}</p>
               {project.evidence && (
@@ -117,6 +118,10 @@ import {
         ))
       }
     </ol>
+    <p class="case-study">
+      Case study:{' '}
+      <a href={AGENTS.caseStudy.href}>{AGENTS.caseStudy.label}</a>
+    </p>
     <p class="stack">{AGENTS.tooling}</p>
   </section>
 
@@ -188,7 +193,19 @@ import {
   .lede {
     font-weight: 600;
   }
-  .points + .stack {
+  .case-study {
+    margin-top: 10px;
+  }
+  .kind {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .points + .stack,
+  .case-study + .stack {
     margin-top: 10px;
   }
   .grid {
@@ -220,18 +237,17 @@ import {
     object-fit: cover;
   }
   /* Crops that zoom each thumbnail to the part a reader can make out. */
-  .focus-top-left {
-    object-position: 0 0;
-    transform: scale(1.6);
-    transform-origin: 0 0;
+  .focus-app {
+    /* Past the browser chrome, onto the application itself. */
+    transform: scale(1.15);
+    transform-origin: 0 100%;
   }
   .focus-hero {
     transform: scale(1.9);
     transform-origin: 12% 28%;
   }
-  .focus-phone {
-    transform: scale(3);
-    transform-origin: 15% 48%;
+  .focus-phones {
+    object-position: center;
   }
   .card-body {
     padding: 14px 16px 16px;
