@@ -1,5 +1,6 @@
 /** The panel's result as Markdown: for the terminal, a PR comment or an issue. */
 import type { Evidence } from './evidence';
+import { BAR, type PoolSummary, type nextRung } from './pool';
 import { CRITERIA } from './rubric';
 import { recurring, type Estimate, type Run, type Summary } from './score';
 import type { VisualRun, VisualSummary } from './visual';
@@ -24,6 +25,8 @@ export type ReportInput = {
   readonly hasBaseline: boolean;
   readonly visual?: VisualSummary | undefined;
   readonly visualRuns?: readonly VisualRun[];
+  readonly ranking?: PoolSummary | undefined;
+  readonly nextRung?: ReturnType<typeof nextRung>;
 };
 
 const visualRows = (visual: VisualSummary | undefined): string[] =>
@@ -33,6 +36,55 @@ const visualRows = (visual: VisualSummary | undefined): string[] =>
         `| **Visual first impression** (0–100, screenshots) | **${est(visual.score)}** | higher |`,
         `| Would keep reading after ten seconds | ${pct(visual.keepReading)} | higher |`,
       ];
+
+const rankRows = (ranking: PoolSummary | undefined): string[] =>
+  ranking === undefined
+    ? []
+    : [
+        `| **Pool rank** (share of a 200-applicant pool beaten to the last slot) | **${ranking.rank.mean.toFixed(1)}% ± ${ranking.rank.stderr.toFixed(1)}** | higher; ${String(BAR)}% is the interview bar |`,
+        `| Beats the applicant at the interview bar (p${String(BAR)}) | ${pct(ranking.clearsBar)} | above 50% |`,
+      ];
+
+const ladder = (input: ReportInput): string[] => {
+  const { ranking } = input;
+  if (ranking === undefined) return [];
+  const missing = input.models.filter((m) => !ranking.judges.includes(m));
+  return [
+    '',
+    '### Pool rank',
+    '',
+    `**Against each reference applicant** (win rate, judgments): ${ranking.ladder
+      .map(
+        (p) =>
+          `p${String(p.percentile)} ${pct(p.winRate)} (${String(p.judgments)})`
+      )
+      .join(' · ')}`,
+    '',
+    `**Repeatability:** ${
+      ranking.passes.length > 1
+        ? `${String(ranking.passes.length)} passes gave ${ranking.passes.map((p) => p.toFixed(1)).join(', ')}. Rungs where every judge agreed are asked once; the rest are repeated each pass.`
+        : 'one pass; the ± assumes independent judgments.'
+    }`,
+    '',
+    `**By model:** ${joined(ranking.byModel)}`,
+    '',
+    `**By role:** ${joined(ranking.byRole)}`,
+    ...(missing.length === 0
+      ? []
+      : [
+          '',
+          `> **${missing.join(', ')} did not answer.** This rank comes from ${String(ranking.judges.length)} of ${String(input.models.length)} judges; compare it only with runs from the same judges.`,
+        ]),
+    ...(input.nextRung === undefined
+      ? []
+      : [
+          '',
+          `**Why the p${String(input.nextRung.percentile)} reference applicant won** (the nearest one the page usually loses to):`,
+          '',
+          ...input.nextRung.reasons.slice(0, 6).map((r) => `- ${r}`),
+        ]),
+  ];
+};
 
 const joined = (entries: Readonly<Record<string, number>>): string =>
   Object.entries(entries)
@@ -44,6 +96,7 @@ const metrics = (input: ReportInput): string[] => {
   return [
     '| Metric | Value | Better |',
     '| --- | --- | --- |',
+    ...rankRows(input.ranking),
     `| **Panel score** (0–100, mean screening decision) | **${est(summary.panelScore)}** | higher |`,
     `| Would interview (yes or strong yes) | ${pct(summary.interviewRate)} | higher |`,
     ...visualRows(input.visual),
@@ -102,6 +155,7 @@ export const renderReport = (input: ReportInput): string => {
     `${String(runs.length)} verdicts from ${String(input.models.length)} models × ${String(input.roles.length)} role briefs × ${String(input.samples)} sample(s). ± is one standard error; a change smaller than that is noise.`,
     '',
     ...metrics(input),
+    ...ladder(input),
     ...list(
       'Questions that would most raise the decision',
       recurring(runs.flatMap((r) => r.verdict.questions)),

@@ -4,7 +4,7 @@
  * portfolio against target-role briefs, and the result is a few numbers to
  * optimize (see README.md, "Candidate panel").
  *
- *   bun run eval                          # judges × roles, plus A/B vs baseline
+ *   bun run eval                          # judges × roles, pool rank, A/B vs baseline
  *   bun run eval --samples 2 --roles all  # more runs, less noise
  *   bun run eval --save-baseline          # accept the current version
  *   bun run eval --record                 # append the summary to history.jsonl
@@ -16,11 +16,14 @@ import { parseArgs } from 'node:util';
 
 import { ROLE_DEFINITIONS } from '../src/market/roles/index';
 import type { RoleSpec } from '../src/market/roles/define';
+import { DEFAULT_MODELS, DEFAULT_ROLES } from './defaults';
+import { duels, pool, type Judging } from './duel';
 import { evidenceOf } from './evidence';
 import { ask, endpointFromEnv } from './judge';
+import { nextRung, runPool, summarizePool } from './pool';
 import { currentMaterials, materialsFromText } from './materials';
 import { renderReport } from './report';
-import { PairSchema, VerdictSchema, pairPrompt, verdictPrompt } from './rubric';
+import { VerdictSchema, pairPrompt, verdictPrompt } from './rubric';
 import { summarize, type PairRun, type Run } from './score';
 import {
   VisualSchema,
@@ -37,26 +40,14 @@ import {
  */
 const SERIES = 2;
 
-/** One model per vendor, so no single model's taste decides. */
-export const DEFAULT_MODELS = [
-  'claude-opus-5-5',
-  'gpt-6.2-sol',
-  'gemini-4-hydrogen-xhigh',
-  'grok-4.7',
-];
-
-/** The roles the page is aimed at; `--roles all` adds the rest. */
-export const DEFAULT_ROLES = [
-  'tech-company-senior-developer',
-  'startup-small-company-senior-developer',
-  'ai-product-engineer',
-];
-
 const DIR = import.meta.dir;
 const BASELINE = path.join(DIR, 'baseline.md');
 const HISTORY = path.join(DIR, 'history.jsonl');
 const OUT = path.join(DIR, 'out');
-const CONCURRENCY = 6;
+/** The proxy serves this many judge calls at once without rate limiting. */
+const CONCURRENCY = 18;
+/** Repeats of the contested rungs, so every run measures its own noise. */
+const MIN_POOL_PASSES = 3;
 
 const { values } = parseArgs({
   options: {
@@ -65,6 +56,8 @@ const { values } = parseArgs({
     samples: { type: 'string', default: '1' },
     'no-pairwise': { type: 'boolean', default: false },
     'no-visual': { type: 'boolean', default: false },
+    /** Skip the ranking against the reference pool (eval/pool/). */
+    'no-pool': { type: 'boolean', default: false },
     /** Judge this text file instead of the current site (e.g. another version). */
     materials: { type: 'string' },
     /** A/B against this text file instead of eval/baseline.md. */
@@ -87,24 +80,6 @@ const roles: readonly RoleSpec[] =
       });
 const samples = Math.max(1, Number(values.samples));
 
-/** Run `tasks` with at most `limit` in flight. */
-const pool = async <T>(
-  tasks: readonly (() => Promise<T>)[],
-  limit: number
-): Promise<T[]> => {
-  const results: T[] = [];
-  let next = 0;
-  const worker = async (): Promise<void> => {
-    while (next < tasks.length) {
-      const index = next++;
-      const task = tasks[index];
-      if (task) results[index] = await task();
-    }
-  };
-  await Promise.all(Array.from({ length: limit }, worker));
-  return results;
-};
-
 const materials =
   values.materials === undefined
     ? currentMaterials()
@@ -119,6 +94,8 @@ const failures: string[] = [];
 const log = (line: string): void => {
   process.stderr.write(`${line}\n`);
 };
+
+const judging: Judging = { endpoint, failures, log };
 
 const cells = models.flatMap((model) =>
   roles.flatMap((role) =>
@@ -147,47 +124,37 @@ const runs = (
   )
 ).filter((run): run is Run => run !== null);
 
-// Each pair is asked in both orders, so a judge's preference for the first
-// (or second) version cancels out instead of becoming the result.
-const pairs = (
+// Asked in both orders (see duel.ts), so position bias cancels.
+const pairs: PairRun[] =
   baseline === undefined
     ? []
-    : await pool(
-        cells.flatMap(({ model, role }) =>
-          (['current-first', 'baseline-first'] as const).map(
-            (order) => async (): Promise<PairRun | null> => {
-              const [a, b] =
-                order === 'current-first'
-                  ? [materials.text, baseline]
-                  : [baseline, materials.text];
-              try {
-                const { winner } = await ask(
-                  endpoint,
-                  model,
-                  pairPrompt(role, a, b),
-                  PairSchema
-                );
-                const current = order === 'current-first' ? 'A' : 'B';
-                const result =
-                  winner === 'tie'
-                    ? 'tie'
-                    : winner === current
-                      ? 'win'
-                      : 'loss';
-                log(`pair ${model} × ${role.id} (${order}): ${result}`);
-                return { model, role: role.id, result };
-              } catch (error) {
-                failures.push(
-                  error instanceof Error ? error.message : String(error)
-                );
-                return null;
-              }
-            }
-          )
-        ),
+    : await duels(
+        judging,
+        cells.map(({ model, role }) => ({
+          model,
+          label: `pair × ${role.id}`,
+          prompt: (a: string, b: string) => pairPrompt(role, a, b),
+          subject: materials.text,
+          opponent: baseline,
+          tag: { model, role: role.id },
+        })),
         CONCURRENCY
-      )
-).filter((pair): pair is PairRun => pair !== null);
+      );
+
+// Where the candidate ranks against the fixed reference applicants.
+const poolRuns = values['no-pool']
+  ? []
+  : await runPool(
+      judging,
+      {
+        models,
+        roles,
+        passes: Math.max(samples, MIN_POOL_PASSES),
+        concurrency: CONCURRENCY,
+      },
+      materials.text
+    );
+const ranking = poolRuns.length === 0 ? undefined : summarizePool(poolRuns);
 
 // The visual judge is role-independent: one verdict per model per sample.
 const images = values['no-visual'] ? undefined : await screenshots(values.url);
@@ -244,6 +211,8 @@ const report = renderReport({
   hasBaseline: baseline !== undefined,
   visual,
   visualRuns,
+  ranking,
+  nextRung: nextRung(poolRuns),
 });
 
 await mkdir(OUT, { recursive: true });
@@ -251,7 +220,17 @@ await writeFile(path.join(OUT, 'report.md'), report);
 await writeFile(
   path.join(OUT, 'report.json'),
   JSON.stringify(
-    { summary, evidence, visual, runs, pairs, visualRuns, failures },
+    {
+      summary,
+      evidence,
+      ranking,
+      visual,
+      runs,
+      pairs,
+      poolRuns,
+      visualRuns,
+      failures,
+    },
     null,
     2
   )
@@ -267,6 +246,17 @@ if (values.record) {
       models,
       roles: roles.map((r) => r.id),
       samples,
+      poolRank:
+        ranking === undefined ? null : Math.round(ranking.rank.mean * 10) / 10,
+      poolRankStderr:
+        ranking === undefined
+          ? null
+          : Math.round(ranking.rank.stderr * 10) / 10,
+      poolJudges: ranking?.judges ?? null,
+      clearsBar:
+        ranking === undefined
+          ? null
+          : Math.round(ranking.clearsBar * 100) / 100,
       panelScore: Math.round(summary.panelScore.mean * 10) / 10,
       interviewRate: Math.round(summary.interviewRate * 100) / 100,
       winRate:
@@ -295,5 +285,8 @@ if (values['save-baseline']) {
 }
 
 // Too many failed judges means the numbers above are not comparable.
-if (failures.length > (runs.length + pairs.length + visualRuns.length) / 2)
+if (
+  failures.length >
+  (runs.length + pairs.length + poolRuns.length + visualRuns.length) / 2
+)
   process.exit(1);

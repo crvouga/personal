@@ -4,6 +4,15 @@ import { JOBS, PROJECTS } from '../src/content';
 import { evidenceOf } from './evidence';
 import { endpointFromEnv, extractJson } from './judge';
 import { currentMaterials } from './materials';
+import {
+  ANCHOR_PERCENTILES,
+  loadAnchors,
+  nextRung,
+  rankOf,
+  summarizePool,
+  type PoolRun,
+} from './pool';
+import { withFluff, withoutEvidence } from './probes';
 import { renderReport } from './report';
 import { VerdictSchema, type Verdict } from './rubric';
 import { estimate, recurring, summarize, type Run } from './score';
@@ -106,4 +115,85 @@ test('the report leads with the panel score', () => {
 test('a missing judge key fails with the fix', () => {
   expect(() => endpointFromEnv({})).toThrow(/bun run eval/);
   expect(endpointFromEnv({ EVAL_API_KEY: 'k' }).baseUrl).toContain('cli-proxy');
+});
+
+const poolRun = (
+  percentile: PoolRun['percentile'],
+  result: PoolRun['result'],
+  extra: Partial<PoolRun> = {}
+): PoolRun => ({
+  model: 'a',
+  role: 'r',
+  pass: 0,
+  percentile,
+  result,
+  reason: 'B documents measured outcomes',
+  order: 'subject-first',
+  ...extra,
+});
+
+test('pool rank is the share of the pool beaten', () => {
+  const all = (result: PoolRun['result']): PoolRun[] =>
+    ANCHOR_PERCENTILES.map((p) => poolRun(p, result));
+  // Losing to everyone still beats half of the applicants below the weakest
+  // reference; beating everyone leaves half of the top 1% unbeaten.
+  expect(rankOf(all('loss'))).toBeCloseTo(12.5);
+  expect(rankOf(all('win'))).toBeCloseTo(99.5);
+  // Beats p25–p75, loses to p85 and above: half-way between the two.
+  const mid = ANCHOR_PERCENTILES.map((p) =>
+    poolRun(p, p <= 75 ? 'win' : 'loss')
+  );
+  expect(rankOf(mid)).toBeCloseTo(80);
+  const summary = summarizePool([
+    ...mid,
+    ...all('win').map((r) => ({ ...r, model: 'b' })),
+  ]);
+  expect(summary.clearsBar).toBe(0.5);
+  expect(summary.byModel).toEqual({ a: 80, b: 100 });
+  expect(summary.judges).toEqual(['a', 'b']);
+  expect(nextRung(mid)?.percentile).toBe(85);
+  expect(nextRung(mid)?.reasons[0]).toContain('candidate is A');
+});
+
+test('later passes repeat only contested rungs and measure the noise', () => {
+  const first = ANCHOR_PERCENTILES.flatMap((p) => [
+    poolRun(p, p <= 75 ? 'win' : 'loss'),
+    // The second judge disagrees at p85 only, so only p85 is contested.
+    poolRun(p, p <= 85 ? 'win' : 'loss', { model: 'b' }),
+  ]);
+  const second = [
+    poolRun(85, 'win', { pass: 1 }),
+    poolRun(85, 'win', { pass: 1, model: 'b' }),
+  ];
+  const summary = summarizePool([...first, ...second]);
+  // Pass 0: p85 at 50% → 83.75. Pass 1: p85 at 100% → 87.5.
+  expect(summary.passes[0]).toBeCloseTo(83.75);
+  expect(summary.passes[1]).toBeCloseTo(87.5);
+  expect(summary.rank.stderr).toBeCloseTo(1.875);
+  expect(summary.ladder.find((r) => r.percentile === 85)?.judgments).toBe(4);
+  // One pass: the error comes from the win rates instead.
+  expect(summarizePool(first).rank.stderr).toBeGreaterThan(0);
+});
+
+test('every reference applicant is anonymised', () => {
+  const anchors = loadAnchors();
+  expect(anchors.map((a) => a.percentile)).toEqual([...ANCHOR_PERCENTILES]);
+  for (const anchor of anchors)
+    for (const url of anchor.text.match(/https?:\/\/[^\s)]+/g) ?? [])
+      expect(new URL(url).hostname).toEndWith('.example');
+});
+
+test('probes change only what they say they change', () => {
+  const { text } = currentMaterials();
+  const stripped = withoutEvidence(text);
+  expect(stripped).not.toContain('http');
+  expect(stripped).not.toContain('Measured:');
+  for (const job of JOBS) expect(stripped).toContain(job.employer);
+  const fluffed = withFluff(text);
+  expect(
+    evidenceOf({ text: fluffed, claims: [] }).unsupportedPhrases.length
+  ).toBeGreaterThan(0);
+  expect(fluffed.match(/https?:\/\//g)?.length).toBe(
+    text.match(/https?:\/\//g)?.length
+  );
 });

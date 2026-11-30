@@ -27,6 +27,11 @@ To change a fact, edit `src/knowledge/`. To change what is shown, edit `src/cont
 
 `eval/` measures how the site lands with a screener, so changes can be judged by a number instead of taste. Judges from four vendors (Claude, GPT, Gemini, Grok, through the fleet's CLI proxy) each read what a screener sees, the page and résumé text, against each target-role brief from `src/market/roles/`.
 
+- **Pool rank** (the headline): the share of a 200-applicant pool the page would beat to the last interview slot. The page is matched head to head, in both orders, against seven fixed reference applicants ([`eval/pool/`](eval/pool/)) written to stand at the 25th, 50th, 75th, 85th, 90th, 95th and 99th percentile of applicants for a senior full-stack opening; the rank is the area under the win-rate curve ([`eval/pool.ts`](eval/pool.ts)). Ten interviews for 200 applicants puts the interview bar at 95, so the report also gives the win rate against the p95 applicant, and quotes the judges' reasons for preferring the nearest reference applicant the page usually loses to.
+  - Every judge is asked about every rung once. Rungs where they all agree are settled; the rest are asked three times, and the spread of those three passes is the ± on the rank. A change smaller than twice the ± is not a change.
+  - The reference applicants are invented and anonymised under `.example`, and their percentiles are a design assumption: read the rank as a position on a fixed ladder, not as a forecast of real callbacks. Only real application outcomes can show how the ladder maps to callbacks, and nothing records those yet.
+  - A rank is comparable only with ranks from the same judges. The report says when a judge did not answer, and `history.jsonl` records which judges did (`poolJudges`).
+- **Instrument checks**: `bun run eval:calibrate` asks three questions with known answers and writes [`eval/calibration.json`](eval/calibration.json): do the judges rank each reference applicant above the one below it, does the page beat a copy of itself with links, figures and sources removed, and does a copy padded with self-praise fail to beat it ([`eval/probes.ts`](eval/probes.ts)). Re-run it whenever the judges, the prompts or the pool change; a pool rank from an instrument that fails these means nothing. If an ordering check fails, fix the reference applicant (the two usually differ in role fit, not strength), never the threshold.
 - **Panel score**: the mean screening decision on 0–100 (strong no 0 … strong yes 100), with its standard error. The judge is told it has 10 interview slots for 200 applicants and must say which claims it could verify ([`eval/rubric.ts`](eval/rubric.ts)), which counters the usual flattery.
 - **A/B win rate** against the accepted version in [`eval/baseline.md`](eval/baseline.md), asked in both orders so position bias cancels. Above 50% (by more than the ±) means the change helped.
 - **Evidence metrics computed by code**, which no wording can move: share of claims with a link, share with a measured outcome, reading time, unsupported self-praise ([`eval/evidence.ts`](eval/evidence.ts)).
@@ -34,7 +39,17 @@ To change a fact, edit `src/knowledge/`. To change what is shown, edit `src/cont
 - Judges also read the linked case study, as a screener who clicks through would; reading time counts only the homepage.
 - **Questions**: what the judges would need to know to raise their decision. Only Chris can answer them; answers go into `src/knowledge/` with a source.
 
-`bun run eval` runs it locally (`--materials <file>` judges saved page text instead of the current site, `--against <file>` sets the A/B side, `--url <url>` screenshots a live page) (the judge key comes from Vault); `--save-baseline --record` accepts a version and appends to [`eval/history.jsonl`](eval/history.jsonl). Each entry has a `series`; compare runs only within one series (a new series starts whenever what the judges see or how they are asked changes). The **Candidate panel** workflow comments the report on every PR that touches `src/` or `eval/`, and every Monday updates one `[portfolio] Candidate panel` issue. It is advisory, never a required check. The `/candidate-panel` agent command runs the whole loop.
+Measured on 2026-11-30 with three judges (Claude, GPT, Grok; Gemini was out of quota), 198 pool judgments a run:
+
+| Property                                                   | Result                                         |
+| ---------------------------------------------------------- | ---------------------------------------------- |
+| Four independent runs of the same page                     | pool rank 74.1, 73.7, 73.6, 73.8 (range 0.5)   |
+| The first three of those, panel score                      | 63, 63, 61, each ± 8 or 9                      |
+| The page with links, figures and sources removed           | pool rank 62.5 (11 points lower)               |
+| Instrument checks                                          | 8 of 8 pass; 6 of 8 unanimous                  |
+| Time for one run (verdicts and pool rank, no visual judge) | 4.6 to 5.1 minutes; the checks take one minute |
+
+`bun run eval` runs it locally (`--no-pool` skips the pool rank, `--materials <file>` judges saved page text instead of the current site, `--against <file>` sets the A/B side, `--url <url>` screenshots a live page) (the judge key comes from Vault); `--save-baseline --record` accepts a version and appends to [`eval/history.jsonl`](eval/history.jsonl). Each entry has a `series`; compare runs only within one series (a new series starts whenever what the judges see or how they are asked changes). The **Candidate panel** workflow comments the report on every PR that touches `src/` or `eval/`, and every Monday updates one `[portfolio] Candidate panel` issue. It is advisory, never a required check. The `/candidate-panel` agent command runs the whole loop.
 
 ## Commands
 

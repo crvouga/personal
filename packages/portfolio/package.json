@@ -7,6 +7,7 @@
     "build": "astro build",
     "dev": "bun ../../scripts/dev-server.ts portfolio 4321 astro dev --ignore-lock --port {port}",
     "eval": "bun ../personal-cli/src/cli.ts infra-vault run --config prd -- bun run eval/panel.ts",
+    "eval:calibrate": "bun ../personal-cli/src/cli.ts infra-vault run --config prd -- bun run eval/calibrate.ts",
     "health-check-urls": "bun run scripts/health-check-urls.ts",
     "lint": "astro sync && eslint . --max-warnings 0",
     "preview": "docker build -f packages/portfolio/Dockerfile -t portfolio-app .. && docker run --rm -p 8080:80 portfolio-app",
