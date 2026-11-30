@@ -24,7 +24,7 @@ export const resumeHtml = (): string => `<!doctype html>
   @page { size: Letter; margin: 0.45in 0.55in; }
   body { margin: 0; font: 10pt/1.35 'Helvetica Neue', Arial, sans-serif; color: #111; }
   h1 { font-size: 20pt; margin: 0; }
-  h2 { font-size: 10pt; text-transform: uppercase; letter-spacing: .08em; border-bottom: 1px solid #999; margin: 11pt 0 5pt; padding-bottom: 2pt; }
+  h2 { font-size: 10pt; text-transform: uppercase; letter-spacing: .08em; border-bottom: 1px solid #999; margin: 9pt 0 4pt; padding-bottom: 2pt; }
   h3 { font-size: 10.5pt; margin: 0; }
   p, ul { margin: 0; }
   ul { padding-left: 14pt; margin-top: 2pt; }
@@ -34,13 +34,14 @@ export const resumeHtml = (): string => `<!doctype html>
   .muted { color: #444; }
 </style></head><body>
 <h1>${PERSON.name}</h1>
-<p>${PERSON.title} · ${PERSON.location}</p>
+<p>${PERSON.title} · ${String(PERSON.years)} years · ${PERSON.location}</p>
 <p class="muted">${PERSON.email} · ${host(PERSON.site)} · ${host(PERSON.github)} · ${host(PERSON.linkedin)}</p>
 <p style="margin-top:6pt">${inlineHtml(PERSON.pitch)}</p>
 <h2>Experience</h2>
 ${JOBS.map(
   (job) => `<div class="entry">
   <div class="row"><h3>${job.employer} — ${job.title}</h3><span class="muted">${job.dates}</span></div>
+  ${job.stack ? `<p class="muted">${job.stack}</p>` : ''}
   <ul>${job.bullets.map((b) => `<li>${inlineHtml(b)}</li>`).join('')}</ul>
 </div>`
 ).join('')}

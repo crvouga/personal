@@ -13,7 +13,7 @@ import {
 <Base>
   <header>
     <h1>{PERSON.name}</h1>
-    <p class="title">{PERSON.title}</p>
+    <p class="title">{PERSON.title} · {PERSON.years} years</p>
     <p class="pitch">{PERSON.pitch}</p>
     <p class="muted">{PERSON.location}</p>
     <nav aria-label="Contact">
@@ -36,6 +36,7 @@ import {
             <span class="muted">{job.dates}</span>
           </div>
           <p class="muted">{job.title}</p>
+          {job.stack && <p class="stack">{job.stack}</p>}
           <ul>
             {job.bullets.map((bullet) => (
               <li set:html={inlineHtml(bullet)} />
@@ -54,6 +55,7 @@ import {
           <div class="row">
             <h3>{project.name}</h3>
             <span class="links">
+              {project.caseStudy && <a href={project.caseStudy}>Case study</a>}
               {project.live && <a href={project.live}>Live</a>}
               {project.code && <a href={project.code}>Code</a>}
             </span>
@@ -115,6 +117,10 @@ import {
   }
   article p + p {
     margin-top: 4px;
+  }
+  .stack {
+    font-size: 14px;
+    color: var(--muted);
   }
   .evidence {
     font-size: 14px;

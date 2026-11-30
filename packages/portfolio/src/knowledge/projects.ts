@@ -46,7 +46,7 @@ export const PROJECT_FACTS: readonly ProjectFact[] = [
       url: 'https://github.com/crvouga/gamezilla',
     },
     description:
-      'A local-first multiplayer game platform for phones: a live space keeps working offline, then catches up on its own when the connection returns.',
+      'A local-first game platform: open it on any device, host a live space and solve chess puzzles with friends watching. It works with no connection and catches up on its own when one returns.',
     topics: [
       'typescript',
       'react',

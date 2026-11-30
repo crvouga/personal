@@ -30,6 +30,7 @@ const projectLine = (project: ShownProject): string => {
     project.evidence === undefined
       ? ''
       : ` Measured: ${project.evidence.text} (source: ${project.evidence.source}).`;
+  if (project.caseStudy) links.unshift(`case study: ${project.caseStudy}`);
   return `- ${project.name} (${links.join(', ') || 'no public link'}): ${plainTextWithUrls(project.description)}${evidence}`;
 };
 
@@ -44,7 +45,7 @@ const projectClaim = (project: ShownProject): string => {
 export const currentMaterials = (): Materials => {
   const lines: string[] = [
     `# ${PERSON.name}`,
-    PERSON.title,
+    `${PERSON.title} · ${String(PERSON.years)} years`,
     PERSON.pitch,
     PERSON.location,
     `Email: ${PERSON.email} · GitHub: ${PERSON.github} · LinkedIn: ${PERSON.linkedin} · Résumé PDF linked`,
@@ -54,6 +55,7 @@ export const currentMaterials = (): Materials => {
   const claims: string[] = [];
   for (const job of JOBS) {
     lines.push(`### ${job.employer} — ${job.title} (${job.dates})`);
+    if (job.stack) lines.push(`Stack: ${job.stack}`);
     for (const bullet of job.bullets) {
       lines.push(`- ${plainTextWithUrls(bullet)}`);
       claims.push(bullet);

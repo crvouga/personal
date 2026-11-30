@@ -1,8 +1,8 @@
 import type { CaseStudy } from './types';
 
 /**
- * Source is private, so every claim here is one the repository's README
- * states and the outcome figures come from `src/data/gamezilla-facts.json`.
+ * Every claim here is one the repository's README states; the outcome
+ * figures come from `../measured/gamezilla-facts.json`.
  */
 export const GAMEZILLA_CASE_STUDY: CaseStudy = {
   projectId: 'gamezilla',
@@ -30,7 +30,7 @@ export const GAMEZILLA_CASE_STUDY: CaseStudy = {
     'Time, timers, ids, randomness and network calls are injected, so tests run on virtual time and replay exactly. New behavior is a property test with a pinned seed, and a random search that finds a failure pins it before it is fixed. Every pull request runs every gate, including release journeys in a real browser against a production-shaped database and message broker with network latency added, so a green pull request is releasable by definition. Third-party vendors are emulated by Mockingbird.',
   ],
   outcome: [
-    'The source is private; the figures below are counted from the repository on the date shown.',
+    'The source is public under a source-available licence (https://github.com/crvouga/gamezilla); the figures below are counted from the repository on the date shown.',
   ],
   differently: [
     'The main branch still accepts a direct push, so a commit can skip the pull-request gate and meet only the deploy’s own run of it; the repository’s own briefing says so. I would require a pull request for every change, as my workspace repository does, so the gate cannot be stepped around.',

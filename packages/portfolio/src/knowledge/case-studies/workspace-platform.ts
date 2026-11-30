@@ -31,7 +31,7 @@ export const WORKSPACE_CASE_STUDY: CaseStudy = {
     'The rules agents work under are written down in AGENTS.md, and one command set is synced to every agent harness the repository supports.',
   ],
   outcome: [
-    'The figures below are counted from the repository and its pull-request history by scripts that run in CI, so they move as the platform does.',
+    'The figures below were counted from the repository by a script, each on the date shown.',
   ],
   differently: [
     'The policy test that forbids provider calls existed before an agent broke that rule, but a path filter skipped the check for that pull request. The full check now runs on every pull request; I would start that way.',
