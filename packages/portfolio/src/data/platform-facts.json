@@ -14,7 +14,7 @@
     "state",
     "vault"
   ],
-  "preventDestroyGuards": 47,
+  "preventDestroyGuards": 48,
   "healthChecks": 14,
   "inventoryServices": 26,
   "packages": 15,
@@ -33,8 +33,14 @@
     "asOfDate": "2026-11-28T18:51:04-07:00",
     "commits": 2136,
     "byTool": [
-      { "tool": "Claude Code", "trailers": 231 },
-      { "tool": "Cursor", "trailers": 78 }
+      {
+        "tool": "Claude Code",
+        "trailers": 231
+      },
+      {
+        "tool": "Cursor",
+        "trailers": 78
+      }
     ]
   }
 }
