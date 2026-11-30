@@ -11,7 +11,7 @@ import { yearsOfExperience } from './knowledge/index';
 import { JOBS as JOB_FACTS } from './knowledge/jobs';
 import { PROJECT_FACTS } from './knowledge/projects';
 import { ARCHIVE_PROJECT_FACTS } from './knowledge/projects-archive';
-import { EVIDENCE, GAMEZILLA_SPECS } from './knowledge/measured/evidence';
+import { EVIDENCE } from './knowledge/measured/evidence';
 import platformFacts from './knowledge/measured/platform-facts.json';
 import verification from './knowledge/measured/verification.json';
 import { PROJECT_MEDIA } from './knowledge/media';
@@ -372,29 +372,4 @@ const listed = (fact: ProjectFact, archived: boolean): ListedProject => ({
 export const ALL_PROJECTS: readonly ListedProject[] = [
   ...PROJECT_FACTS.map((fact) => listed(fact, false)),
   ...ARCHIVE_PROJECT_FACTS.map((fact) => listed(fact, true)),
-];
-
-export type Proof = {
-  readonly value: string;
-  readonly label: string;
-  readonly href: string;
-};
-
-/** The first-screen proof strip: three measured numbers, each with a source. */
-export const PROOF: readonly Proof[] = [
-  {
-    value: n(WORKSPACE.mergedPrs),
-    label: `pull requests merged behind CI gates since ${verification.window.from.slice(0, 7)}`,
-    href: 'https://github.com/crvouga/personal/pulls?q=is%3Apr+is%3Amerged',
-  },
-  {
-    value: n(verification.mockingbirdCatalog.services),
-    label: 'vendor API emulators in Mockingbird',
-    href: 'https://mockingbird.chrisvouga.dev/services',
-  },
-  {
-    value: n(GAMEZILLA_SPECS.scenarios),
-    label: 'executable behavior scenarios specify gamezilla',
-    href: GAMEZILLA_SPECS.source,
-  },
 ];

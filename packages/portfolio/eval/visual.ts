@@ -109,19 +109,14 @@ export const screenshots = async (): Promise<readonly string[] | undefined> => {
     await page.goto(`http://127.0.0.1:${String(server.port)}/`, {
       waitUntil: 'networkidle',
     });
+    // Load and decode every image up front: a lazy image below the fold can
+    // still be blank when a full-page screenshot resizes the viewport.
+    await page.evaluate(async () => {
+      const images = Array.from(document.images);
+      for (const image of images) image.loading = 'eager';
+      await Promise.all(images.map((image) => image.decode().catch(() => {})));
+    });
     const fold = await page.screenshot();
-    // Lazy images below the fold load only once scrolled into view.
-    await page.evaluate(() => {
-      window.scrollTo(0, document.body.scrollHeight);
-    });
-    await page.waitForFunction(() =>
-      Array.from(document.images).every(
-        (image) => image.complete && image.naturalWidth > 0
-      )
-    );
-    await page.evaluate(() => {
-      window.scrollTo(0, 0);
-    });
     const shots = [fold, await page.screenshot({ fullPage: true })];
     return shots.map(
       (png) => `data:image/png;base64,${Buffer.from(png).toString('base64')}`

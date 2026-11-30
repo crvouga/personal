@@ -7,7 +7,6 @@ import {
   JOBS,
   PERSON,
   PROJECTS,
-  PROOF,
   RESUME_PATH,
   inlineHtml,
 } from '../content';
@@ -25,18 +24,6 @@ import {
       <a href={PERSON.github}>GitHub</a>
       <a href={PERSON.linkedin}>LinkedIn</a>
     </nav>
-    <ul class="proof" aria-label="Measured proof">
-      {
-        PROOF.map((item) => (
-          <li>
-            <a href={item.href}>
-              <strong>{item.value}</strong>
-              <span>{item.label}</span>
-            </a>
-          </li>
-        ))
-      }
-    </ul>
   </header>
 
   <section aria-labelledby="experience">
@@ -272,44 +259,6 @@ import {
     color: var(--muted);
   }
   footer a {
-    color: var(--muted);
-  }
-  .proof {
-    list-style: none;
-    padding: 0;
-    margin: 24px 0 0;
-    display: grid;
-    gap: 12px;
-  }
-  @media (min-width: 640px) {
-    .proof {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
-  .proof li {
-    display: flex;
-    margin: 0;
-  }
-  .proof a {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    padding: 12px 14px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    color: inherit;
-    text-decoration: none;
-  }
-  .proof a:hover {
-    border-color: var(--link);
-  }
-  .proof strong {
-    font-size: 24px;
-    line-height: 1.2;
-  }
-  .proof span {
-    font-size: 13px;
     color: var(--muted);
   }
   @media print {

@@ -12,7 +12,6 @@ import {
   CASE_STUDY_PATH,
   EDUCATION,
   JOBS,
-  PROOF,
   PERSON,
   PROJECTS,
   SKILLS,
@@ -78,13 +77,10 @@ export const currentMaterials = (): Materials => {
     PERSON.pitch,
     PERSON.location,
     `Email: ${PERSON.email} · GitHub: ${PERSON.github} · LinkedIn: ${PERSON.linkedin} · Résumé PDF linked`,
-    ...PROOF.map((p) => `${p.value} ${p.label} (source: ${p.href})`),
     '',
     '## Experience',
   ];
-  const claims: string[] = PROOF.map(
-    (p) => `[${p.value} ${p.label}](${p.href})`
-  );
+  const claims: string[] = [];
   for (const job of JOBS) {
     lines.push(`### ${job.employer} — ${job.title} (${job.dates})`);
     if (job.stack) lines.push(`Stack: ${job.stack}`);
