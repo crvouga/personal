@@ -39,7 +39,8 @@ const words = (text: string): number =>
   text.split(/\s+/).filter((w) => /\w/.test(w)).length;
 
 export const evidenceOf = (materials: Materials): Evidence => {
-  const { claims, text } = materials;
+  const { claims } = materials;
+  const text = materials.page ?? materials.text;
   const share = (pattern: RegExp): number =>
     claims.length === 0
       ? 0

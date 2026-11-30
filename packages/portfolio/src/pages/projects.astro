@@ -1,0 +1,67 @@
+---
+/**
+ * Every project in the knowledge base with its links: a quick index for
+ * Chris, linked quietly from the homepage footer and kept out of search.
+ */
+import Base from '../layouts/Base.astro';
+import { ALL_PROJECTS, PERSON } from '../content';
+---
+
+<Base title={`All projects — ${PERSON.name}`} noindex>
+  <p class="back"><a href="/">← {PERSON.name}</a></p>
+  <h1>All projects</h1>
+  <ul class="list">
+    {
+      ALL_PROJECTS.map((project) => (
+        <li>
+          <div class="row">
+            <strong>{project.name}</strong>
+            <span class="muted">{project.kind}</span>
+          </div>
+          <p class="muted">{project.description}</p>
+          {project.links.length > 0 && (
+            <p class="links">
+              {project.links.map((link) => (
+                <a href={link.href}>{link.label}</a>
+              ))}
+            </p>
+          )}
+        </li>
+      ))
+    }
+  </ul>
+</Base>
+
+<style>
+  .back {
+    margin-bottom: 24px;
+    font-size: 14px;
+  }
+  .list {
+    list-style: none;
+    padding: 0;
+    margin-top: 24px;
+  }
+  .list li {
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    align-items: baseline;
+  }
+  .row span {
+    font-size: 13px;
+    flex: none;
+  }
+  p {
+    font-size: 14px;
+    margin-top: 2px;
+  }
+  .links {
+    display: flex;
+    gap: 14px;
+  }
+</style>

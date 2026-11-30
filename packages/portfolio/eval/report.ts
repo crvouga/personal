@@ -2,6 +2,7 @@
 import type { Evidence } from './evidence';
 import { CRITERIA } from './rubric';
 import { recurring, type Estimate, type Run, type Summary } from './score';
+import type { VisualRun, VisualSummary } from './visual';
 
 export const REPORT_MARKER = '<!-- candidate-panel -->';
 
@@ -21,38 +22,52 @@ export type ReportInput = {
   readonly roles: readonly string[];
   readonly samples: number;
   readonly hasBaseline: boolean;
+  readonly visual?: VisualSummary | undefined;
+  readonly visualRuns?: readonly VisualRun[];
 };
+
+const visualRows = (visual: VisualSummary | undefined): string[] =>
+  visual === undefined
+    ? []
+    : [
+        `| **Visual first impression** (0–100, screenshots) | **${est(visual.score)}** | higher |`,
+        `| Would keep reading after ten seconds | ${pct(visual.keepReading)} | higher |`,
+      ];
 
 const joined = (entries: Readonly<Record<string, number>>): string =>
   Object.entries(entries)
     .map(([k, v]) => `${k} ${String(v)}`)
     .join(' · ');
 
-const metrics = ({ summary, evidence }: ReportInput): string[] => [
-  '| Metric | Value | Better |',
-  '| --- | --- | --- |',
-  `| **Panel score** (0–100, mean screening decision) | **${est(summary.panelScore)}** | higher |`,
-  `| Would interview (yes or strong yes) | ${pct(summary.interviewRate)} | higher |`,
-  ...(summary.winRate === undefined
-    ? []
-    : [
-        `| Beats the baseline version (A/B, both orders) | ${est(summary.winRate, 100, '%')} | above 50% |`,
-      ]),
-  `| Claims with a link (code) | ${pct(evidence.linkedShare)} | higher |`,
-  `| Claims with a measured outcome (code) | ${pct(evidence.measuredShare)} | higher |`,
-  `| Claims judges could verify | ${pct(summary.judgedVerifiable)} | higher |`,
-  `| Reading time (code) | ${evidence.readingMinutes.toFixed(1)} min, ${String(evidence.words)} words | lower |`,
-  `| Unsupported self-praise (code) | ${evidence.unsupportedPhrases.length === 0 ? 'none' : evidence.unsupportedPhrases.join(', ')} | none |`,
-  '',
-  '**Criteria** (1–5, 3 = typical applicant): ' +
-    CRITERIA.map(([id]) => `${id} ${summary.criteria[id].toFixed(1)}`).join(
-      ' · '
-    ),
-  '',
-  `**By model:** ${joined(summary.byModel)}`,
-  '',
-  `**By role:** ${joined(summary.byRole)}`,
-];
+const metrics = (input: ReportInput): string[] => {
+  const { summary, evidence } = input;
+  return [
+    '| Metric | Value | Better |',
+    '| --- | --- | --- |',
+    `| **Panel score** (0–100, mean screening decision) | **${est(summary.panelScore)}** | higher |`,
+    `| Would interview (yes or strong yes) | ${pct(summary.interviewRate)} | higher |`,
+    ...visualRows(input.visual),
+    ...(summary.winRate === undefined
+      ? []
+      : [
+          `| Beats the baseline version (A/B, both orders) | ${est(summary.winRate, 100, '%')} | above 50% |`,
+        ]),
+    `| Claims with a link (code) | ${pct(evidence.linkedShare)} | higher |`,
+    `| Claims with a measured outcome (code) | ${pct(evidence.measuredShare)} | higher |`,
+    `| Claims judges could verify | ${pct(summary.judgedVerifiable)} | higher |`,
+    `| Reading time (code) | ${evidence.readingMinutes.toFixed(1)} min, ${String(evidence.words)} words | lower |`,
+    `| Unsupported self-praise (code) | ${evidence.unsupportedPhrases.length === 0 ? 'none' : evidence.unsupportedPhrases.join(', ')} | none |`,
+    '',
+    '**Criteria** (1–5, 3 = typical applicant): ' +
+      CRITERIA.map(([id]) => `${id} ${summary.criteria[id].toFixed(1)}`).join(
+        ' · '
+      ),
+    '',
+    `**By model:** ${joined(summary.byModel)}`,
+    '',
+    `**By role:** ${joined(summary.byRole)}`,
+  ];
+};
 
 const list = (
   title: string,
@@ -91,6 +106,13 @@ export const renderReport = (input: ReportInput): string => {
       'Questions that would most raise the decision',
       recurring(runs.flatMap((r) => r.verdict.questions)),
       'Only the candidate can answer these. Add the answers to `src/knowledge/` with a link or a number, never an estimate.'
+    ),
+    ...list(
+      'Visual fixes the judges asked for',
+      recurring(
+        (input.visualRuns ?? []).flatMap((r) => r.verdict.fixes),
+        6
+      )
     ),
     ...list(
       'Recurring gaps',

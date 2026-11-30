@@ -1,11 +1,18 @@
 /**
  * What a screener actually sees, as plain text: the homepage and the résumé.
  * Both render `src/content.ts`, so the text is built from it directly and the
- * panel needs no build or browser.
+ * panel needs no build or browser. The linked case study is appended, as a
+ * screener who clicks through would read it; reading time counts only the page.
  */
+import { CASE_STUDY_SECTIONS } from '../src/knowledge/case-studies/types';
+import { CASE_STUDY_FIGURES } from '../src/knowledge/measured/evidence';
 import {
+  AGENTS,
+  CASE_STUDY,
+  CASE_STUDY_PATH,
   EDUCATION,
   JOBS,
+  PROOF,
   PERSON,
   PROJECTS,
   SKILLS,
@@ -13,8 +20,10 @@ import {
 } from '../src/content';
 
 export type Materials = {
-  /** The page as a screener reads it, links written as `text (url)`. */
+  /** Everything the judges read: the page, then the linked case study. */
   readonly text: string;
+  /** The homepage alone, which the reading-time metric measures. */
+  readonly page?: string;
   /** The achievement and project lines, the units the evidence metrics count. */
   readonly claims: readonly string[];
 };
@@ -42,6 +51,25 @@ const projectClaim = (project: ShownProject): string => {
     : `[${project.name}](${url}) ${project.description} ${project.evidence?.text ?? ''}`;
 };
 
+const caseStudyText = (): string => {
+  const figures = CASE_STUDY_FIGURES[CASE_STUDY.projectId] ?? [];
+  return [
+    `# Linked case study (${CASE_STUDY_PATH}): ${CASE_STUDY.title}`,
+    CASE_STUDY.subline,
+    ...CASE_STUDY_SECTIONS.flatMap(([key, heading]) => [
+      `## ${heading}`,
+      ...CASE_STUDY[key].map(plainTextWithUrls),
+      ...(key === 'outcome'
+        ? figures.map(
+            (f) => `- ${f.text} (source: ${f.source}, as of ${f.asOf})`
+          )
+        : []),
+    ]),
+    '## Sources',
+    ...CASE_STUDY.links.map((l) => `- ${l.label}: ${l.href}`),
+  ].join('\n');
+};
+
 export const currentMaterials = (): Materials => {
   const lines: string[] = [
     `# ${PERSON.name}`,
@@ -49,10 +77,13 @@ export const currentMaterials = (): Materials => {
     PERSON.pitch,
     PERSON.location,
     `Email: ${PERSON.email} · GitHub: ${PERSON.github} · LinkedIn: ${PERSON.linkedin} · Résumé PDF linked`,
+    ...PROOF.map((p) => `${p.value} ${p.label} (source: ${p.href})`),
     '',
     '## Experience',
   ];
-  const claims: string[] = [];
+  const claims: string[] = PROOF.map(
+    (p) => `[${p.value} ${p.label}](${p.href})`
+  );
   for (const job of JOBS) {
     lines.push(`### ${job.employer} — ${job.title} (${job.dates})`);
     if (job.stack) lines.push(`Stack: ${job.stack}`);
@@ -63,6 +94,15 @@ export const currentMaterials = (): Materials => {
   }
   lines.push('', '## Projects', ...PROJECTS.map(projectLine));
   claims.push(...PROJECTS.map(projectClaim));
+  lines.push('', `## ${AGENTS.title}`, AGENTS.lede);
+  for (const point of AGENTS.points) {
+    lines.push(
+      `- ${point.title} ${point.text} (${point.link.label}: ${point.link.href})`
+    );
+    claims.push(`${point.text} [${point.link.label}](${point.link.href})`);
+  }
+  lines.push(AGENTS.tooling);
   lines.push('', '## Skills', SKILLS, '', '## Education', EDUCATION);
-  return { text: lines.join('\n'), claims };
+  const page = lines.join('\n');
+  return { text: `${page}\n\n${caseStudyText()}`, page, claims };
 };

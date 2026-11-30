@@ -36,7 +36,7 @@ export const resumeHtml = (): string => `<!doctype html>
 <h1>${PERSON.name}</h1>
 <p>${PERSON.title} · ${String(PERSON.years)} years · ${PERSON.location}</p>
 <p class="muted">${PERSON.email} · ${host(PERSON.site)} · ${host(PERSON.github)} · ${host(PERSON.linkedin)}</p>
-<p style="margin-top:6pt">${inlineHtml(PERSON.pitch)}</p>
+<p style="margin-top:6pt">${inlineHtml(PERSON.pitch)} ${inlineHtml(PERSON.scope)}</p>
 <h2>Experience</h2>
 ${JOBS.map(
   (job) => `<div class="entry">

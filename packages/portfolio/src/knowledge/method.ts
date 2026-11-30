@@ -58,15 +58,11 @@ export const AGENTIC_PRINCIPLES: readonly Principle[] = [
   },
   {
     title: 'Make verification automatic.',
-    body: 'Requirements become checks that run on every change. This site’s résumé fails the build if it spills onto a second page; its share card fails if text is clipped.',
+    body: 'Requirements become checks that run on every change. This site’s résumé fails the build if it spills onto a second page.',
     receipts: [
       {
-        label: 'Résumé one-page tests',
-        href: blob('packages/portfolio/src/resume/pdf.test.ts'),
-      },
-      {
-        label: 'Share-card overflow tests',
-        href: blob('packages/portfolio/src/social/card.test.ts'),
+        label: 'Résumé one-page test',
+        href: blob('packages/portfolio/src/resume.test.ts'),
       },
       {
         label: 'Structural size limits on all code',

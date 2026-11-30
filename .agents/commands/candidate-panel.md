@@ -15,7 +15,8 @@ measure, ask Chris what the judges asked, add his answers as facts, measure agai
 
 ```sh
 cd packages/portfolio
-bun run eval                          # 4 models × 3 roles, plus A/B vs eval/baseline.md
+bun run build                         # the visual judge screenshots dist/
+bun run eval                          # 4 models × 3 roles, A/B vs eval/baseline.md, visual judge
 bun run eval --samples 2 --roles all  # less noise before accepting a change
 ```
 

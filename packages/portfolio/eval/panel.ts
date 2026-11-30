@@ -22,6 +22,20 @@ import { currentMaterials } from './materials';
 import { renderReport } from './report';
 import { PairSchema, VerdictSchema, pairPrompt, verdictPrompt } from './rubric';
 import { summarize, type PairRun, type Run } from './score';
+import {
+  VisualSchema,
+  screenshots,
+  summarizeVisual,
+  visualPrompt,
+  type VisualRun,
+} from './visual';
+
+/**
+ * Bumped whenever what the judges see or how they are asked changes, so
+ * history.jsonl never compares runs across a change of measurement.
+ * 2: judges also read the linked case study; a visual judge was added.
+ */
+const SERIES = 2;
 
 /** One model per vendor, so no single model's taste decides. */
 export const DEFAULT_MODELS = [
@@ -50,6 +64,7 @@ const { values } = parseArgs({
     roles: { type: 'string', default: DEFAULT_ROLES.join(',') },
     samples: { type: 'string', default: '1' },
     'no-pairwise': { type: 'boolean', default: false },
+    'no-visual': { type: 'boolean', default: false },
     'save-baseline': { type: 'boolean', default: false },
     record: { type: 'boolean', default: false },
   },
@@ -165,6 +180,45 @@ const pairs = (
       )
 ).filter((pair): pair is PairRun => pair !== null);
 
+// The visual judge is role-independent: one verdict per model per sample.
+const images = values['no-visual'] ? undefined : await screenshots();
+const audience = roles[0]?.audience ?? 'senior software engineering';
+const visualRuns = (
+  images === undefined
+    ? []
+    : await pool(
+        models.flatMap((model) =>
+          Array.from(
+            { length: samples },
+            () => async (): Promise<VisualRun | null> => {
+              try {
+                const verdict = await ask(
+                  endpoint,
+                  model,
+                  { text: visualPrompt(audience), images },
+                  VisualSchema
+                );
+                log(
+                  `visual ${model}: keep reading ${String(verdict.keep_reading)}`
+                );
+                return { model, verdict };
+              } catch (error) {
+                failures.push(
+                  error instanceof Error ? error.message : String(error)
+                );
+                return null;
+              }
+            }
+          )
+        ),
+        CONCURRENCY
+      )
+).filter((run): run is VisualRun => run !== null);
+const visual =
+  visualRuns.length === 0 ? undefined : summarizeVisual(visualRuns);
+if (images === undefined && !values['no-visual'])
+  log('no dist/ build: skipping the visual judge (run `bun run build` first)');
+
 if (runs.length === 0) {
   throw new Error(`Every judge failed:\n${failures.join('\n')}`);
 }
@@ -179,13 +233,19 @@ const report = renderReport({
   roles: roles.map((r) => r.id),
   samples,
   hasBaseline: baseline !== undefined,
+  visual,
+  visualRuns,
 });
 
 await mkdir(OUT, { recursive: true });
 await writeFile(path.join(OUT, 'report.md'), report);
 await writeFile(
   path.join(OUT, 'report.json'),
-  JSON.stringify({ summary, evidence, runs, pairs, failures }, null, 2)
+  JSON.stringify(
+    { summary, evidence, visual, runs, pairs, visualRuns, failures },
+    null,
+    2
+  )
 );
 process.stdout.write(report);
 
@@ -194,6 +254,7 @@ if (values.record) {
     HISTORY,
     `${JSON.stringify({
       date: new Date().toISOString().slice(0, 10),
+      series: SERIES,
       models,
       roles: roles.map((r) => r.id),
       samples,
@@ -206,6 +267,12 @@ if (values.record) {
       linkedShare: Math.round(evidence.linkedShare * 100) / 100,
       measuredShare: Math.round(evidence.measuredShare * 100) / 100,
       readingMinutes: Math.round(evidence.readingMinutes * 10) / 10,
+      visualScore:
+        visual === undefined ? null : Math.round(visual.score.mean * 10) / 10,
+      keepReading:
+        visual === undefined
+          ? null
+          : Math.round(visual.keepReading * 100) / 100,
     })}\n`
   );
 }
@@ -219,4 +286,5 @@ if (values['save-baseline']) {
 }
 
 // Too many failed judges means the numbers above are not comparable.
-if (failures.length > (runs.length + pairs.length) / 2) process.exit(1);
+if (failures.length > (runs.length + pairs.length + visualRuns.length) / 2)
+  process.exit(1);

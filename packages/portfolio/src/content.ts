@@ -10,14 +10,24 @@ import { IDENTITY, LOGISTICS, WORK_PREFERENCE } from './knowledge/identity';
 import { yearsOfExperience } from './knowledge/index';
 import { JOBS as JOB_FACTS } from './knowledge/jobs';
 import { PROJECT_FACTS } from './knowledge/projects';
+import { ARCHIVE_PROJECT_FACTS } from './knowledge/projects-archive';
 import { EVIDENCE } from './knowledge/measured/evidence';
+import platformFacts from './knowledge/measured/platform-facts.json';
+import verification from './knowledge/measured/verification.json';
+import { PROJECT_MEDIA } from './knowledge/media';
+import {
+  AGENTIC_CANDOR,
+  AGENTIC_PRINCIPLES,
+  AGENTIC_WORKFLOW_TITLE,
+} from './knowledge/method';
 import { TOPIC_NAMES, type Topic } from './knowledge/topic';
-import type { Job as JobFact } from './knowledge/types';
+import type { Job as JobFact, ProjectFact } from './knowledge/types';
 import DEFAULT_ROLE from './market/roles/tech-company-senior-developer';
 
 /** Achievements left off the page (still in the knowledge base). */
 const HIDDEN_ACHIEVEMENTS: ReadonlySet<string> = new Set([
   'sun-devils-features',
+  'earned-admissions-backend',
   'freelance-client-relationship',
 ]);
 
@@ -53,8 +63,10 @@ export const PERSON = {
   name: IDENTITY.name,
   title: IDENTITY.title,
   years: yearsOfExperience(),
-  /** The specific line: domains and the lead role, not a generic promise. */
-  pitch: DEFAULT_ROLE.voice.statementSecondary,
+  /** The method: how the work gets shipped and verified. */
+  pitch: DEFAULT_ROLE.voice.statement,
+  /** The specific line: domains and the lead role. */
+  scope: DEFAULT_ROLE.voice.statementSecondary,
   location: [
     `${IDENTITY.location.city}, ${IDENTITY.location.region}`,
     WORK_PREFERENCE,
@@ -142,12 +154,57 @@ export type Project = {
   readonly caseStudy?: string;
   /** The project's first measurement, with where to check it. */
   readonly evidence?: { readonly text: string; readonly source: string };
+  readonly image?: Image;
+};
+
+export type Image = {
+  readonly src: string;
+  readonly alt: string;
+  readonly width: number;
+  readonly height: number;
+  /** A crop class (`focus-<name>` in the page CSS) that zooms to the readable part. */
+  readonly focus: string;
+};
+
+/**
+ * The shown thumbnails: intrinsic size, for layout stability, and which crop
+ * makes them legible at card size. A project missing here shows no image
+ * (headless-combobox's only screenshot carries a "work in progress" banner).
+ */
+const IMAGES: Readonly<
+  Record<
+    string,
+    { readonly size: readonly [number, number]; readonly focus: string }
+  >
+> = {
+  '/workspace-platform-diagram.svg': { size: [1200, 640], focus: 'top-left' },
+  '/mockingbird-screenshot.optimized.webp': {
+    size: [1400, 788],
+    focus: 'hero',
+  },
+  '/gamezilla.optimized.webp': { size: [1400, 788], focus: 'phone' },
+};
+
+const imageFor = (id: string): Image | undefined => {
+  const media = PROJECT_MEDIA[id];
+  const src = media?.imageSrc[0];
+  const shown = src === undefined ? undefined : IMAGES[src];
+  if (media === undefined || src === undefined || shown === undefined)
+    return undefined;
+  return {
+    src,
+    alt: media.imageAlt,
+    width: shown.size[0],
+    height: shown.size[1],
+    focus: shown.focus,
+  };
 };
 
 export const PROJECTS: readonly Project[] = SHOWN_PROJECTS.map((id) => {
   const fact = PROJECT_FACTS.find((p) => p.id === id);
   if (fact === undefined) throw new Error(`No project fact "${id}"`);
   const evidence = EVIDENCE[id]?.[0];
+  const image = imageFor(id);
   return {
     name: fact.title,
     description: fact.description,
@@ -159,8 +216,59 @@ export const PROJECTS: readonly Project[] = SHOWN_PROJECTS.map((id) => {
     ...(evidence === undefined
       ? {}
       : { evidence: { text: evidence.text, source: evidence.source } }),
+    ...(image === undefined ? {} : { image }),
   };
 });
+
+export type AgentPoint = {
+  readonly title: string;
+  readonly text: string;
+  readonly link: { readonly label: string; readonly href: string };
+};
+
+const principle = (title: string): (typeof AGENTIC_PRINCIPLES)[number] => {
+  const found = AGENTIC_PRINCIPLES.find((p) => p.title === title);
+  if (found === undefined) throw new Error(`No principle "${title}"`);
+  return found;
+};
+
+const first = <T>(items: readonly T[]): T => {
+  const item = items[0];
+  if (item === undefined) throw new Error('empty list');
+  return item;
+};
+
+const n = (value: number): string => value.toLocaleString('en-US');
+const firstSentence = (text: string): string =>
+  text.split(/(?<=\.) /)[0] ?? text;
+const WORKSPACE = verification.workspace;
+const SPEC = principle('Start from the spec.');
+const GATE = principle('Let the pipeline decide.');
+const CANDOR_PR = AGENTIC_CANDOR.steps[0]?.link;
+const TRAILERS = platformFacts.aiCoAuthorTrailers.byTool;
+
+/** How the work is done with AI coding agents: three claims, each with a source. */
+export const AGENTS = {
+  title: 'How I work with AI coding agents',
+  lede: AGENTIC_WORKFLOW_TITLE,
+  points: [
+    { title: SPEC.title, text: SPEC.body, link: first(SPEC.receipts) },
+    {
+      title: GATE.title,
+      text: `${firstSentence(GATE.body)} Since ${verification.window.from}: ${n(WORKSPACE.mergedPrs)} pull requests merged, ${n(WORKSPACE.aiCoAuthoredPrs)} co-written with agents; CI stopped ${n(WORKSPACE.prsFailedCiBeforeMerge)} until fixed.`,
+      link: {
+        label: 'Merged pull requests',
+        href: 'https://github.com/crvouga/personal/pulls?q=is%3Apr+is%3Amerged',
+      },
+    },
+    {
+      title: `${AGENTIC_CANDOR.title}.`,
+      text: `${AGENTIC_CANDOR.gist} The next check caught it, and it now runs on every change.`,
+      link: CANDOR_PR ?? first(GATE.receipts),
+    },
+  ] satisfies readonly AgentPoint[],
+  tooling: `Daily tools: ${TRAILERS.map((t) => `${t.tool} (${n(t.trailers)} co-authored commits)`).join(', ')}.`,
+} as const;
 
 export const EDUCATION = DEGREES.map(
   (d) => `${d.degree}, ${d.institution}, ${String(d.yearEnd)}`
@@ -168,13 +276,15 @@ export const EDUCATION = DEGREES.map(
 
 /** What paid work proves first (applicant-tracking systems match on it), then side work. */
 export const SKILLS = [
-  ...new Set([
-    ...ranked(JOB_FACTS.map(jobTopics)).filter((t) => t !== 'bun'),
-    ...SIDE_SKILLS,
-  ]),
-]
-  .map((t) => TOPIC_NAMES[t])
-  .join(', ');
+  ...[
+    ...new Set([
+      ...ranked(JOB_FACTS.map(jobTopics)).filter((t) => t !== 'bun'),
+      ...SIDE_SKILLS,
+    ]),
+  ].map((t) => TOPIC_NAMES[t]),
+  // The AI coding tools the commit history names as co-authors.
+  ...platformFacts.aiCoAuthorTrailers.byTool.map((t) => t.tool),
+].join(', ');
 
 export const RESUME_PATH = '/chris-vouga-resume.pdf';
 
@@ -199,3 +309,65 @@ export const plainText = (text: string): string =>
 /** `text` with links written as `label (url)`, for screeners reading text. */
 export const plainTextWithUrls = (text: string): string =>
   text.replace(BOLD, '$1').replace(LINK, '$1 ($2)');
+
+export const ALL_PROJECTS_PATH = '/projects/';
+
+export type ListedProject = {
+  readonly name: string;
+  readonly kind: string;
+  readonly description: string;
+  readonly links: readonly { readonly label: string; readonly href: string }[];
+};
+
+const listed = (fact: ProjectFact, archived: boolean): ListedProject => ({
+  name: fact.title,
+  kind: [fact.setting === 'work' ? 'Work' : 'Side', archived ? 'archive' : '']
+    .filter(Boolean)
+    .join(' · '),
+  description: fact.description,
+  links: [
+    ...(CASE_STUDY.projectId === fact.id
+      ? [{ label: 'Case study', href: CASE_STUDY_PATH }]
+      : []),
+    ...(fact.deployment.t === 'public'
+      ? [{ label: 'Live', href: fact.deployment.url }]
+      : []),
+    ...(fact.code.t === 'public'
+      ? [{ label: 'Code', href: fact.code.url }]
+      : []),
+  ],
+});
+
+/** Every project in the knowledge base, for the unlisted `/projects/` page. */
+export const ALL_PROJECTS: readonly ListedProject[] = [
+  ...PROJECT_FACTS.map((fact) => listed(fact, false)),
+  ...ARCHIVE_PROJECT_FACTS.map((fact) => listed(fact, true)),
+];
+
+export type Proof = {
+  readonly value: string;
+  readonly label: string;
+  readonly href: string;
+};
+
+/** The first-screen proof strip: three measured numbers, each with a source. */
+export const PROOF: readonly Proof[] = [
+  {
+    value: n(WORKSPACE.mergedPrs),
+    label: `pull requests merged behind CI gates since ${verification.window.from.slice(0, 7)}`,
+    href: 'https://github.com/crvouga/personal/pulls?q=is%3Apr+is%3Amerged',
+  },
+  {
+    value: n(verification.mockingbirdCatalog.services),
+    label: 'vendor API emulators in Mockingbird',
+    href: 'https://mockingbird.chrisvouga.dev/services',
+  },
+  {
+    value: `${n(
+      verification.repos.find((r) => r.repo === 'crvouga/headless-combobox')
+        ?.stars ?? 0
+    )}★`,
+    label: 'GitHub stars on headless-combobox',
+    href: 'https://github.com/crvouga/headless-combobox',
+  },
+];

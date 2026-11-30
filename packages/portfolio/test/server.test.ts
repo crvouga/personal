@@ -264,11 +264,20 @@ test('Docker container serves the site on port 80', async () => {
     // Links to the old site's pages land on the homepage. Behind the TLS
     // edge an absolute http:// redirect would downgrade the visitor, so it
     // must be relative.
-    for (const old of ['/projects/', '/projects/mockingbird/', '/a/x/']) {
+    for (const [old, to] of [
+      ['/projects/mockingbird/', '/projects/'],
+      ['/a/x/', '/'],
+      ['/roles/', '/'],
+    ] as const) {
       const moved = await fetch(`${TEST_URL}${old}`, { redirect: 'manual' });
       expect({ old, status: moved.status }).toEqual({ old, status: 301 });
-      expect(moved.headers.get('location')).toBe('/');
+      expect(moved.headers.get('location')).toBe(to);
     }
+    const all = await fetch(`${TEST_URL}/projects/`);
+    expect(all.status).toBe(200);
+    expect(await all.text()).toContain('All projects');
+    const bare = await fetch(`${TEST_URL}/projects`, { redirect: 'manual' });
+    expect(bare.headers.get('location')).toBe('/projects/');
 
     const infra = await fetch(`${TEST_URL}/llms-infra.txt`);
     expect(infra.status).toBe(200);

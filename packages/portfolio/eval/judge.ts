@@ -36,11 +36,26 @@ type ChatReply = {
   error?: { message?: string };
 };
 
+/** A user message: text alone, or text followed by images (data URLs). */
+export type Prompt =
+  string | { readonly text: string; readonly images: readonly string[] };
+
+const messageContent = (prompt: Prompt): unknown =>
+  typeof prompt === 'string'
+    ? prompt
+    : [
+        { type: 'text', text: prompt.text },
+        ...prompt.images.map((url) => ({
+          type: 'image_url',
+          image_url: { url },
+        })),
+      ];
+
 /** One chat completion; returns the reply text or throws with the reason. */
 const complete = async (
   endpoint: Endpoint,
   model: string,
-  prompt: string
+  prompt: Prompt
 ): Promise<string> => {
   const response = await fetch(
     `${endpoint.baseUrl.replace(/\/$/, '')}/v1/chat/completions`,
@@ -52,7 +67,7 @@ const complete = async (
       },
       body: JSON.stringify({
         model,
-        messages: [{ role: 'user', content: prompt }],
+        messages: [{ role: 'user', content: messageContent(prompt) }],
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     }
@@ -71,7 +86,7 @@ const complete = async (
 export const ask = async <T>(
   endpoint: Endpoint,
   model: string,
-  prompt: string,
+  prompt: Prompt,
   schema: z.ZodType<T>
 ): Promise<T> => {
   let last: unknown;
