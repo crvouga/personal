@@ -69,6 +69,11 @@ The old flat names (`personal workstation providers`, `personal workstation noti
 It removes only recognized legacy `ws` launchers. Unrelated executable collisions
 fail visibly. Source symlink installation on Windows requires Developer Mode/symlink privileges. No new `ws` executable is exported.
 
+`personal workstation net watch install` also installs or repairs the source
+launcher before installing the watcher, without converging workstation settings.
+Recognized source launcher symlinks can be repaired after their old deployment
+is deleted; unrelated executable collisions still fail visibly.
+
 `packages/workstation/setup.ts` is a deprecated shim that forwards to the installer.
 
 ### Updating

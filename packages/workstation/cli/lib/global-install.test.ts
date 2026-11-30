@@ -65,7 +65,36 @@ test('one source-owned personal launcher can move to a new deployment', async ()
         join(root, 'personal-cli/bin.mjs')
       );
       expect(result.created).toBe(version === 'one');
+      // Deployment cleanup may remove the old source before the next install.
+      await rm(join(dir, version), { recursive: true });
     }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('launcher ownership preserves unrelated files and symlinks', async () => {
+  const { mkdtemp, mkdir, writeFile, symlink, rm } =
+    await import('node:fs/promises');
+  const { join } = await import('node:path');
+  const { tmpdir } = await import('node:os');
+  const { ownedPersonalLauncher } = await import('./global-install');
+  const dir = await mkdtemp(join(tmpdir(), 'personal-ownership-'));
+  try {
+    const path = join(dir, 'personal');
+    await writeFile(path, '// Source-owned launcher;');
+    expect(ownedPersonalLauncher(path)).toBe(false);
+    await rm(path);
+    await symlink(join(dir, 'missing/bin.mjs'), path);
+    expect(ownedPersonalLauncher(path)).toBe(false);
+    await rm(path);
+    const target = join(dir, 'packages/personal-cli/bin.mjs');
+    await mkdir(join(dir, 'packages/personal-cli'), { recursive: true });
+    await writeFile(target, 'unrelated executable');
+    await symlink('packages/personal-cli/bin.mjs', path);
+    expect(ownedPersonalLauncher(path)).toBe(false);
+    await writeFile(target, '// Source-owned launcher;');
+    expect(ownedPersonalLauncher(path)).toBe(true);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
