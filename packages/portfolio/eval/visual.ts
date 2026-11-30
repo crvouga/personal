@@ -97,16 +97,23 @@ const serveDist = (): ReturnType<typeof Bun.serve> =>
   });
 
 /** PNG data URLs of the built homepage, or undefined when there is no build. */
-export const screenshots = async (): Promise<readonly string[] | undefined> => {
-  if (!existsSync(path.join(DIST, 'index.html'))) return undefined;
+/**
+ * PNG data URLs of a page: `url` when given (e.g. the live site), else the
+ * built homepage; undefined when there is neither.
+ */
+export const screenshots = async (
+  url?: string
+): Promise<readonly string[] | undefined> => {
+  if (url === undefined && !existsSync(path.join(DIST, 'index.html')))
+    return undefined;
   const { chromium } = await import('playwright');
-  const server = serveDist();
+  const server = url === undefined ? serveDist() : undefined;
   const browser = await chromium.launch();
   try {
     const page = await browser.newPage({
       viewport: { width: 1280, height: 800 },
     });
-    await page.goto(`http://127.0.0.1:${String(server.port)}/`, {
+    await page.goto(url ?? `http://127.0.0.1:${String(server?.port)}/`, {
       waitUntil: 'networkidle',
     });
     // Load and decode every image up front: a lazy image below the fold can
@@ -123,6 +130,6 @@ export const screenshots = async (): Promise<readonly string[] | undefined> => {
     );
   } finally {
     await browser.close();
-    await server.stop(true);
+    await server?.stop(true);
   }
 };

@@ -106,3 +106,17 @@ export const currentMaterials = (): Materials => {
   const page = lines.join('\n');
   return { text: `${page}\n\n${caseStudyText()}`, page, claims };
 };
+
+/**
+ * Materials from saved page text (another version, or the live site). Each
+ * list item counts as a claim, with `text (https://…)` read back as a link.
+ */
+export const materialsFromText = (text: string): Materials => ({
+  text,
+  claims: text
+    .split('\n')
+    .filter((line) => line.startsWith('- '))
+    .map((line) =>
+      line.slice(2).replace(/(\S[^()]*?) \((https?:\/\/[^)\s]+)\)/g, '[$1]($2)')
+    ),
+});

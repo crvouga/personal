@@ -34,7 +34,7 @@ To change a fact, edit `src/knowledge/`. To change what is shown, edit `src/cont
 - Judges also read the linked case study, as a screener who clicks through would; reading time counts only the homepage.
 - **Questions**: what the judges would need to know to raise their decision. Only Chris can answer them; answers go into `src/knowledge/` with a source.
 
-`bun run eval` runs it locally (the judge key comes from Vault); `--save-baseline --record` accepts a version and appends to [`eval/history.jsonl`](eval/history.jsonl). Each entry has a `series`; compare runs only within one series (a new series starts whenever what the judges see or how they are asked changes). The **Candidate panel** workflow comments the report on every PR that touches `src/` or `eval/`, and every Monday updates one `[portfolio] Candidate panel` issue. It is advisory, never a required check. The `/candidate-panel` agent command runs the whole loop.
+`bun run eval` runs it locally (`--materials <file>` judges saved page text instead of the current site, `--against <file>` sets the A/B side, `--url <url>` screenshots a live page) (the judge key comes from Vault); `--save-baseline --record` accepts a version and appends to [`eval/history.jsonl`](eval/history.jsonl). Each entry has a `series`; compare runs only within one series (a new series starts whenever what the judges see or how they are asked changes). The **Candidate panel** workflow comments the report on every PR that touches `src/` or `eval/`, and every Monday updates one `[portfolio] Candidate panel` issue. It is advisory, never a required check. The `/candidate-panel` agent command runs the whole loop.
 
 ## Commands
 

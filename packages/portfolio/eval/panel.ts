@@ -18,7 +18,7 @@ import { ROLE_DEFINITIONS } from '../src/market/roles/index';
 import type { RoleSpec } from '../src/market/roles/define';
 import { evidenceOf } from './evidence';
 import { ask, endpointFromEnv } from './judge';
-import { currentMaterials } from './materials';
+import { currentMaterials, materialsFromText } from './materials';
 import { renderReport } from './report';
 import { PairSchema, VerdictSchema, pairPrompt, verdictPrompt } from './rubric';
 import { summarize, type PairRun, type Run } from './score';
@@ -65,6 +65,12 @@ const { values } = parseArgs({
     samples: { type: 'string', default: '1' },
     'no-pairwise': { type: 'boolean', default: false },
     'no-visual': { type: 'boolean', default: false },
+    /** Judge this text file instead of the current site (e.g. another version). */
+    materials: { type: 'string' },
+    /** A/B against this text file instead of eval/baseline.md. */
+    against: { type: 'string' },
+    /** Screenshot this URL for the visual judge instead of dist/. */
+    url: { type: 'string' },
     'save-baseline': { type: 'boolean', default: false },
     record: { type: 'boolean', default: false },
   },
@@ -99,11 +105,14 @@ const pool = async <T>(
   return results;
 };
 
-const materials = currentMaterials();
+const materials =
+  values.materials === undefined
+    ? currentMaterials()
+    : materialsFromText(await readFile(values.materials, 'utf8'));
 const evidence = evidenceOf(materials);
 const baseline =
-  !values['no-pairwise'] && existsSync(BASELINE)
-    ? await readFile(BASELINE, 'utf8')
+  !values['no-pairwise'] && existsSync(values.against ?? BASELINE)
+    ? await readFile(values.against ?? BASELINE, 'utf8')
     : undefined;
 const endpoint = endpointFromEnv();
 const failures: string[] = [];
@@ -181,7 +190,7 @@ const pairs = (
 ).filter((pair): pair is PairRun => pair !== null);
 
 // The visual judge is role-independent: one verdict per model per sample.
-const images = values['no-visual'] ? undefined : await screenshots();
+const images = values['no-visual'] ? undefined : await screenshots(values.url);
 const audience = roles[0]?.audience ?? 'senior software engineering';
 const visualRuns = (
   images === undefined
