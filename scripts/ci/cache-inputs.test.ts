@@ -15,12 +15,7 @@ import { dirname, join } from 'node:path';
 
 const root = join(import.meta.dirname, '../..');
 const inventory = 'packages/infra/tofu/modules/inventory/';
-const readers = new Set([
-  'infra',
-  'auth-relay',
-  'password-manager',
-  'portfolio',
-]);
+const readers = new Set(['infra', 'auth-relay', 'password-manager']);
 const commands = new Set(['tc', 'lint', 'test', 'build']);
 
 function fixture(): string {

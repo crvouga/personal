@@ -1,0 +1,82 @@
+---
+/**
+ * The page's one long-form write-up, rendered from the knowledge base
+ * (`src/knowledge/case-studies/`). Which one is chosen in `src/content.ts`.
+ */
+import Base from '../../layouts/Base.astro';
+import { CASE_STUDY_SECTIONS } from '../../knowledge/case-studies/types';
+import { CASE_STUDY_FIGURES } from '../../knowledge/measured/evidence';
+import { CASE_STUDY, PERSON, inlineHtml } from '../../content';
+
+export const getStaticPaths = () => [{ params: { slug: CASE_STUDY.slug } }];
+
+const study = CASE_STUDY;
+const figures = CASE_STUDY_FIGURES[study.projectId] ?? [];
+---
+
+<Base title={`${study.title} — ${PERSON.name}`}>
+  <p class="back"><a href="/">← {PERSON.name}</a></p>
+  <h1>{study.title}</h1>
+  <p class="subline">{study.subline}</p>
+  {
+    CASE_STUDY_SECTIONS.map(([key, heading]) => (
+      <section>
+        <h2>{heading}</h2>
+        {key === 'constraints' ? (
+          <ul>
+            {study[key].map((item) => (
+              <li set:html={inlineHtml(item)} />
+            ))}
+          </ul>
+        ) : (
+          study[key].map((paragraph) => <p set:html={inlineHtml(paragraph)} />)
+        )}
+        {key === 'outcome' && figures.length > 0 && (
+          <ul class="figures">
+            {figures.map((figure) => (
+              <li>
+                {figure.text} (<a href={figure.source}>source</a>, as of{' '}
+                {figure.asOf})
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    ))
+  }
+  <section>
+    <h2>Sources</h2>
+    <ul>
+      {
+        study.links.map((link) => (
+          <li>
+            <a href={link.href}>{link.label}</a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .back {
+    margin-bottom: 24px;
+    font-size: 14px;
+  }
+  .subline {
+    margin-top: 12px;
+    font-size: 18px;
+  }
+  section p + p {
+    margin-top: 12px;
+  }
+  ul {
+    padding-left: 20px;
+  }
+  .figures {
+    margin-top: 12px;
+  }
+  li + li {
+    margin-top: 6px;
+  }
+</style>

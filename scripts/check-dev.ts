@@ -152,11 +152,11 @@ try {
     response(ports[0], '/'),
     response(ports[2], '/health/ready'),
   ]);
-  assert.match(portfolio, /Live data from the GitHub API at build time/);
+  assert.match(portfolio, /Chris Vouga/);
   assert.deepEqual(JSON.parse(relay), { ok: true });
   const registration = await checkDevBrowser(`http://localhost:${ports[2]}`);
   console.log(
-    'PASS cold workspace: portfolio live GitHub data, auth readiness/sign-in/registration'
+    'PASS cold workspace: portfolio, auth readiness/sign-in/registration'
   );
   await stop();
   env['AUTH_RELAY_PORT'] = String(ports[3]);

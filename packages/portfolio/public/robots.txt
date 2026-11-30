@@ -1,4 +1,2 @@
 User-agent: *
-Disallow: /storybook/
-
-Sitemap: https://www.chrisvouga.dev/sitemap-index.xml
+Allow: /

@@ -5,7 +5,7 @@
  * The rest are claimed here, each with the fact that backs it. A skill that
  * is neither is a gap: the landscape reports it and no presentation shows it.
  */
-import { SKILLS } from '../roles/skills';
+import { SKILLS } from './skills';
 import { PROJECT_FACTS } from './projects';
 import { JOBS } from './jobs';
 import type { Capability } from './types';

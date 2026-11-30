@@ -1,9 +1,269 @@
 ---
-import { DEFAULT_PRESENTATION } from '../roles/presentation';
-import Home from '../layouts/Home.astro';
-
-// `/` is the default role. Every other one is its own page at `/a/<id>/`.
-Astro.locals.presentation = DEFAULT_PRESENTATION;
+import Base from '../layouts/Base.astro';
+import {
+  AGENTS,
+  ALL_PROJECTS_PATH,
+  EDUCATION,
+  JOBS,
+  PERSON,
+  PROJECTS,
+  RESUME_PATH,
+  inlineHtml,
+} from '../content';
 ---
 
-<Home />
+<Base>
+  <header>
+    <h1>{PERSON.name}</h1>
+    <p class="title">{PERSON.title} · {PERSON.years} years</p>
+    <p class="pitch">{PERSON.pitch}</p>
+    <p class="muted">{PERSON.location}</p>
+    <nav aria-label="Contact">
+      <a class="primary" href={`mailto:${PERSON.email}`}>{PERSON.email}</a>
+      <a href={RESUME_PATH}>Résumé (PDF)</a>
+      <a href={PERSON.github}>GitHub</a>
+      <a href={PERSON.linkedin}>LinkedIn</a>
+    </nav>
+  </header>
+
+  <section aria-labelledby="experience">
+    <h2 id="experience">Experience</h2>
+    {
+      JOBS.map((job) => (
+        <article>
+          <div class="row">
+            <h3>
+              {job.url ? <a href={job.url}>{job.employer}</a> : job.employer}
+            </h3>
+            <span class="muted">{job.dates}</span>
+          </div>
+          <p class="muted">{job.title}</p>
+          {job.stack && <p class="stack">{job.stack}</p>}
+          <ul>
+            {job.bullets.map((bullet) => (
+              <li set:html={inlineHtml(bullet)} />
+            ))}
+          </ul>
+        </article>
+      ))
+    }
+  </section>
+
+  <section aria-labelledby="projects">
+    <h2 id="projects">Projects</h2>
+    <div class="grid">
+      {
+        PROJECTS.map((project) => (
+          <article class="card">
+            {project.image && (
+              <div class="thumb">
+                <img
+                  class={`focus-${project.image.focus}`}
+                  src={project.image.src}
+                  alt={project.image.alt}
+                  width={project.image.width}
+                  height={project.image.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            )}
+            <div class="card-body">
+              <p class="kind">{project.kind}</p>
+              <h3>{project.name}</h3>
+              <p>{project.description}</p>
+              {project.evidence && (
+                <p class="evidence">
+                  {project.evidence.text} (
+                  <a href={project.evidence.source}>source</a>)
+                </p>
+              )}
+              <p class="links">
+                {project.caseStudy && (
+                  <a href={project.caseStudy}>Case study</a>
+                )}
+                {project.live && <a href={project.live}>Live</a>}
+                {project.code && <a href={project.code}>Code</a>}
+              </p>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+
+  <section aria-labelledby="agents">
+    <h2 id="agents">{AGENTS.title}</h2>
+    <p class="lede">{AGENTS.lede}</p>
+    <ol class="points">
+      {
+        AGENTS.points.map((point) => (
+          <li>
+            <strong>{point.title}</strong> {point.text}{' '}
+            <a href={point.link.href}>{point.link.label}</a>
+          </li>
+        ))
+      }
+    </ol>
+    <p class="case-study">
+      Case study:{' '}
+      <a href={AGENTS.caseStudy.href}>{AGENTS.caseStudy.label}</a>
+    </p>
+    <p class="stack">{AGENTS.tooling}</p>
+  </section>
+
+  <section aria-labelledby="education">
+    <h2 id="education">Education</h2>
+    <p>{EDUCATION}</p>
+  </section>
+
+  <footer>
+    <span>© {new Date().getFullYear()} {PERSON.name}</span>
+    <a href={ALL_PROJECTS_PATH}>All projects</a>
+  </footer>
+</Base>
+
+<style>
+  .title {
+    font-size: 18px;
+    margin-top: 4px;
+  }
+  .pitch {
+    margin: 16px 0 0;
+    font-size: 18px;
+    line-height: 1.5;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 20px;
+    margin-top: 16px;
+  }
+  nav .primary {
+    padding: 6px 14px;
+    border-radius: 8px;
+    background: var(--link);
+    color: var(--bg);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  section > article + article {
+    margin-top: 28px;
+  }
+  .row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+  }
+  .row > span {
+    flex: none;
+    font-size: 14px;
+  }
+  ul,
+  ol {
+    padding-left: 20px;
+    margin-top: 6px;
+  }
+  li + li {
+    margin-top: 6px;
+  }
+  article p + p {
+    margin-top: 4px;
+  }
+  .stack,
+  .evidence {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .lede {
+    font-weight: 600;
+  }
+  .case-study {
+    margin-top: 10px;
+  }
+  .kind {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .points + .stack,
+  .case-study + .stack {
+    margin-top: 10px;
+  }
+  .grid {
+    display: grid;
+    gap: 20px;
+  }
+  @media (min-width: 640px) {
+    .grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .thumb {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-bottom: 1px solid var(--line);
+    background: var(--line);
+  }
+  .thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* Crops that zoom each thumbnail to the part a reader can make out. */
+  .focus-app {
+    /* Past the browser chrome, onto the application itself. */
+    transform: scale(1.15);
+    transform-origin: 0 100%;
+  }
+  .focus-hero {
+    transform: scale(1.9);
+    transform-origin: 12% 28%;
+  }
+  .focus-phones {
+    object-position: center;
+  }
+  .card-body {
+    padding: 14px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .card-body .links {
+    margin-top: auto;
+    padding-top: 10px;
+    display: flex;
+    gap: 14px;
+    font-size: 14px;
+  }
+  footer {
+    margin-top: 56px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  footer a {
+    color: var(--muted);
+  }
+  @media print {
+    .thumb {
+      display: none;
+    }
+  }
+</style>

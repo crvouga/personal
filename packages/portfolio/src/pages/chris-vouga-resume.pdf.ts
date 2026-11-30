@@ -1,14 +1,6 @@
-/**
- * The resume PDF, rendered from site content on every build.
- *
- * Static output prerenders this into `dist/chris-vouga-resume.pdf`, so the
- * deployed file is always built from the same commit as the page that links
- * to it — there is no committed PDF to forget to regenerate. Under `astro dev`
- * it renders on request; the cache only skips Chromium while content is
- * unchanged. The filename must equal `RESUME_FILENAME` (a test enforces it).
- */
-import { DEFAULT_PRESENTATION } from '../roles/presentation';
-import { resumeResponse } from '../resume/response';
+import { renderResumePdf } from '../resume';
 
-export const GET = (): Promise<Response> =>
-  resumeResponse(DEFAULT_PRESENTATION);
+export const GET = async (): Promise<Response> =>
+  new Response(Buffer.from(await renderResumePdf()), {
+    headers: { 'content-type': 'application/pdf' },
+  });

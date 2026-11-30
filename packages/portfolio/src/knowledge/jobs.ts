@@ -43,7 +43,8 @@ export const JOBS: readonly Job[] = [
     start: { year: 2022 },
     end: { year: 2025 },
     awards: [
-      'Four quarterly recognition awards: 2024 Q1, 2024 Q2, 2024 Q3–Q4 (one award for both quarters), and 2025 Q1',
+      // 2024 Q1, 2024 Q2, 2024 Q3–Q4 (one award for both quarters), 2025 Q1.
+      'Four quarterly recognition awards, 2024–2025',
     ],
     achievements: [
       {

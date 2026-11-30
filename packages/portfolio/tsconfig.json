@@ -4,8 +4,7 @@
     "src/**/*.ts",
     "scripts/**/*.ts",
     "test/**/*.ts",
-    ".storybook/**/*.ts",
-    "projects.ts",
+    "eval/**/*.ts",
     ".astro/types.d.ts"
   ],
   "exclude": ["node_modules", "dist"]

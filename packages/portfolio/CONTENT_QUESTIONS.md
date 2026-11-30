@@ -6,7 +6,7 @@ The portfolio never states a fact that is not derivable from a repository or alr
 
 Status key: **open**, **derived** (answered from repository evidence; confirm), **answered**.
 
-## Geviti (Jan 2026 – present) — `src/content/work.ts`
+## Geviti (Jan 2026 – present) — `src/knowledge/jobs.ts`
 
 1. **open** — Member count, or order of magnitude, that the features you shipped serve. → `WORK[0].highlights`
 2. **open** — Three things shipped since joining, each with a measurable effect (adoption, latency, error rate, support tickets, time saved). → `WORK[0].highlights`. Until then the bullets name what shipped and link the member app; none claims a number.
@@ -14,7 +14,7 @@ Status key: **open**, **derived** (answered from repository evidence; confirm), 
 4. **open** — Anything you own end to end (a service, a pipeline, the mobile app). → `WORK[0].highlights`
 5. **derived** — Start month. The role was added to this portfolio on 2026-01-02 (`git show 5b7b5ad0`), so `start: { year: 2026, month: 1 }`. Confirm.
 
-## One Origin (2022 – 2025) — `src/content/work.ts`
+## One Origin (2022 – 2025) — `src/knowledge/jobs.ts`
 
 6. **open** — Triangulator: institutions using it, evaluations processed, staff hours or days saved, acceptance rate of ranked suggestions, team size you led, decisions you owned. → `WORK[1].highlights` and the Triangulator case study (`src/content/case-studies/`). The homepage flagship trio uses Triangulator only once its case study exists (every homepage project needs code or a case study).
 7. **open** — Orchard LMS integration: courses or students, grade-sync volume, failure-path incident count.
@@ -24,12 +24,12 @@ Status key: **open**, **derived** (answered from repository evidence; confirm), 
 11. **open** — Award citation text for each quarterly recognition (the certificates are images only). → `WORK[1].awards`
 12. **open** — Exact start and end months for One Origin and Freelancing. → `start.month` / `end.month`. Year-only ranges render as years; nothing is smoothed.
 
-## Gap and current status — `src/content/work.ts`, `src/content/hero.ts`
+## Gap and current status — `src/knowledge/jobs.ts`, `src/knowledge/identity.ts`
 
 13. **open** — Between leaving One Origin and starting Geviti (one honest line, e.g. "built Mockingbird full-time"). → `WORK_GAP_NOTE`. Not rendered until set; the months stay visible either way.
 14. **answered (2026-10-26)** — "Open to conversations about staff roles": selective interest while employed. → `HERO.availability`
 
-## Logistics — `src/content/hero.ts` (`LOGISTICS`)
+## Logistics — `src/knowledge/identity.ts` (`LOGISTICS`)
 
 15. **answered (2026-10-26)** — US citizen, no sponsorship needed. → `LOGISTICS.authorization`
 16. **derived** — Time zone: Phoenix does not observe daylight saving, so the site shows `UTC−7 (Arizona)`. Confirm, and add any cities you would relocate to. → `LOGISTICS.timeZone`
@@ -43,7 +43,7 @@ Status key: **open**, **derived** (answered from repository evidence; confirm), 
 ## Proof — `src/content/agentic.ts`, `src/content/proof.ts`
 
 23. **derived** — The Sep–Oct 2026 spike and the 2026-10-15 peak (1,587). GitHub's `restrictedContributionsCount` puts 82% of the trailing twelve months' contributions (84% of Sep–Oct) in private repositories, mostly employer work. The proof section states the twelve-month share, derived at build time; add the reason in your own words if you want one. → `PROOF_ANOMALY_NOTE`
-24. **answered (private)** — gamezilla source is private (`crvouga/gamezilla`); it is a homepage flagship through its case study, and the card says the source is private. Its figures come from `src/data/gamezilla-facts.json`, which the daily job cannot refresh (its token cannot read a private repository): run `GITHUB_TOKEN=$(gh auth token) bun run gamezilla-facts` now and then; the page prints the date.
+24. **answered (2026-11-30)** — gamezilla's source is now public (`crvouga/gamezilla`, source-available licence, not open source); `src/knowledge/projects.ts` links it. Its measured specs (406 feature files, 2,880 scenarios at `04b586c`) are in `src/knowledge/measured/evidence.ts`.
     24a. **open — time-sensitive** — gamezilla's own CI is red as of 2026-10-26 (Verify PR, Deploy, Health and Verify Nightly all failing). The case study claims nothing about its CI, but it argues that a green pull request is releasable; get it green before pointing a reviewer at it.
 25. **derived** — Agent tools: Claude Code and Cursor are the co-authors in this repository's commit trailers; `scripts/agent-commands.ts` syncs the same commands to Codex, OpenCode and Windsurf. The tooling line says exactly that. Correct it if you use something else daily.
 26. **derived — please verify** — A time the method failed: PR #100 (agent co-authored) added direct Railway API calls to a deploy workflow, against the OpenTofu-only rule. A path filter skipped the `check` job, so the policy test that forbids it did not run, and it merged. The next PR's check caught it and `acc261f4` removed the calls; PR #120 later removed the path filter. `AGENTIC_CANDOR` tells this story. Confirm it, or replace it with the incident you would rather tell.
@@ -108,3 +108,13 @@ Each role now has a cited market research of what its readers scan for. `/gaps/`
 56. **open** — Two or three references or one-line endorsements (see 27). The contractor and staff research list them as must-haves.
 57. **open** — Engagement terms for contract work: W2, 1099 or corp-to-corp; rate band or "on request"; earliest start. The contractor research scores this as a screening item and it is the only criterion graded missing outright.
 58. **open** — Certifications: the contractor research notes the AWS Solutions Architect certification as a common screen. Worth it only if you plan to pursue contract work; the market findings rate certifications below hands-on evidence for senior roles.
+
+## Raised by the candidate panel (2026-11-30) — `eval/`
+
+48. **answered from public evidence** — gamezilla offline conflict resolution: edits queue on the device and replay on the server's confirmed order, so a later edit or deletion by someone else is never overwritten by an earlier save's confirmation (`specs/sync-engine/note-conflicts.feature`; the gamezilla case study in `src/knowledge/case-studies/`).
+49. **answered from public evidence** — Outside use: headless-combobox has 46 GitHub stars and 265 npm downloads in the last month (2026-11-30); Mockingbird has 5 stars. → `src/knowledge/measured/evidence.ts`
+50. **open** — Study Hall: failed-payment rate before and after the rebuild, at what volume, and what made the flow safe to change. (Same as 9; asked by 4 of 12 verdicts.)
+51. **open** — Triangulator: decisions you owned as tech lead, team size, staff time saved or suggestion acceptance rate, and how suggestions were generated and ranked. (Same as 6.)
+52. **open** — Geviti: something you shipped alone from design to production, and how often you ship. (Same as 2 and 4.)
+53. **open** — Orchard grade-sync recovery: retries, idempotency, reconciliation. (Extends 7.)
+54. **open** — A One Origin reference who can speak to your scope and the recognition awards. (Extends 11 and 27.)
