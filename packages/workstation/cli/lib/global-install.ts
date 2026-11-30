@@ -8,7 +8,7 @@ import {
   unlinkSync,
   renameSync,
 } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import type {
   GlobalInstallResult,
   Platform,
@@ -102,13 +102,15 @@ export function pathExportLine(binDir: string, rcFile: string): string {
 
 export function ownedPersonalLauncher(path: string): boolean {
   if (!entryExists(path) || !lstatSync(path).isSymbolicLink()) return false;
-  const target = readlinkSync(path);
+  const target = resolve(dirname(path), readlinkSync(path));
   if (!/[/\\]packages[/\\]personal-cli[/\\]bin\.mjs$/.test(target))
     return false;
   try {
     return readFileSync(target, 'utf8').includes('// Source-owned launcher;');
-  } catch {
-    return false;
+  } catch (error) {
+    // Retired source deployments can disappear before the launcher is moved.
+    // Only a missing target with our exact source path is recoverable.
+    return (error as NodeJS.ErrnoException).code === 'ENOENT';
   }
 }
 

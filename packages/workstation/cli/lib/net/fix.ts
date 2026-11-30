@@ -10,7 +10,8 @@ import {
 import { homedir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 
-import { globalLauncherPath } from '../global-install';
+import { globalLauncherPath, installGlobalLauncher } from '../global-install';
+import { workstationRoot } from '../paths';
 import type {
   Platform,
   ScheduledJob,
@@ -183,6 +184,7 @@ export function netWatchJob(platform: Platform): ScheduledJob {
 }
 
 export function fixWatch(platform: Platform): FixStep {
+  installGlobalLauncher(workstationRoot(), platform);
   const r = platform.installScheduledJob(netWatchJob(platform));
   return step(
     'watch',
