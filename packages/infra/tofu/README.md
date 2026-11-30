@@ -98,10 +98,13 @@ The Postgres branch is `PS_5_AWS_ARM` in `us-east` on PostgreSQL 18 with `replic
 ### Tailnet policy adoption
 
 Foundation imports the existing tailnet policy as `tailscale_acl.fleet` using
-the published Tailscale provider. `foundation/tailscale-policy.hujson` captures the
+the published Tailscale provider. `foundation/tailscale.tf` captures the
 complete live policy after the owner's immediate SSH mitigation, including
 unrelated grants, tag owners, tests and service approvals. This first adoption
-must plan as an import with no policy changes. The resource refuses an overwrite
+must plan as an import with no policy changes. Keep the original HuJSON layout
+in its HCL literal: the provider compares formatted HuJSON, and reflowing objects
+can otherwise trigger an update despite identical JSON values.
+The resource refuses an overwrite
 without import, prevents destruction and never resets the policy on removal.
 Policy values are sensitive in plans; saved plans and state stay encrypted.
 Authentication reuses `vault_inputs.secrets.prd.TAILSCALE_API_TOKEN`, already
