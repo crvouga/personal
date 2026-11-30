@@ -38,7 +38,7 @@ def plan(directory, test, live=False):
         # isolated test copy omits import blocks; production adoption retains them.
         text = re.sub(r"(?ms)^import \{\n.*?^\}\n", "", source.read_text())
         (root / source.name).write_text(text)
-    for name in ["variables.tf.json", ".terraform.lock.hcl"]:
+    for name in ["variables.tf.json", ".terraform.lock.hcl", "tailscale-policy.hujson"]:
         shutil.copyfile(tofu_root / "foundation" / name, root / name)
     (root / "foundation.tftest.hcl").write_text(test)
     for args in [("init", "-backend=false", "-input=false", "-lockfile=readonly"), ("test", "-no-color")]:

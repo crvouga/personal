@@ -95,6 +95,29 @@ The Postgres branch is `PS_5_AWS_ARM` in `us-east` on PostgreSQL 18 with `replic
 
 ## Administrative CLI credentials
 
+### Tailnet policy adoption
+
+Foundation imports the existing tailnet policy as `tailscale_acl.fleet` using
+the published Tailscale provider. `foundation/tailscale-policy.hujson` captures the
+complete live policy after the owner's immediate SSH mitigation, including
+unrelated grants, tag owners, tests and service approvals. This first adoption
+must plan as an import with no policy changes. The resource refuses an overwrite
+without import, prevents destruction and never resets the policy on removal.
+Policy values are sensitive in plans; saved plans and state stay encrypted.
+Authentication reuses `vault_inputs.secrets.prd.TAILSCALE_API_TOKEN`, already
+owned by the Vault root and supplied by the infrastructure workflow. Missing
+credentials fail planning rather than disabling policy management.
+
+This baseline retains the existing member-to-self `accept` rule; it does not
+complete scoped unattended access or automatic recovery. Track those rollout
+gates in [personal#481](https://github.com/crvouga/personal/issues/481) and
+[homelab#446](https://github.com/crvouga/homelab/issues/446). Do not close the
+consumer issue on adoption alone. Narrow authorization only with verified
+destination ownership and client paths, preserving unrelated policy content and
+testing denied users as well as allowed connections. Generic recovery belongs
+in homelab. The existing Maintenance health drift plan includes foundation;
+this adoption does not introduce a separate policy controller.
+
 The Vault root publishes `secret/infra/operator` from the existing CI bootstrap
 environment. This document contains the state access key, state decryption
 passphrase and deployment GitHub credential needed by `bun run vault:edit`.
