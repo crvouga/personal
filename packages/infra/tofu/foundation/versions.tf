@@ -1,6 +1,7 @@
 terraform {
   required_version = "~> 1.13.0"
   required_providers {
+    tailscale   = { source = "tailscale/tailscale", version = "= 0.30.0" }
     neon        = { source = "kislerdm/neon", version = "= 0.18.0" }
     railway     = { source = "terraform-community-providers/railway", version = "= 0.6.2" }
     graphql     = { source = "sullivtr/graphql", version = "= 2.6.2" }
