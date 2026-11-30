@@ -1,5 +1,6 @@
 /** The panel's result as Markdown: for the terminal, a PR comment or an issue. */
 import type { Evidence } from './evidence';
+import { BAR, type PoolSummary } from './pool';
 import { CRITERIA } from './rubric';
 import { recurring, type Estimate, type Run, type Summary } from './score';
 import type { VisualRun, VisualSummary } from './visual';
@@ -24,6 +25,7 @@ export type ReportInput = {
   readonly hasBaseline: boolean;
   readonly visual?: VisualSummary | undefined;
   readonly visualRuns?: readonly VisualRun[];
+  readonly ranking?: PoolSummary | undefined;
 };
 
 const visualRows = (visual: VisualSummary | undefined): string[] =>
@@ -32,6 +34,28 @@ const visualRows = (visual: VisualSummary | undefined): string[] =>
     : [
         `| **Visual first impression** (0–100, screenshots) | **${est(visual.score)}** | higher |`,
         `| Would keep reading after ten seconds | ${pct(visual.keepReading)} | higher |`,
+      ];
+
+const rankRows = (ranking: PoolSummary | undefined): string[] =>
+  ranking === undefined
+    ? []
+    : [
+        `| **Pool rank** (share of a 200-applicant pool beaten to the last slot) | **${est(ranking.rank, 1, '%')}** | higher; ${String(BAR)}% is the interview bar |`,
+        `| Beats the applicant at the interview bar (p${String(BAR)}) | ${pct(ranking.clearsBar)} | above 50% |`,
+      ];
+
+const ladder = (ranking: PoolSummary | undefined): string[] =>
+  ranking === undefined
+    ? []
+    : [
+        '',
+        `**Against each reference applicant** (win rate): ${ranking.ladder
+          .map((p) => `p${String(p.percentile)} ${pct(p.winRate)}`)
+          .join(' · ')}`,
+        '',
+        `**Pool rank by model:** ${joined(ranking.byModel)}`,
+        '',
+        `**Pool rank by role:** ${joined(ranking.byRole)}`,
       ];
 
 const joined = (entries: Readonly<Record<string, number>>): string =>
@@ -44,6 +68,7 @@ const metrics = (input: ReportInput): string[] => {
   return [
     '| Metric | Value | Better |',
     '| --- | --- | --- |',
+    ...rankRows(input.ranking),
     `| **Panel score** (0–100, mean screening decision) | **${est(summary.panelScore)}** | higher |`,
     `| Would interview (yes or strong yes) | ${pct(summary.interviewRate)} | higher |`,
     ...visualRows(input.visual),
@@ -66,6 +91,7 @@ const metrics = (input: ReportInput): string[] => {
     `**By model:** ${joined(summary.byModel)}`,
     '',
     `**By role:** ${joined(summary.byRole)}`,
+    ...ladder(input.ranking),
   ];
 };
 

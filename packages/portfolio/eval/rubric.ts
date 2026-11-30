@@ -73,10 +73,10 @@ export const PairSchema = z.object({
 });
 export type Pair = z.infer<typeof PairSchema>;
 
-const brief = (role: RoleSpec): string =>
+export const brief = (role: RoleSpec): string =>
   `Role: ${role.audience}.\n${role.description}`;
 
-const SCREENER = `You screen applicants for one opening. About 200 people applied and you can interview 10, so most good engineers will not get an interview. Judge only the evidence in the materials. A claim with no link, number, named artifact or reference is unverified; give it little weight. Polished wording is not evidence. Do not assume anything the materials do not show.`;
+export const SCREENER = `You screen applicants for one opening. About 200 people applied and you can interview 10, so most good engineers will not get an interview. Judge only the evidence in the materials. A claim with no link, number, named artifact or reference is unverified; give it little weight. Polished wording is not evidence. Do not assume anything the materials do not show.`;
 
 export const verdictPrompt = (role: RoleSpec, materials: string): string =>
   `${SCREENER}

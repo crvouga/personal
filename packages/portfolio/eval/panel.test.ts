@@ -4,6 +4,14 @@ import { JOBS, PROJECTS } from '../src/content';
 import { evidenceOf } from './evidence';
 import { endpointFromEnv, extractJson } from './judge';
 import { currentMaterials } from './materials';
+import {
+  ANCHOR_PERCENTILES,
+  loadAnchors,
+  rankOf,
+  summarizePool,
+  type PoolRun,
+} from './pool';
+import { withFluff, withoutEvidence } from './probes';
 import { renderReport } from './report';
 import { VerdictSchema, type Verdict } from './rubric';
 import { estimate, recurring, summarize, type Run } from './score';
@@ -106,4 +114,56 @@ test('the report leads with the panel score', () => {
 test('a missing judge key fails with the fix', () => {
   expect(() => endpointFromEnv({})).toThrow(/bun run eval/);
   expect(endpointFromEnv({ EVAL_API_KEY: 'k' }).baseUrl).toContain('cli-proxy');
+});
+
+const poolRun = (
+  percentile: PoolRun['percentile'],
+  result: PoolRun['result'],
+  model = 'a'
+): PoolRun => ({ model, role: 'r', sample: 0, percentile, result });
+
+test('pool rank is the share of the pool beaten', () => {
+  const all = (result: PoolRun['result']): PoolRun[] =>
+    ANCHOR_PERCENTILES.map((p) => poolRun(p, result));
+  // Losing to everyone still beats half of the applicants below the weakest
+  // reference; beating everyone leaves half of the top 1% unbeaten.
+  expect(rankOf(all('loss'))).toBeCloseTo(12.5);
+  expect(rankOf(all('win'))).toBeCloseTo(99.5);
+  // Beats p25–p75, loses to p90 and above: between the 75th and 90th.
+  const mid = ANCHOR_PERCENTILES.map((p) =>
+    poolRun(p, p <= 75 ? 'win' : 'loss')
+  );
+  expect(rankOf(mid)).toBeCloseTo(82.5);
+  const summary = summarizePool([
+    ...mid,
+    ...all('win').map((r) => ({ ...r, model: 'b' })),
+  ]);
+  expect(summary.clearsBar).toBe(0.5);
+  expect(summary.byModel).toEqual({ a: 83, b: 100 });
+  expect(summary.ladder.map((p) => p.winRate)).toEqual([
+    1, 1, 1, 0.5, 0.5, 0.5,
+  ]);
+});
+
+test('every reference applicant is anonymised', () => {
+  const anchors = loadAnchors();
+  expect(anchors.map((a) => a.percentile)).toEqual([...ANCHOR_PERCENTILES]);
+  for (const anchor of anchors)
+    for (const url of anchor.text.match(/https?:\/\/[^\s)]+/g) ?? [])
+      expect(new URL(url).hostname).toEndWith('.example');
+});
+
+test('probes change only what they say they change', () => {
+  const { text } = currentMaterials();
+  const stripped = withoutEvidence(text);
+  expect(stripped).not.toContain('http');
+  expect(stripped).not.toContain('Measured:');
+  for (const job of JOBS) expect(stripped).toContain(job.employer);
+  const fluffed = withFluff(text);
+  expect(
+    evidenceOf({ text: fluffed, claims: [] }).unsupportedPhrases.length
+  ).toBeGreaterThan(0);
+  expect(fluffed.match(/https?:\/\//g)?.length).toBe(
+    text.match(/https?:\/\//g)?.length
+  );
 });
