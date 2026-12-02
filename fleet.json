@@ -123,9 +123,7 @@
     "githubLogin": "crvouga",
     "vaultUser": "crvouga",
     "toolchain": "mise.lock",
-    "agentProfile": "proxy",
     "unattendedSudo": true,
-    "persistentT3": true,
     "neverSleep": true,
     "exposure": {
       "tailnetOnlyPorts": [
