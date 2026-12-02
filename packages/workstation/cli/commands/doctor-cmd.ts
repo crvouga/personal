@@ -1,4 +1,3 @@
-import { agentChecks } from '@crvouga/homelab/src/agents/doctor';
 import { converge } from './sync';
 import { currentPlatform } from '@crvouga/homelab/src/platform';
 import { workstationRoot } from '../lib/paths';
@@ -37,10 +36,7 @@ export async function cmdDoctor(opts: DoctorOpts): Promise<void> {
   const mode = resolveOutputMode(opts.json);
   if (opts.fix === true) {
     await converge(platform);
-    const after = [
-      ...doctorChecks(platform, workstationRoot()),
-      ...(await agentChecks(platform)),
-    ];
+    const after = doctorChecks(platform, workstationRoot());
     if (mode === 'json') {
       printJson({
         ok: true,
@@ -55,10 +51,7 @@ export async function cmdDoctor(opts: DoctorOpts): Promise<void> {
     if (doctorSummary(after).fail > 0) process.exit(1);
     return;
   }
-  const checks = [
-    ...doctorChecks(platform, workstationRoot()),
-    ...(await agentChecks(platform)),
-  ];
+  const checks = doctorChecks(platform, workstationRoot());
   const summary = doctorSummary(checks);
   if (mode === 'json') {
     printJson({ ok: summary.fail === 0, checks, summary });

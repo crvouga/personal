@@ -527,11 +527,10 @@ or tool pins, then `bun run check:llms` to verify all published copies.
 
 ## Fleet
 
-Fleet machines, agent launchers and profiles, T3 provider instances and
-monitoring are managed by [homelab](https://github.com/crvouga/homelab)
-(this repository pins it in `fleet.revision` and configures it in `fleet.json`).
-`personal workstation agents …` is homelab's agent profile command, imported
-from the `@crvouga/homelab` package.
+Fleet machines, IDEs, the T3 mesh, the CLI proxy and monitoring are managed by
+[homelab](https://github.com/crvouga/homelab) (this repository pins it in
+`fleet.revision` and configures it in `fleet.json`). homelab no longer manages
+agent CLIs, providers, logins or T3 provider instances.
 
 Docker runtime setup on macOS is exposed through
 `personal workstation tools docker-setup`. The adapter runs the shared,
