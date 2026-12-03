@@ -44,7 +44,14 @@ jobs:
           version: '2026.10.24'
           install: false
       - name: Install shared tools from lockfile
-        run: mise install --locked
+        shell: bash
+        run: |
+          # Retry once if a registry download stalls during the locked install.
+          if ! mise install --locked; then
+            echo 'Locked install failed. Retrying once in 10 seconds.'
+            sleep 10
+            mise install --locked
+          fi
       - name: Test bootstrap safety and doctor behavior
         run: mise exec --locked -- bun test ./scripts/dev
       - name: Remove bundled AWS CLI from hosted Windows runner
