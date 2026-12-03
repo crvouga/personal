@@ -79,7 +79,7 @@ test.skipIf(!existsSync('/bin/zsh'))(
       );
       expect(result.status).toBe(0);
       expect(result.stdout).toBe(
-        `managedmanaged${shims}:${bin}:/usr/bin:/bin\n`
+        `managedmanaged${bin}:${shims}:/usr/bin:/bin\n`
       );
       expect(result.stderr).toBe('');
     } finally {
@@ -89,7 +89,7 @@ test.skipIf(!existsSync('/bin/zsh'))(
 );
 
 test.skipIf(!existsSync('/bin/bash'))(
-  'pinned shims stay first even after later PATH edits in the same file',
+  'vendor PATH edits retain precedence after repeated setup',
   () => {
     const { home, bin, shims } = fixture();
     const stray = join(home, 'stray');
@@ -110,7 +110,39 @@ test.skipIf(!existsSync('/bin/bash'))(
         timeout: 10_000,
         env: { HOME: home, PATH: '/usr/bin:/bin', BASH_ENV: startup },
       });
-      expect(result.stdout).toBe('managed');
+      expect(result.stdout).toBe('stray');
+    } finally {
+      rmSync(home, { recursive: true, force: true });
+    }
+  }
+);
+
+test.skipIf(!existsSync('/bin/bash'))(
+  'external harness wins over a retired mise shim',
+  () => {
+    const { home, bin, shims } = fixture();
+    const startup = join(home, '.bashrc');
+    writeFileSync(join(shims, 'claude'), '#!/bin/sh\nexit 1', { mode: 0o755 });
+    writeFileSync(join(bin, 'claude'), '#!/bin/sh\nprintf vendor', {
+      mode: 0o755,
+    });
+    const quote = (value: string) => `'${value.replaceAll("'", "'\\''")}'`;
+    writeFileSync(
+      startup,
+      `# user config\n# pinned tool shims first (homelab, keep this last)\nexport PATH=${quote(shims)}:"$PATH"\n`
+    );
+    try {
+      configurePosixShellPath(bin, shims, home, home);
+      const first = readFileSync(startup, 'utf8');
+      configurePosixShellPath(bin, shims, home, home);
+      expect(readFileSync(startup, 'utf8')).toBe(first);
+      expect(first).toContain('# user config');
+      const result = spawnSync('/bin/bash', ['-c', 'claude'], {
+        encoding: 'utf8',
+        env: { HOME: home, PATH: `${shims}:/usr/bin:/bin`, BASH_ENV: startup },
+      });
+      expect(result.status).toBe(0);
+      expect(result.stdout).toBe('vendor');
     } finally {
       rmSync(home, { recursive: true, force: true });
     }
