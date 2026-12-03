@@ -300,11 +300,10 @@ keep Node's `.nvmrc` aligned. Run `bun run llms:sync` to regenerate the served
 local agent guide, then commit. Do not use `mise upgrade` independently on each machine.
 Version policy: use the newest stable compatible releases, with the newest Node
 LTS rather than an untested Current release. The current compatibility exceptions
-are delta 0.18.2 (newer releases omit Intel macOS), OpenTofu 1.13.0 (all infrastructure
-roots and deployment gates require that exact version), and OpenCode 1.19.5
-(the workspace's notification/provider plugins still target the 1.x API). Their
-major/platform migrations must be validated before moving those pins. Python
-and other standalone tools use their latest stable releases at the last update.
+are delta 0.18.2 (newer releases omit Intel macOS) and OpenTofu 1.13.0 (all
+infrastructure roots and deployment gates require that exact version). Validate
+major and platform migrations before moving those pins. Python and other
+standalone tools use their latest stable releases at the last update.
 
 Locked downloads still need network access; GitHub limits may require an
 authenticated `gh` session. Never disable verification to bypass a failing lock.
