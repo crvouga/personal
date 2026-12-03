@@ -210,3 +210,32 @@ test('a global config published by homelab is left as the fleet published it', a
     rmSync(temp, { recursive: true, force: true });
   }
 });
+
+test('the shared toolchain leaves coding-agent executables and updates to their external owner', () => {
+  const config = Bun.TOML.parse(
+    readFileSync(new URL('../../mise.toml', import.meta.url), 'utf8')
+  ) as {
+    tools: Record<string, unknown>;
+    env?: Record<string, unknown>;
+  };
+  for (const id of [
+    'claude',
+    'codex',
+    'gemini',
+    'copilot',
+    'aqua:anomalyco/opencode',
+    'http:grok',
+    'http:antigravity',
+    'http:cursor-agent',
+  ]) {
+    expect(config.tools).not.toHaveProperty(id);
+  }
+  for (const name of [
+    'DISABLE_AUTOUPDATER',
+    'COPILOT_AUTO_UPDATE',
+    'GROK_DISABLE_AUTOUPDATER',
+    'AGY_CLI_DISABLE_AUTO_UPDATE',
+  ]) {
+    expect(config.env ?? {}).not.toHaveProperty(name);
+  }
+});

@@ -537,3 +537,12 @@ Docker runtime setup on macOS is exposed through
 checksum-pinned Docker Desktop installer in `scripts/dev/docker-desktop.sh`;
 version/build/hash inputs live in `mise.toml`. Installation opens the native
 first-run flow; readiness is checked separately with `tools check --docker`.
+
+### Coding-agent executable ownership
+
+T3 Code or the chosen meta-harness owns coding-agent installation, updates and
+sign-in. Workstation tool sync does not install or pin them or disable their
+updaters. Shell setup migrates historical shim-first blocks and puts the user
+bin directory before mise; later vendor PATH edits retain their precedence.
+Existing agent credentials and installations are preserved. Retire an old mise
+installation only after the external owner's command has been verified.

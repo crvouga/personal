@@ -103,16 +103,12 @@ The generated guide includes the exact tool table from `mise.toml` below. Scope:
 - **Delivery/infra:** Vercel, Wrangler, Railway, OpenTofu, Vault CLI (for the OpenBao-compatible secret service), Docker CLI,
   ShellCheck, shfmt, actionlint, AWS CLI v2, kubectl and Helm. Installing provider CLIs does not authorize agents
   to provision resources; shared infrastructure is still OpenTofu-owned.
-- **Agent harnesses:** Claude Code (`claude`), Codex (`codex`), Gemini CLI
-  (`gemini`), GitHub Copilot CLI (`copilot`) and OpenCode (`opencode`).
-  Installed versions are checked by doctor on all three OSes. Start the CLI you
-  want to use and complete its interactive sign-in; installation does not copy
-  tokens, choose paid plans or grant agent permissions. OpenCode's optional
-  settings remain managed by `personal` and Vault. Codex sign-in follows the
-  [official CLI guide](https://learn.chatgpt.com/docs/codex/cli).
-  Claude/Copilot background self-updaters are disabled through mise environment
-  settings so they cannot silently replace locked versions; update through this
-  repository instead.
+- **Agent harnesses:** T3 Code or the chosen meta-harness owns installation,
+  versions, updates and sign-in. This repository does not pin their executables
+  or disable vendor self-updaters. User/vendor commands retain PATH precedence
+  over shared mise shims, including inside this checkout. On an existing
+  machine, install through the external owner before retiring its old mise
+  installation; removing a pin alone leaves an unusable shim.
 - **Security/data/HTTP:** Gitleaks for secret scanning, SOPS + age for encrypted
   files, xh for HTTP requests, and usql for SQL database connections. Installing
   these tools does not create encryption keys or copy credentials.
