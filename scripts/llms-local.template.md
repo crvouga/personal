@@ -16,7 +16,7 @@ Canonical deployed URL: {{localGuideUrl}} · Index of both guides: {{siteGuideUr
 
 Rules:
 
-- **Nothing here provisions or changes a cloud resource.** Machine setup, `converge`, workstation sync and the AI proxy never create, deploy or reconfigure Vault, databases, buckets, DNS or Railway services. If a local task seems to need one, it is a cloud request: use {{cloudGuideUrl}}.
+- **Nothing here provisions or changes a cloud resource.** Machine setup, `converge`, workstation tools sync and the AI proxy never create, deploy or reconfigure Vault, databases, buckets, DNS or Railway services. If a local task seems to need one, it is a cloud request: use {{cloudGuideUrl}}.
 - **Machines consume cloud credentials; they do not own them.** A fleet node's Vault login, the AI proxy's encrypted R2 backup and its recovery keys in Vault are reads from cloud infrastructure. The Vault server, its policies, tokens and buckets stay OpenTofu-owned and are documented only in the cloud guide.
 - **`dev` does not mean local.** The Vault `dev` config, the `dev` bucket and the `dev` `DATABASE_URL` are cloud resources. "Local" in this guide means *runs on this computer*.
 - **A developer machine is never a hosting target**, and a fleet node is never an app server. Apps are hosted only through the cloud guide.

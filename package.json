@@ -85,7 +85,6 @@
     "@commitlint/config-conventional": "catalog:",
     "@crvouga/personal": "workspace:*",
     "@inquirer/prompts": "catalog:",
-    "@opencode-ai/plugin": "1.19.6",
     "@types/bun": "catalog:",
     "@types/node": "catalog:",
     "@typescript-eslint/eslint-plugin": "catalog:",

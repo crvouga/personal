@@ -1,7 +1,6 @@
 import type { GlobalOpts } from '../lib/cli-opts';
 import { resolveModelCatalog } from '../lib/models';
 import { currentPlatform } from '@crvouga/homelab/src/platform';
-import { providerStatuses } from '../lib/providers-sync';
 import {
   muted,
   printJson,
@@ -9,21 +8,11 @@ import {
   section,
 } from '../lib/output-and-theme';
 
-/**
- * `personal workstation openrouter` — the OpenRouter domain. Owns the live model catalog
- * (used by `personal workstation opencode set-model`) and the OpenRouter API key state.
- * Nothing here writes opencode.json — see `personal workstation opencode`.
- */
 export async function cmdOpenRouterStatus(opts: GlobalOpts): Promise<void> {
   const platform = currentPlatform();
   const mode = resolveOutputMode(opts.json);
-  const statuses = await providerStatuses();
-  const openrouter = statuses.find((p) => p.id === 'openrouter');
   const catalog = await resolveModelCatalog(platform);
   const payload = {
-    key: openrouter
-      ? { state: openrouter.state, vaultKey: openrouter.vaultKey }
-      : { state: 'not-catalogued', vaultKey: 'OPENROUTER_API_KEY' },
     catalog: {
       source: catalog.source,
       count: catalog.models.length,
@@ -34,10 +23,7 @@ export async function cmdOpenRouterStatus(opts: GlobalOpts): Promise<void> {
     printJson({ ok: true, ...payload });
     return;
   }
-  section('OpenRouter', `key ${payload.key.state} · catalog ${catalog.source}`);
-  console.log(
-    `  key: ${muted(`${payload.key.vaultKey} [${payload.key.state}]`)}`
-  );
+  section('OpenRouter', `catalog ${catalog.source}`);
   console.log(
     `  catalog: ${muted(`${catalog.models.length} models via ${catalog.source}`)}`
   );

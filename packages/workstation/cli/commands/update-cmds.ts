@@ -1,7 +1,6 @@
 import { spawnSync } from 'node:child_process';
 
 import { cmdInstall } from './install-cmds';
-import { converge } from './sync';
 import type { GlobalOpts } from '../lib/cli-opts';
 import { installGlobalLauncher, pathExportLine } from '../lib/global-install';
 import { currentPlatform } from '@crvouga/homelab/src/platform';
@@ -17,7 +16,7 @@ import { pullFastForwardOnly } from '../lib/repo-update';
 
 /**
  * `personal workstation update` — pull the workspace checkout to the latest upstream
- * (GitHub), refresh dependencies, then reinstall the launcher + sync.
+ * (GitHub), refresh dependencies, then reinstall the launcher.
  * Refuses to pull with uncommitted changes (see `repo-update.ts`).
  */
 export async function cmdUpdate(opts: GlobalOpts): Promise<void> {
@@ -40,7 +39,6 @@ export async function cmdUpdate(opts: GlobalOpts): Promise<void> {
   if (mode === 'json') {
     // Same pieces as `cmdInstall`, plus the pull result, in one payload.
     const launcher = installGlobalLauncher(workstationRoot(), platform);
-    const syncResult = await converge(platform);
     const firstRc = platform.shellRcFiles()[0] ?? '~/.profile';
     printJson({
       ok: true,
@@ -51,7 +49,6 @@ export async function cmdUpdate(opts: GlobalOpts): Promise<void> {
       pathHint: launcher.alreadyOnPath
         ? null
         : `Add to PATH: ${pathExportLine(launcher.binDir, firstRc)}`,
-      sync: syncResult,
     });
     return;
   }

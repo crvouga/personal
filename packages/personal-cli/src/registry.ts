@@ -39,8 +39,8 @@ export const COMMANDS: CommandSpec[] = [
     [
       'workstation',
       'Workstation configuration',
-      'Tools, editor configuration, agent profiles, notifications and launcher lifecycle on this machine. Requires the personal checkout and Bun.',
-      ['tools', 'agents', 'opencode', 'install', 'sync', 'doctor'],
+      'Tools, network connectivity and launcher lifecycle on this machine. Requires the personal checkout and Bun.',
+      ['tools', 'openrouter', 'net', 'install', 'doctor'],
     ],
   ]),
   ...group('Reference', [
