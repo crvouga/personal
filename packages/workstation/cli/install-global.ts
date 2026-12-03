@@ -1,10 +1,8 @@
 #!/usr/bin/env bun
 /**
- * `bun run personal:install` (repo root) — install the global `personal` launcher and
- * converge the workstation to the checked-in spec.
+ * `bun run personal:install` (repo root) — install the global `personal` launcher.
  *
- * - Installs/overwrites the `personal` launcher on PATH (`~/.local/bin/ws`).
- * - Runs the full converge (links + sounds + notifier + providers).
+ * - Installs/overwrites the `personal` launcher on PATH (`~/.local/bin/personal`).
  * - Idempotent; safe to re-run. Never requires sudo, never touches anything
  *   outside `$HOME` + the launcher dir.
  *
@@ -14,7 +12,6 @@
 import './fleet-config-env';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 
-import { converge, type SyncResult } from './commands/sync';
 import { installGlobalLauncher, pathExportLine } from './lib/global-install';
 import { currentPlatform } from '@crvouga/homelab/src/platform';
 import type { GlobalInstallResult } from '@crvouga/homelab/src/platform/types';
@@ -55,23 +52,6 @@ function ensurePath(launcher: GlobalInstallResult, yes: boolean): void {
   console.log(`    Or re-run with --yes to append automatically.`);
 }
 
-function printSyncResult(result: SyncResult): void {
-  for (const link of result.links) {
-    console.log(`  [${link.status}] ${link.link}`);
-  }
-  console.log(`  [written] ${result.sounds}`);
-  console.log(
-    `  [${result.notifier.result}] notifier: ${result.notifier.detail}`
-  );
-  const suffix =
-    result.providers.configPath.length > 0
-      ? ` → ${result.providers.configPath}`
-      : ' (vault unavailable — skipped)';
-  console.log(
-    `  connected ${result.providers.connected.length} provider(s)${suffix}`
-  );
-}
-
 async function main(): Promise<void> {
   const yes = process.argv.includes('--yes');
   const platform = currentPlatform();
@@ -83,7 +63,6 @@ async function main(): Promise<void> {
     `  [${launcher.created ? 'created' : 'updated'}] ${launcher.launcherPath}`
   );
   ensurePath(launcher, yes);
-  printSyncResult(await converge(platform));
   console.log('Done. Run `personal` for the interactive dashboard.');
 }
 

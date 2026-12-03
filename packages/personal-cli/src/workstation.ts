@@ -11,13 +11,11 @@ export function registerWorkstation(
 ): void {
   program
     .command('workstation [args...]')
-    .description(
-      'Local configuration, tools, agent profiles and launcher lifecycle'
-    )
+    .description('Local tools, network connectivity and launcher lifecycle')
     .allowUnknownOption()
     .addHelpText(
       'after',
-      '\nDomains: tools, agents, opencode, openrouter, net.\nLocal operations: status, sync, doctor, cleanup, install, uninstall, update, vault.\nExamples: personal workstation tools check --json --non-interactive\n          personal workstation agents verify --node NODE --tool codex --profile proxy --json\nLeaf operations/help require the personal checkout and Bun. Use --workspace PATH or PERSONAL_WORKSPACE.\nInspect leaf --help for mutation controls; native agent launches stream native output.'
+      '\nDomains: tools, openrouter, net.\nLocal operations: status, doctor, cleanup, install, uninstall, update, vault.\nExamples: personal workstation tools check --json --non-interactive\nLeaf operations/help require the personal checkout and Bun. Use --workspace PATH or PERSONAL_WORKSPACE.\nInspect leaf --help for mutation controls.'
     )
     .action(
       async (

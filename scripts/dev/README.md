@@ -166,20 +166,9 @@ set `git config --global user.name` and `git config --global user.email` after
 confirming the desired name/email. Do not guess an email or overwrite an existing
 identity. Enable Git LFS hooks when needed with `git lfs install`.
 
-Optional existing workstation/agent settings:
-
-```sh
-bun run personal:install
-personal workstation doctor
-# Only for tasks needing the workspace's managed secrets:
-vault login --method=userpass username=crvouga
-personal workstation sync
-```
-
-The machine bootstrap installs tools/dependencies only. `personal:install` additionally
-installs the existing workstation launcher and converges OpenCode configuration;
-it may need platform permissions and a Vault login for credential-backed
-features. `bun run setup` remains dependency installation only.
+Install the source-owned launcher and check workstation prerequisites with
+`bun run personal:install` and `personal workstation doctor`. Coding-agent
+configuration and sign-in belong to T3 Code or your chosen meta-harness.
 
 ### Working with modern repositories
 
@@ -310,7 +299,7 @@ setup; fetching a public guide alone does not authorize installs or logins.
 ### T3 project actions
 
 Project scripts use `bash scripts/dev/project-action.sh ACTION` from the checkout.
-Actions: `warm`, `portfolio`, `workstation-sync`,
+Actions: `warm`, `portfolio`,
 `workstation-update`, `workstation-net-fix`, `workstation-net-check`,
 `workstation-net-fix-check`, `fleet-sync`, `fleet-preview`, `fleet-status`,
 `fleet-health`, `fleet-repair`, `fleet-t3-status`, `infra-cliproxy`.

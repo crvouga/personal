@@ -6,7 +6,7 @@ cd "$root"
 action=${1:-warm}
 if [[ $# -gt 0 ]]; then shift; fi
 case "$action" in
-warm | portfolio | workstation-sync | workstation-update | workstation-net-fix | workstation-net-check | workstation-net-fix-check | fleet-sync | fleet-preview | fleet-status | fleet-health | fleet-repair | fleet-t3-status | infra-cliproxy) ;;
+warm | portfolio | workstation-update | workstation-net-fix | workstation-net-check | workstation-net-fix-check | fleet-sync | fleet-preview | fleet-status | fleet-health | fleet-repair | fleet-t3-status | infra-cliproxy) ;;
 *)
   echo "Unknown project action: $action" >&2
   exit 2
@@ -35,7 +35,6 @@ run_personal() {
 # Workstation actions are named exactly like the personal command they run.
 case "$action" in
 warm) ;;
-workstation-sync) run_personal workstation sync --yes ;;
 workstation-update) run_personal workstation update --yes ;;
 workstation-net-fix) run_personal workstation net fix --yes ;;
 workstation-net-check) run_personal workstation net check ;;

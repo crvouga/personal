@@ -1,19 +1,14 @@
-import { converge } from './sync';
 import { currentPlatform } from '@crvouga/homelab/src/platform';
-import { workstationRoot } from '../lib/paths';
 import type { GlobalOpts } from '../lib/cli-opts';
 import { doctorChecks, doctorSummary, type DoctorCheck } from '../lib/doctor';
 import {
   muted,
   ok,
   printJson,
-  printOk,
   resolveOutputMode,
   section,
   warn as warnColor,
 } from '../lib/output-and-theme';
-
-type DoctorOpts = GlobalOpts & { fix?: boolean | undefined };
 
 function mark(severity: DoctorCheck['severity']): string {
   if (severity === 'pass') return ok('✓');
@@ -31,27 +26,10 @@ function printChecks(checks: readonly DoctorCheck[]): void {
   }
 }
 
-export async function cmdDoctor(opts: DoctorOpts): Promise<void> {
+export async function cmdDoctor(opts: GlobalOpts): Promise<void> {
   const platform = currentPlatform();
   const mode = resolveOutputMode(opts.json);
-  if (opts.fix === true) {
-    await converge(platform);
-    const after = doctorChecks(platform, workstationRoot());
-    if (mode === 'json') {
-      printJson({
-        ok: true,
-        fixed: true,
-        checks: after,
-        summary: doctorSummary(after),
-      });
-      return;
-    }
-    printOk('Auto-fix applied (personal workstation sync). Re-check:');
-    printChecks(after);
-    if (doctorSummary(after).fail > 0) process.exit(1);
-    return;
-  }
-  const checks = doctorChecks(platform, workstationRoot());
+  const checks = doctorChecks(platform);
   const summary = doctorSummary(checks);
   if (mode === 'json') {
     printJson({ ok: summary.fail === 0, checks, summary });

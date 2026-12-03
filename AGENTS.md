@@ -70,7 +70,7 @@ Flat Turborepo + Bun workspace. All packages live under `packages/` and use `@pk
 - `packages/vault-service`: OpenBao runtime image and local read/auth CLI. Its infrastructure, schema, initialization, policies, auth and KV values are owned by OpenTofu.
 - `packages/9router`: upstream Railway service with ephemeral SQLite restored and replicated to shared R2 using Litestream. No persistent service volume.
 - `packages/zoomies`: official Zoomies GitHub Actions runner controller wrapper on Railway (`zoomies.chrisvouga.dev`) with a Railway volume for SQLite and built-in encrypted backups to shared R2; `bun run zoomies:configure` / `zoomies:join-token` drive the running controller's API. Read its `README.md` runbook.
-- `packages/workstation`: one person's portable dev-machine configuration (OpenCode, notifier, sounds, SSH/editor network setup). It imports platform and agent modules from `@crvouga/homelab` (the commit in `fleet.revision`) and reads machines from `fleet.json`. Read its `AGENTS.md` before editing it. Install with `bun run personal:install`; converge local configuration with `personal workstation sync`.
+- `packages/workstation`: one person's portable dev-machine configuration (shared tools and SSH/editor network setup). It imports platform and agent modules from `@crvouga/homelab` (the commit in `fleet.revision`) and reads machines from `fleet.json`. Read its `AGENTS.md` before editing it. Install with `bun run personal:install`.
 - `packages/personal-cli`: the source-only `personal` CLI (`infra-*`, `workstation`, `commands`). Read its `README.md` and `AGENTS.md`. `bun run personal` prints help; `commands --json` is the agent catalog. It has no fleet or T3 commands; homelab supersedes them.
 
 ## Shared authentication relay

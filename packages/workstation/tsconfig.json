@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.strict.json",
-  "include": ["./cli/**/*.ts", "./opencode/**/*.ts", "./*.ts"],
+  "include": ["./cli/**/*.ts", "./*.ts"],
   "exclude": ["node_modules"]
 }

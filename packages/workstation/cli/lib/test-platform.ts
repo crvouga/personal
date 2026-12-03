@@ -8,10 +8,6 @@ export class TmpPlatform extends FallbackPlatform {
     super();
   }
 
-  override opencodeDir(): string {
-    return join(this.tmp, '.config/opencode');
-  }
-
   override cacheDir(): string {
     return join(this.tmp, '.cache');
   }

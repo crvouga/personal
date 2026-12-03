@@ -16,7 +16,7 @@ Canonical deployed URL: https://www.chrisvouga.dev/llms-local.txt · Index of bo
 
 Rules:
 
-- **Nothing here provisions or changes a cloud resource.** Machine setup, `converge`, workstation sync and the AI proxy never create, deploy or reconfigure Vault, databases, buckets, DNS or Railway services. If a local task seems to need one, it is a cloud request: use https://www.chrisvouga.dev/llms-cloud.txt.
+- **Nothing here provisions or changes a cloud resource.** Machine setup, `converge`, workstation tools sync and the AI proxy never create, deploy or reconfigure Vault, databases, buckets, DNS or Railway services. If a local task seems to need one, it is a cloud request: use https://www.chrisvouga.dev/llms-cloud.txt.
 - **Machines consume cloud credentials; they do not own them.** A fleet node's Vault login, the AI proxy's encrypted R2 backup and its recovery keys in Vault are reads from cloud infrastructure. The Vault server, its policies, tokens and buckets stay OpenTofu-owned and are documented only in the cloud guide.
 - **`dev` does not mean local.** The Vault `dev` config, the `dev` bucket and the `dev` `DATABASE_URL` are cloud resources. "Local" in this guide means *runs on this computer*.
 - **A developer machine is never a hosting target**, and a fleet node is never an app server. Apps are hosted only through the cloud guide.
@@ -192,20 +192,9 @@ set `git config --global user.name` and `git config --global user.email` after
 confirming the desired name/email. Do not guess an email or overwrite an existing
 identity. Enable Git LFS hooks when needed with `git lfs install`.
 
-Optional existing workstation/agent settings:
-
-```sh
-bun run personal:install
-personal workstation doctor
-# Only for tasks needing the workspace's managed secrets:
-vault login --method=userpass username=crvouga
-personal workstation sync
-```
-
-The machine bootstrap installs tools/dependencies only. `personal:install` additionally
-installs the existing workstation launcher and converges OpenCode configuration;
-it may need platform permissions and a Vault login for credential-backed
-features. `bun run setup` remains dependency installation only.
+Install the source-owned launcher and check workstation prerequisites with
+`bun run personal:install` and `personal workstation doctor`. Coding-agent
+configuration and sign-in belong to T3 Code or your chosen meta-harness.
 
 ### Working with modern repositories
 
@@ -336,7 +325,7 @@ setup; fetching a public guide alone does not authorize installs or logins.
 ### T3 project actions
 
 Project scripts use `bash scripts/dev/project-action.sh ACTION` from the checkout.
-Actions: `warm`, `portfolio`, `workstation-sync`,
+Actions: `warm`, `portfolio`,
 `workstation-update`, `workstation-net-fix`, `workstation-net-check`,
 `workstation-net-fix-check`, `fleet-sync`, `fleet-preview`, `fleet-status`,
 `fleet-health`, `fleet-repair`, `fleet-t3-status`, `infra-cliproxy`.

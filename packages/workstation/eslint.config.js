@@ -8,7 +8,7 @@ module.exports = [
   {
     // The `ws` CLI's job is stdout: presentation files may use console.
     // (Not a structural size limit — all size/complexity caps still apply.)
-    files: ['cli/**/*.ts', 'opencode/configure-providers.ts'],
+    files: ['cli/**/*.ts'],
     rules: {
       'no-console': 'off',
     },

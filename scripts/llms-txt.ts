@@ -93,7 +93,7 @@ const BOUNDARY: Record<'local' | 'cloud', readonly string[]> = {
     'mise.lock',
     'bootstrap.sh',
     'TURBO_CACHE=local',
-    'workstation sync',
+    'workstation tools sync',
     'cliproxy help',
     'Beszel hub',
   ],
