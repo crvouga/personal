@@ -359,6 +359,93 @@ only that setup. No global `ws` or `personal` launcher is required. Setup may
 install tools on first use; application logins
 remain per-machine prerequisites. Configuration actions affect the current machine.
 
+### Ubuntu T3 canary and console recovery
+
+Use MS-A2 for the first rollout of the managed T3 workload limits tracked in
+[homelab#629](https://github.com/crvouga/homelab/issues/629). Record the candidate
+revision and the worker's applied Homelab revision before and after the rollout.
+Use the candidate's `fleet:commands` catalog to confirm the worker-only apply
+procedure. A fleet-wide sync is the promotion step.
+
+From the manager, probe each layer independently. Set `worker` to the fleet's
+SSH alias and `private_host` to that worker's configured private HTTPS hostname.
+Run every probe even if an earlier layer fails.
+
+```sh
+tailscale ping --c=1 --timeout=5s "$worker"
+/usr/bin/time -p perl -e 'alarm shift; exec @ARGV' 15 \
+  ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ControlPath=none \
+  -o ConnectTimeout=5 "$worker" /bin/hostname
+curl --silent --show-error --fail --connect-timeout 5 --max-time 15 \
+  --output /dev/null --write-out 'HTTP %{http_code}; %{time_total}s\n' \
+  "https://$private_host/.well-known/t3/environment"
+```
+
+Record tailnet reachability and latency, SSH's exit status and elapsed time, and
+the HTTPS status and elapsed time. SSH passes when the command returns the
+expected hostname. HTTPS passes when the endpoint returns 200. For T3 Connect,
+use the linked environment over the managed relay and list projects or perform
+another read-only environment operation. Record the result and elapsed time with
+the connection route confirmed in the client. A valid link alone is insufficient.
+`bun run fleet:status` supplies the pinned Homelab worker checks alongside these
+results. A tailnet pong with stalled SSH or T3 is degraded.
+
+Repeat at idle, during sustained concurrent agent, terminal and ACP builds or
+type checks, and after T3 restart, reboot and reconvergence. Record timestamps,
+workload duration, failures and worst observed latencies for each phase. Stop the
+test if access degrades. Keep the live read-limit drop-ins until managed policy
+covers the same backing device and workload paths. Verify kernel `io.max` for
+350,000,000 bytes/s and 8,000 read IOPS on MS-A2. Confirm memory, swap and I/O
+limits along each workload's ancestry and check that the T3 backend and relay
+have headroom outside the workload cap. Recheck effective values after any
+reconciliation of the local drop-ins.
+
+#### Collect evidence from the worker console
+
+Log in locally as the T3 desktop user if SSH cannot start a command. Set
+`pid` to a representative live process and run the following for an ordinary
+agent, terminal, ACP child, backend and relay. The kernel applies ancestor
+limits even when a leaf reports `max`. Use `lsblk -o NAME,MAJ:MIN,TYPE,MOUNTPOINTS`
+to map the device numbers in `io.max` and `io.stat` to the workload's disk.
+
+```sh
+cg=$(awk -F: '$1 == "0" { print $3 }' "/proc/$pid/cgroup")
+if [ -n "$cg" ]; then
+  while :; do
+    printf '\n%s\n' "$cg"
+    for file in memory.high memory.max memory.swap.max memory.events \
+      memory.pressure io.max io.stat io.pressure pids.max; do
+      path="/sys/fs/cgroup${cg%/}/$file"
+      if [ -r "$path" ]; then
+        printf '%s\n' "$file"
+        cat "$path"
+      fi
+    done
+    [ "$cg" = / ] && break
+    cg=${cg%/*}
+    cg=${cg:-/}
+  done
+fi
+```
+
+Save a bounded sample to a private directory on persistent disk before inducing
+load, during the stall if the console responds, and after recovery. Include the
+cgroup output above, UTC time, boot ID, `vmstat 1 5`, `/proc/pressure/{cpu,memory,io}`,
+and `iostat -dx 1 5` when available. Use
+`ps -eo stat,pid,ppid,wchan:32,comm` to count tasks in state D and retain a
+sample of those tasks. Collect the last 200 journal lines for each actual T3 and
+relay unit (`journalctl --user -u UNIT -b -n 200` for user units) and the last
+200 kernel lines (`sudo journalctl -k -b -n 200`). Use `-b -1` after reboot if
+the previous journal is available. Keep samples and raw logs on the host and
+share redacted measurements in the rollout issue.
+
+If a confirmed canary workload is stalled, stop it from its owning terminal or
+service and repeat the independent probes. With evidence saved, use the local
+console to restart T3 or perform a controlled reboot if necessary. Record which
+action restored each route and compare the effective limits before resuming
+load. Leave the canary pending if the host cannot be reached or any gate remains
+unverified.
+
 ### Exact shared tool versions (generated from mise.toml)
 
 | Tool | Version | Installation |
