@@ -213,7 +213,7 @@ resource "github_repository_collaborators" "application" {
   dynamic "user" {
     for_each = merge(
       { crvouga = "admin" },
-      each.key == "mockingbird" ? { crsiebler = "push", freddie-geviti = "push" } : {},
+      each.key == "mockingbird" ? { braden-dev = "push", crsiebler = "push", freddie-geviti = "push" } : {},
     )
     content {
       username   = user.key
