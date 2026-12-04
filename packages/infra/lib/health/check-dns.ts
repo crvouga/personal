@@ -2,7 +2,7 @@
 import type { CloudflareDnsRecordSpec } from "../schema.js";
 import { errorMessage, mapLimit, type HealthContext } from "./context.js";
 import { fail, pass, type CheckResult } from "./report.js";
-import { publicRailwayServices, redirectHostnames, tunnelHostnames } from "./targets.js";
+import { publicRailwayServices, redirectHostnames, staticWorkerHostnames, tunnelHostnames } from "./targets.js";
 
 const CONCURRENCY = 8;
 const normalize = (name: string): string => name.toLowerCase().replace(/\.$/, "");
@@ -85,9 +85,11 @@ export async function checkDns(ctx: HealthContext): Promise<readonly CheckResult
   ];
   const records = Object.values(ctx.config.cloudflare?.dns?.records ?? {});
   const recordNames = new Set(records.map((record) => record.name));
-  const proxiedHosts = [...tunnelHostnames(ctx.config), ...redirectHostnames(ctx.config)].filter(
-    (hostname) => !recordNames.has(hostname),
-  );
+  const proxiedHosts = [
+    ...tunnelHostnames(ctx.config),
+    ...redirectHostnames(ctx.config),
+    ...staticWorkerHostnames(ctx.config),
+  ].filter((hostname) => !recordNames.has(hostname));
   const probes: (() => Promise<CheckResult>)[] = [
     () => nameservers(ctx),
     ...serviceHosts.map((hostname) => () => serviceRecord(ctx, hostname)),

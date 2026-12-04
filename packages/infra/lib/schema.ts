@@ -48,6 +48,12 @@ export type CloudflareAdditionalTunnelSpec = {
   readonly config: { readonly ingress: readonly CloudflareTunnelIngressSpec[] };
 };
 
+export type CloudflareStaticWorkerSpec = {
+  readonly script_name: string;
+  readonly hostname: string;
+  readonly html_file: string;
+};
+
 export type CloudflareConfig = {
   readonly ssl_mode?: "off" | "flexible" | "full" | "strict";
   readonly placeholder_ipv4?: string;
@@ -55,6 +61,7 @@ export type CloudflareConfig = {
   readonly dns_settings?: { readonly nameservers?: { readonly type?: string } };
   readonly redirects?: readonly CloudflareRedirectSpec[];
   readonly additional_tunnels?: Readonly<Record<string, CloudflareAdditionalTunnelSpec>>;
+  readonly static_workers?: Readonly<Record<string, CloudflareStaticWorkerSpec>>;
 };
 
 export type RailwayServiceConfig = {
