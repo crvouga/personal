@@ -83,6 +83,9 @@
         "user": "chris-vouga",
         "t3Port": 3773,
         "hostKey": "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIUc5MMxpCViOfMFOUinWKxE58aDI9SJp3Z3BXwoPV0t"
+      },
+      "features": {
+        "session": "headless"
       }
     }
   ],
@@ -109,7 +112,10 @@
   },
   "ubuntu": {
     "release": "26.04",
-    "architectures": ["amd64", "arm64"]
+    "architectures": [
+      "amd64",
+      "arm64"
+    ]
   },
   "worker": {
     "requiredCapabilities": [
@@ -127,9 +133,18 @@
     "neverSleep": true,
     "exposure": {
       "tailnetOnlyPorts": [
-        { "protocol": "tcp", "port": 3389 },
-        { "protocol": "tcp", "port": 3390 },
-        { "protocol": "tcp", "port": 3391 }
+        {
+          "protocol": "tcp",
+          "port": 3389
+        },
+        {
+          "protocol": "tcp",
+          "port": 3390
+        },
+        {
+          "protocol": "tcp",
+          "port": 3391
+        }
       ]
     }
   },
@@ -139,7 +154,9 @@
     "endpoint": "https://2698e76355a8c8d1ee21e15fa9fd44f7.r2.cloudflarestorage.com",
     "prefix": "dev-fleet"
   },
-  "ides": ["t3"],
+  "ides": [
+    "t3"
+  ],
   "t3": {
     "meshAccess": "full-access"
   }
