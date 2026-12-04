@@ -1,0 +1,797 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Homelab · chrisvouga.dev</title>
+    <style>
+      :root {
+        --bg: #0b0d12;
+        --panel: #121621;
+        --panel-hover: #181e2c;
+        --border: #22293b;
+        --border-hover: #3b4a6b;
+        --text: #e6ebf5;
+        --muted: #8b95ad;
+        --accent: #60a5fa;
+        --accent-soft: rgba(96, 165, 250, 0.14);
+        --green: #34d399;
+        --amber: #fbbf24;
+        --mono:
+          ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        --sans:
+          -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter,
+          system-ui, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--sans);
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .wrap {
+        max-width: 1080px;
+        margin: 0 auto;
+        padding: 32px 20px 64px;
+      }
+
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 28px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 650;
+        letter-spacing: -0.02em;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 999px;
+        background: var(--green);
+        box-shadow: 0 0 12px rgba(52, 211, 153, 0.65);
+      }
+
+      .sub {
+        margin: 4px 0 0;
+        font-size: 0.88rem;
+        color: var(--muted);
+      }
+
+      .search {
+        position: relative;
+        flex: 1 1 260px;
+        max-width: 340px;
+      }
+
+      .search input {
+        width: 100%;
+        padding: 9px 36px 9px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--panel);
+        color: var(--text);
+        font-size: 0.9rem;
+        outline: none;
+      }
+
+      .search input:focus {
+        border-color: var(--accent);
+      }
+
+      .kbd {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        font-family: var(--mono);
+        font-size: 0.72rem;
+        color: var(--muted);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 1px 6px;
+        pointer-events: none;
+      }
+
+      section {
+        margin-bottom: 30px;
+      }
+
+      h2 {
+        margin: 0 0 12px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+        gap: 12px;
+      }
+
+      .card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 14px 16px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        text-decoration: none;
+        color: inherit;
+        transition:
+          background 0.12s ease,
+          border-color 0.12s ease,
+          transform 0.12s ease;
+      }
+
+      a.card:hover {
+        background: var(--panel-hover);
+        border-color: var(--border-hover);
+        transform: translateY(-1px);
+      }
+
+      .card-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .card-title {
+        font-weight: 600;
+        font-size: 0.96rem;
+      }
+
+      .badge {
+        font-family: var(--mono);
+        font-size: 0.7rem;
+        padding: 2px 7px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .badge.lan {
+        color: var(--amber);
+        border-color: rgba(251, 191, 36, 0.35);
+      }
+
+      .badge.tailnet {
+        color: var(--accent);
+        border-color: rgba(96, 165, 250, 0.35);
+      }
+
+      .badge.public {
+        color: var(--green);
+        border-color: rgba(52, 211, 153, 0.35);
+      }
+
+      .card-desc {
+        font-size: 0.84rem;
+        color: var(--muted);
+        margin: 0;
+      }
+
+      .card-url {
+        font-family: var(--mono);
+        font-size: 0.78rem;
+        color: var(--accent);
+        word-break: break-all;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 2px;
+      }
+
+      .pill-link,
+      .copy-btn {
+        font-family: var(--mono);
+        font-size: 0.75rem;
+        padding: 4px 8px;
+        border-radius: 6px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.02);
+        color: var(--text);
+        text-decoration: none;
+        cursor: pointer;
+      }
+
+      .pill-link:hover,
+      .copy-btn:hover {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .cmd-list {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+        gap: 10px;
+      }
+
+      .cmd {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: var(--panel);
+        border: 1px solid var(--border);
+      }
+
+      .cmd code {
+        font-family: var(--mono);
+        font-size: 0.8rem;
+        color: var(--text);
+        overflow-x: auto;
+      }
+
+      .cmd small {
+        display: block;
+        font-size: 0.74rem;
+        color: var(--muted);
+      }
+
+      .hidden {
+        display: none !important;
+      }
+
+      footer {
+        margin-top: 36px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+        font-size: 0.8rem;
+        color: var(--muted);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      footer a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <div>
+          <h1><span class="dot" aria-hidden="true"></span>Homelab</h1>
+          <p class="sub">
+            Routers, fleet machines, T3 endpoints, monitoring, and ops links for
+            <code>chrisvouga.dev</code>.
+          </p>
+        </div>
+        <div class="search">
+          <input
+            id="filter"
+            type="search"
+            placeholder="Filter links, hosts, commands..."
+            autocomplete="off"
+          />
+          <span class="kbd">/</span>
+        </div>
+      </header>
+
+      <section data-section>
+        <h2>Network &amp; Routers</h2>
+        <div class="grid">
+          <div
+            class="card"
+            data-item="gl-mt3000 beryl ax router 192.168.8.1 admin lan"
+          >
+            <div class="card-top">
+              <span class="card-title">GL-MT3000 (Beryl AX)</span>
+              <span class="badge lan">LAN 192.168.8.1</span>
+            </div>
+            <p class="card-desc">
+              Travel / desk router admin dashboard. Stable Cloudflare DNS A
+              record pointing to <code>192.168.8.1</code>.
+            </p>
+            <div class="actions">
+              <a
+                class="pill-link"
+                href="http://gl-mt3000.chrisvouga.dev"
+                target="_blank"
+                rel="noopener"
+                >gl-mt3000.chrisvouga.dev</a
+              >
+              <a
+                class="pill-link"
+                href="http://192.168.8.1"
+                target="_blank"
+                rel="noopener"
+                >192.168.8.1</a
+              >
+            </div>
+          </div>
+
+          <a
+            class="card"
+            href="http://192.168.0.1"
+            target="_blank"
+            rel="noopener"
+            data-item="primary home router happygiraffe tp-link 192.168.0.1 gateway"
+          >
+            <div class="card-top">
+              <span class="card-title">Primary Router (HappyGiraffe)</span>
+              <span class="badge lan">LAN 192.168.0.1</span>
+            </div>
+            <p class="card-desc">
+              Home TP-Link gateway serving <code>192.168.0.0/24</code> and
+              primary internet uplink.
+            </p>
+            <span class="card-url">http://192.168.0.1</span>
+          </a>
+
+          <a
+            class="card"
+            href="https://login.tailscale.com/admin/machines"
+            target="_blank"
+            rel="noopener"
+            data-item="tailscale admin machines tailnet dns acl vpn"
+          >
+            <div class="card-top">
+              <span class="card-title">Tailscale Admin</span>
+              <span class="badge public">control plane</span>
+            </div>
+            <p class="card-desc">
+              Machines, MagicDNS (<code>tail4829dc.ts.net</code>), keys, and
+              tailnet status.
+            </p>
+            <span class="card-url">login.tailscale.com/admin/machines</span>
+          </a>
+        </div>
+      </section>
+
+      <section data-section>
+        <h2>Fleet Services &amp; Monitoring</h2>
+        <div class="grid">
+          <a
+            class="card"
+            href="https://beszel.chrisvouga.dev"
+            target="_blank"
+            rel="noopener"
+            data-item="beszel monitoring metrics cpu ram disk fleet dashboard"
+          >
+            <div class="card-top">
+              <span class="card-title">Beszel Monitoring</span>
+              <span class="badge public">tunnel</span>
+            </div>
+            <p class="card-desc">
+              Live CPU, memory, disk, I/O, and T3 worker stability metrics.
+            </p>
+            <span class="card-url">https://beszel.chrisvouga.dev</span>
+          </a>
+
+          <a
+            class="card"
+            href="https://cli-proxy.chrisvouga.dev"
+            target="_blank"
+            rel="noopener"
+            data-item="cli proxy cliproxy ai models openai anthropic gemini"
+          >
+            <div class="card-top">
+              <span class="card-title">CLI Proxy</span>
+              <span class="badge public">tunnel</span>
+            </div>
+            <p class="card-desc">
+              Private fleet AI model proxy endpoint (API-key authenticated).
+            </p>
+            <span class="card-url">https://cli-proxy.chrisvouga.dev</span>
+          </a>
+
+          <a
+            class="card"
+            href="https://vault.chrisvouga.dev"
+            target="_blank"
+            rel="noopener"
+            data-item="vault openbao secrets kv"
+          >
+            <div class="card-top">
+              <span class="card-title">Vault (OpenBao)</span>
+              <span class="badge public">railway</span>
+            </div>
+            <p class="card-desc">
+              Shared secret store (<code>secret/personal/{dev,prd}</code> and
+              fleet credentials).
+            </p>
+            <span class="card-url">https://vault.chrisvouga.dev</span>
+          </a>
+
+          <a
+            class="card"
+            href="https://auth.chrisvouga.dev"
+            target="_blank"
+            rel="noopener"
+            data-item="auth relay google oidc sso login"
+          >
+            <div class="card-top">
+              <span class="card-title">Auth Relay</span>
+              <span class="badge public">railway</span>
+            </div>
+            <p class="card-desc">
+              Shared Google-to-OIDC broker and management console.
+            </p>
+            <span class="card-url">https://auth.chrisvouga.dev</span>
+          </a>
+
+          <a
+            class="card"
+            href="https://zoomies.chrisvouga.dev"
+            target="_blank"
+            rel="noopener"
+            data-item="zoomies github actions runners ci"
+          >
+            <div class="card-top">
+              <span class="card-title">Zoomies Runners</span>
+              <span class="badge public">railway</span>
+            </div>
+            <p class="card-desc">
+              Self-hosted GitHub Actions runner controller.
+            </p>
+            <span class="card-url">https://zoomies.chrisvouga.dev</span>
+          </a>
+
+          <a
+            class="card"
+            href="https://chrisvouga.grafana.net"
+            target="_blank"
+            rel="noopener"
+            data-item="grafana cloud logs traces metrics otel observability"
+          >
+            <div class="card-top">
+              <span class="card-title">Grafana Cloud</span>
+              <span class="badge public">observability</span>
+            </div>
+            <p class="card-desc">
+              OpenTelemetry logs, traces, and synthetic monitors.
+            </p>
+            <span class="card-url">https://chrisvouga.grafana.net</span>
+          </a>
+        </div>
+      </section>
+
+      <section data-section>
+        <h2>Fleet Machines (T3 &amp; SSH)</h2>
+        <div class="grid">
+          <div
+            class="card"
+            data-item="chris-vouga-ms-a2 ms-a2 worker t3 ssh ubuntu x86_64"
+          >
+            <div class="card-top">
+              <span class="card-title">chris-vouga-MS-A2</span>
+              <span class="badge tailnet">worker · 64G x64</span>
+            </div>
+            <p class="card-desc">
+              Ubuntu 26.04 worker running T3 Code on Tailscale HTTPS (port
+              3773).
+            </p>
+            <div class="actions">
+              <a
+                class="pill-link"
+                href="https://chris-vouga-ms-a2.tail4829dc.ts.net"
+                target="_blank"
+                rel="noopener"
+                >Open T3</a
+              >
+              <button class="copy-btn" data-copy="ssh chris-vouga-ms-a2">
+                Copy SSH
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-item="chris-vouga-ms-a2-2 ms-a2-2 worker t3 ssh ubuntu x86_64"
+          >
+            <div class="card-top">
+              <span class="card-title">chris-vouga-MS-A2-2</span>
+              <span class="badge tailnet">worker · 64G x64</span>
+            </div>
+            <p class="card-desc">
+              Ubuntu 26.04 worker running T3 Code on Tailscale HTTPS (port
+              3773).
+            </p>
+            <div class="actions">
+              <a
+                class="pill-link"
+                href="https://chris-vouga-ms-a2-2.tail4829dc.ts.net"
+                target="_blank"
+                rel="noopener"
+                >Open T3</a
+              >
+              <button class="copy-btn" data-copy="ssh chris-vouga-ms-a2-2">
+                Copy SSH
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-item="chris-vouga-mac-studio mac studio worker t3 ssh ubuntu arm64"
+          >
+            <div class="card-top">
+              <span class="card-title">Chris Vouga Mac Studio</span>
+              <span class="badge tailnet">worker · 32G arm64</span>
+            </div>
+            <p class="card-desc">
+              Ubuntu 26.04 ARM64 worker running T3 Code on Tailscale HTTPS (port
+              3773).
+            </p>
+            <div class="actions">
+              <a
+                class="pill-link"
+                href="https://chris-vouga-mac-studio.tail4829dc.ts.net"
+                target="_blank"
+                rel="noopener"
+                >Open T3</a
+              >
+              <button class="copy-btn" data-copy="ssh chris-vouga-mac-studio">
+                Copy SSH
+              </button>
+            </div>
+          </div>
+
+          <div
+            class="card"
+            data-item="chriss-macbook-air macbook air manager macos"
+          >
+            <div class="card-top">
+              <span class="card-title">MacBook Air (Manager)</span>
+              <span class="badge tailnet">manager · macOS</span>
+            </div>
+            <p class="card-desc">
+              Singleton fleet manager hosting CLI Proxy, Beszel hub, and
+              <code>converge</code>.
+            </p>
+            <span class="card-url">chriss-macbook-air-1.tail4829dc.ts.net</span>
+          </div>
+        </div>
+      </section>
+
+      <section data-section>
+        <h2>Repositories &amp; Control Planes</h2>
+        <div class="grid">
+          <a
+            class="card"
+            href="https://github.com/crvouga/homelab"
+            target="_blank"
+            rel="noopener"
+            data-item="github crvouga homelab ansible fleet repo"
+          >
+            <div class="card-top">
+              <span class="card-title">crvouga/homelab</span>
+              <span class="badge public">github</span>
+            </div>
+            <p class="card-desc">
+              Fleet engine, Ansible worker policy, T3 isolation, and monitoring.
+            </p>
+            <span class="card-url">github.com/crvouga/homelab</span>
+          </a>
+
+          <a
+            class="card"
+            href="https://github.com/crvouga/personal"
+            target="_blank"
+            rel="noopener"
+            data-item="github crvouga personal opentofu infra fleet.json"
+          >
+            <div class="card-top">
+              <span class="card-title">crvouga/personal</span>
+              <span class="badge public">github</span>
+            </div>
+            <p class="card-desc">
+              OpenTofu cloud infra, <code>fleet.json</code>, DNS, and this
+              dashboard.
+            </p>
+            <span class="card-url">github.com/crvouga/personal</span>
+          </a>
+
+          <a
+            class="card"
+            href="https://dash.cloudflare.com"
+            target="_blank"
+            rel="noopener"
+            data-item="cloudflare dashboard dns tunnels workers r2"
+          >
+            <div class="card-top">
+              <span class="card-title">Cloudflare</span>
+              <span class="badge public">control plane</span>
+            </div>
+            <p class="card-desc">
+              DNS, Workers, Zero Trust tunnels, Access, and R2 buckets.
+            </p>
+            <span class="card-url">dash.cloudflare.com</span>
+          </a>
+
+          <a
+            class="card"
+            href="https://railway.com/dashboard"
+            target="_blank"
+            rel="noopener"
+            data-item="railway dashboard hosting services"
+          >
+            <div class="card-top">
+              <span class="card-title">Railway</span>
+              <span class="badge public">control plane</span>
+            </div>
+            <p class="card-desc">
+              Managed container hosting for Vault, Auth Relay, Zoomies, and
+              apps.
+            </p>
+            <span class="card-url">railway.com/dashboard</span>
+          </a>
+        </div>
+      </section>
+
+      <section data-section>
+        <h2>Quick Ops Commands</h2>
+        <div class="cmd-list">
+          <div class="cmd" data-item="fleet sync converge update workers">
+            <div>
+              <code>bun run fleet:sync</code>
+              <small>Converge manager and all workers to pinned homelab</small>
+            </div>
+            <button class="copy-btn" data-copy="bun run fleet:sync">
+              Copy
+            </button>
+          </div>
+
+          <div class="cmd" data-item="fleet preview dry run plan">
+            <div>
+              <code>bun run fleet:preview</code>
+              <small>Dry-run convergence plan</small>
+            </div>
+            <button class="copy-btn" data-copy="bun run fleet:preview">
+              Copy
+            </button>
+          </div>
+
+          <div class="cmd" data-item="fleet status check workers audit">
+            <div>
+              <code>bun run fleet:status</code>
+              <small>Read-only worker health and route readiness audit</small>
+            </div>
+            <button class="copy-btn" data-copy="bun run fleet:status">
+              Copy
+            </button>
+          </div>
+
+          <div class="cmd" data-item="fleet health proxy t3">
+            <div>
+              <code>bun run fleet:health</code>
+              <small>Workers, T3, and CLI proxy health summary</small>
+            </div>
+            <button class="copy-btn" data-copy="bun run fleet:health">
+              Copy
+            </button>
+          </div>
+
+          <div class="cmd" data-item="cloud infra health drift">
+            <div>
+              <code>bun run health</code>
+              <small>Read-only cloud platform health check</small>
+            </div>
+            <button class="copy-btn" data-copy="bun run health">Copy</button>
+          </div>
+
+          <div class="cmd" data-item="cliproxy status">
+            <div>
+              <code>bun run cliproxy status</code>
+              <small>Inspect CLI Proxy containers and model count</small>
+            </div>
+            <button class="copy-btn" data-copy="bun run cliproxy status">
+              Copy
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <span>
+          Managed by OpenTofu in
+          <a
+            href="https://github.com/crvouga/personal/blob/main/packages/infra/homelab-dashboard/index.html"
+            target="_blank"
+            rel="noopener"
+            >crvouga/personal</a
+          >
+        </span>
+        <span>
+          <a
+            href="https://www.chrisvouga.dev/llms-local.txt"
+            target="_blank"
+            rel="noopener"
+            >llms-local.txt</a
+          >
+          ·
+          <a
+            href="https://www.chrisvouga.dev/llms-cloud.txt"
+            target="_blank"
+            rel="noopener"
+            >llms-cloud.txt</a
+          >
+        </span>
+      </footer>
+    </main>
+
+    <script>
+      const input = document.getElementById('filter');
+      const items = [...document.querySelectorAll('[data-item]')];
+      const sections = [...document.querySelectorAll('[data-section]')];
+
+      function applyFilter() {
+        const q = input.value.trim().toLowerCase();
+        for (const el of items) {
+          const hay = (el.dataset.item + ' ' + el.textContent).toLowerCase();
+          el.classList.toggle('hidden', Boolean(q) && !hay.includes(q));
+        }
+        for (const sec of sections) {
+          const visible = sec.querySelector('[data-item]:not(.hidden)');
+          sec.classList.toggle('hidden', !visible);
+        }
+      }
+
+      input.addEventListener('input', applyFilter);
+      window.addEventListener('keydown', (e) => {
+        if (e.key === '/' && document.activeElement !== input) {
+          e.preventDefault();
+          input.focus();
+        } else if (e.key === 'Escape' && document.activeElement === input) {
+          input.value = '';
+          applyFilter();
+          input.blur();
+        }
+      });
+
+      for (const btn of document.querySelectorAll('[data-copy]')) {
+        btn.addEventListener('click', async () => {
+          const text = btn.dataset.copy;
+          const prev = btn.textContent;
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = 'Copied';
+          } catch {
+            btn.textContent = 'Copy failed';
+          }
+          setTimeout(() => {
+            btn.textContent = prev;
+          }, 1200);
+        });
+      }
+    </script>
+  </body>
+</html>

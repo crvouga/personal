@@ -33,6 +33,11 @@ export function redirectHostnames(config: InfraConfig): readonly string[] {
   return [...new Set((config.cloudflare?.redirects ?? []).map((redirect) => redirect.from))];
 }
 
+/** Hostnames served directly by OpenTofu-managed Cloudflare static Workers. */
+export function staticWorkerHostnames(config: InfraConfig): readonly string[] {
+  return [...new Set(Object.values(config.cloudflare?.static_workers ?? {}).map((worker) => worker.hostname))].sort();
+}
+
 /** Every hostname that must present a valid certificate. */
 export function httpsHostnames(config: InfraConfig): readonly string[] {
   return [
@@ -41,6 +46,7 @@ export function httpsHostnames(config: InfraConfig): readonly string[] {
       ...(config.aliases ?? []).map((alias) => alias.hostname),
       ...tunnelHostnames(config),
       ...redirectHostnames(config),
+      ...staticWorkerHostnames(config),
     ]),
   ];
 }

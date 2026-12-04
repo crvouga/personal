@@ -687,6 +687,13 @@
               "content": "v=spf1 include:amazonses.com ~all",
               "ttl": 1,
               "proxied": false
+            },
+            "gl-mt3000.chrisvouga.dev_A": {
+              "name": "gl-mt3000.chrisvouga.dev",
+              "type": "A",
+              "content": "192.168.8.1",
+              "ttl": 1,
+              "proxied": false
             }
           }
         },
@@ -791,6 +798,13 @@
                 "enabled": false
               }
             }
+          }
+        },
+        "static_workers": {
+          "homelab-dashboard": {
+            "script_name": "homelab-dashboard",
+            "hostname": "homelab.chrisvouga.dev",
+            "html_file": "homelab-dashboard/index.html"
           }
         },
         "redirect_ruleset_name": "Redirect rules ruleset"
