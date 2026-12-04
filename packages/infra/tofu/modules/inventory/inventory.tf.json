@@ -817,6 +817,9 @@
       "github": {
         "org": "crvouga",
         "infra_repo": "crvouga/personal",
+        "default_repository_collaborators": {
+          "crvouga": "admin"
+        },
         "repositories": {
           "anime": {
             "description": null,
@@ -948,6 +951,11 @@
             "actions_secrets": ["DOCKER_USERNAME", "DOCKER_PASSWORD"]
           },
           "mockingbird": {
+            "collaborators": {
+              "braden-dev": "push",
+              "crsiebler": "push",
+              "freddie-geviti": "push"
+            },
             "description": "https://mockingbird.chrisvouga.dev/",
             "homepage": "",
             "default_branch": "main",

@@ -212,8 +212,8 @@ resource "github_repository_collaborators" "application" {
   repository = github_repository.application[each.key].name
   dynamic "user" {
     for_each = merge(
-      { crvouga = "admin" },
-      each.key == "mockingbird" ? { braden-dev = "push", crsiebler = "push", freddie-geviti = "push" } : {},
+      local.config.github.default_repository_collaborators,
+      try(each.value.collaborators, {}),
     )
     content {
       username   = user.key
