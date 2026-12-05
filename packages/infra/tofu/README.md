@@ -152,6 +152,27 @@ packages can be linked to a different repository, so a caller's `GITHUB_TOKEN`
 may lack package write permission despite `packages: write`. The caller token
 remains a fallback when no platform token is supplied.
 
+## Bundled Cloudflare Workers
+
+For a Worker hosted on its own delegated Cloudflare zone, record its source
+repository, full commit, workspace package, build output and bundle SHA-256
+under `cloudflare.bundled_workers` in the inventory. Add the dedicated domain and
+its proxied apex and wildcard DNS records to the same inventory. Cloudflare
+Universal SSL provides apex and first-level wildcard coverage once the zone is
+active. Verify TLS on a generated subdomain before sending users to it.
+
+The deploy workflow builds the approved public revision in a job with read-only
+GitHub permissions and no cloud credentials. A separate job verifies the hash
+and Workers Free upload size, then publishes the JavaScript as an checksum-addressed
+release asset. Foundation verifies the hash again before applying
+the saved plan. This allows local and scheduled drift plans to use the same
+artifact without rebuilding application source.
+
+The Worker, bindings, Durable Object migrations, routes and DNS are owned by
+foundation. Approval of a source update happens through the inventory PR. The
+production workflow uses the existing `CF_API_TOKEN` Actions secret for
+OpenTofu. The app repository and consumers receive no deployment credentials.
+
 ## External application ownership
 
 External application repositories own their database schemas and migrations,

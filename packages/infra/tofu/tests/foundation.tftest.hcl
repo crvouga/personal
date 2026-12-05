@@ -1,3 +1,9 @@
+mock_provider "http" {
+  mock_data "http" {
+    defaults = { status_code = 200, response_body = "export default {};" }
+  }
+}
+
 mock_provider "railway" {
   mock_resource "railway_project" {
     defaults = {
@@ -254,5 +260,29 @@ run "homelab_dashboard_and_router_dns" {
   assert {
     condition     = cloudflare_workers_script.static["homelab-dashboard"].script_name == "homelab-dashboard" && cloudflare_workers_custom_domain.static["homelab-dashboard"].hostname == "homelab.chrisvouga.dev" && cloudflare_workers_custom_domain.static["homelab-dashboard"].service == "homelab-dashboard"
     error_message = "The homelab dashboard Worker must serve homelab.chrisvouga.dev."
+  }
+}
+
+run "bundled_worker_routes_and_bindings" {
+  command = plan
+
+  assert {
+    condition     = cloudflare_workers_script.bundled["foundation-worker-fixture"].content == "export default {};"
+    error_message = "Worker upload must use the content from the verified release asset."
+  }
+  assert {
+    condition     = cloudflare_workers_script.bundled["foundation-worker-fixture"].migrations.new_sqlite_classes == tolist(["Fleet"])
+    error_message = "Worker rollout must create the SQLite Durable Object namespace."
+  }
+  assert {
+    condition = alltrue([
+      for route in ["control", "fleet"] :
+      cloudflare_workers_route.bundled["foundation-worker-fixture:${route}"].script == "foundation-worker-fixture"
+    ])
+    error_message = "Both control and wildcard routes must target the deployed Worker."
+  }
+  assert {
+    condition     = cloudflare_workers_script_subdomain.bundled["foundation-worker-fixture"].enabled == false
+    error_message = "Workers must serve from the managed routes rather than workers.dev."
   }
 }

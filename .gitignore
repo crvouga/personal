@@ -53,3 +53,5 @@ crash.log
 # Local npm review artifacts, never source or publication inputs.
 .cache/fleet-sync-review/
 packages/portfolio/eval/out/
+
+/packages/infra/tofu/foundation/worker-bundles/
