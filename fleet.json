@@ -112,6 +112,7 @@
     "architectures": ["amd64", "arm64"]
   },
   "worker": {
+    "features": { "session": "headless" },
     "requiredCapabilities": [
       "github",
       "vault",
