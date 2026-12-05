@@ -19,7 +19,7 @@ Status key: **open**, **derived** (answered from repository evidence; confirm), 
 6. **partly answered (2026-11-30)** — Triangulator: Chris chose the tech stack, approved design docs, set practices (CI/CD, feature flags) and took part in every technical design discussion (now in `jobs.ts`). Still open: institutions using it, evaluations processed, staff hours or days saved, acceptance rate of ranked suggestions, team size you led, decisions you owned. → `WORK[1].highlights` and the Triangulator case study (`src/content/case-studies/`). The homepage flagship trio uses Triangulator only once its case study exists (every homepage project needs code or a case study).
 7. **open** — Orchard LMS integration: courses or students, grade-sync volume, failure-path incident count.
 8. **open** — ASU Earned Admissions: learner volume, sync volume, what the opt-in flow changed.
-9. **partly answered (2026-11-30)** — Study Hall payments: failed payments dropped to zero after the rebuild (now in `jobs.ts`). Still open: the rate before, transaction volume, and what made the flow safe to change.
+9. **partly answered (2026-12-04)** — Chris reported that about 5% of Study Hall payments had issues before the rebuild and that the rate went to zero afterward. The 5% includes issues other than outright failures. Still open: measurement period, transaction volume, and which decisions and safeguards made the flow safe to change.
 10. **open** — Sun Devils: traffic or usage numbers.
 11. **open** — Award citation text for each quarterly recognition (the certificates are images only). → `WORK[1].awards`
 12. **open** — Exact start and end months for One Origin and Freelancing. → `start.month` / `end.month`. Year-only ranges render as years; nothing is smoothed.
@@ -113,7 +113,7 @@ Each role now has a cited market research of what its readers scan for. `/gaps/`
 
 48. **answered from public evidence** — gamezilla offline conflict resolution: edits queue on the device and replay on the server's confirmed order, so a later edit or deletion by someone else is never overwritten by an earlier save's confirmation (`specs/sync-engine/note-conflicts.feature`; the gamezilla case study in `src/knowledge/case-studies/`).
 49. **answered from public evidence** — Outside use: headless-combobox has 46 GitHub stars and 265 npm downloads in the last month (2026-11-30); Mockingbird has 5 stars. → `src/knowledge/measured/evidence.ts`
-50. **open** — Study Hall: failed-payment rate before and after the rebuild, at what volume, and what made the flow safe to change. (Same as 9; asked by 4 of 12 verdicts.)
+50. **partly answered (2026-12-04)** — Study Hall: the before and after rates for payment issues are recorded in 9. Measurement period, transaction volume, and safeguards remain open. (Asked by 4 of 12 verdicts.)
 51. **open** — Triangulator: decisions you owned as tech lead, team size, staff time saved or suggestion acceptance rate, and how suggestions were generated and ranked. (Same as 6.)
 52. **open** — Geviti: something you shipped alone from design to production, and how often you ship. (Same as 2 and 4.)
 53. **open** — Orchard grade-sync recovery: retries, idempotency, reconciliation. (Extends 7.)
