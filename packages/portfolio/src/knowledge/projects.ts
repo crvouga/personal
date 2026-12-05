@@ -172,7 +172,7 @@ export const PROJECT_FACTS: readonly ProjectFact[] = [
       t: 'private',
     },
     description:
-      'Online learning platform from ASU and Crash Course. I rebuilt its payment processing, and failed payments dropped to zero.',
+      'Online learning platform from ASU and Crash Course. I rebuilt payment processing, reducing the share of payments with issues from about 5% to zero.',
     topics: [
       'javascript',
       'vue',

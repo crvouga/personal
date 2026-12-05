@@ -78,7 +78,7 @@ export const JOBS: readonly Job[] = [
       },
       {
         id: 'study-hall-payments',
-        text: 'Rebuilt payment processing for [**Study Hall**](https://gostudyhall.com/), the learning platform ASU runs with Crash Course, taking failed payments to zero and making the flow safe to change.',
+        text: 'Rebuilt payment processing for [**Study Hall**](https://gostudyhall.com/), the learning platform ASU runs with Crash Course, reducing the share of payments with issues from about 5% to zero.',
         themes: [
           'payments',
           'modernization',
