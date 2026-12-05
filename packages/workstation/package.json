@@ -14,7 +14,7 @@
     "test": "bun test"
   },
   "dependencies": {
-    "@crvouga/homelab": "0.34.0",
+    "@crvouga/homelab": "0.35.0",
     "@inquirer/prompts": "catalog:",
     "@pkgs/assert": "workspace:*",
     "@pkgs/openrouter": "workspace:*",
