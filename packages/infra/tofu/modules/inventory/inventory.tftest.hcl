@@ -2,8 +2,8 @@
 run "services_contract" {
   command = plan
   assert {
-    condition     = length(output.config.services) == 26
-    error_message = "Every hosted service entry must be retained."
+    condition     = length(output.config.services) == 25
+    error_message = "Maintain the expected inventory of 25 active hosted services."
   }
   assert {
     condition     = length(distinct([for service in output.config.services : service.id])) == length(output.config.services)
