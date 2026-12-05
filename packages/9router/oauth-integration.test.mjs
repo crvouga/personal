@@ -4,7 +4,6 @@ import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import * as browser from './oauth-browser.mjs';
-import * as device from './codex-device.mjs';
 
 // Run against the checksum-verified, patched upstream tree in the image build.
 // Normal workspace tests exercise the standalone helpers without downloading it.
@@ -167,40 +166,9 @@ async function modal(provider, fetcher, address = 'https://router.example') {
 }
 
 integration(
-  'patched hosted Codex modal selects device login and completes polling',
+  'hosted Codex uses the browser callback with original PKCE/state',
   async () => {
     const app = await modal('codex', async (url, options) => {
-      if (url.endsWith('/device-code'))
-        return Response.json({
-          device_code: 'attempt',
-          user_code: 'ABCD',
-          verification_uri: 'https://auth.openai.com/codex/device',
-          expires_in: 900,
-        });
-      assert.equal(url, '/api/oauth/codex/poll');
-      assert.deepEqual(JSON.parse(options.body), {
-        deviceCode: 'attempt',
-        extraData: { userCode: 'ABCD' },
-      });
-      return Response.json({ success: true });
-    });
-    assert.deepEqual(app.tabs, ['https://auth.openai.com/codex/device']);
-    app.timers.shift()();
-    await app.flush();
-    assert.equal(app.successes(), 1);
-    assert.equal(app.calls.length, 2);
-  }
-);
-
-integration(
-  'disabled device login offers manual Codex callback with original PKCE/state',
-  async () => {
-    const app = await modal('codex', async (url, options) => {
-      if (url.endsWith('/device-code'))
-        return Response.json(
-          { error: 'Device login unavailable' },
-          { status: 400 }
-        );
       if (url.includes('/authorize')) {
         assert.equal(
           new URL(url).searchParams.get('redirect_uri'),
@@ -221,15 +189,7 @@ integration(
       });
       return Response.json({ success: true });
     });
-    app
-      .nodes()
-      .find(
-        (node) =>
-          node.type === 'Button' &&
-          node.props.children === 'Use callback URL instead'
-      )
-      .props.onClick();
-    await app.flush();
+    assert.equal(app.calls.length, 1);
     const input = app
       .nodes()
       .find((node) => node.type === 'Input' && node.props.onChange);
@@ -247,7 +207,7 @@ integration(
       .props.onClick();
     await app.flush();
     assert.equal(app.successes(), 1);
-    assert.equal(app.calls.length, 3);
+    assert.equal(app.calls.length, 2);
   }
 );
 
@@ -274,99 +234,6 @@ integration(
         )
       );
     }
-  }
-);
-
-integration(
-  'patched Codex API saves the mapped device tokens and leaves pending attempts unsaved',
-  async () => {
-    const saved = [];
-    let approved = false;
-    const config = {
-      clientId: 'client',
-      tokenUrl: 'https://auth.openai.com/oauth/token',
-    };
-    const fetcher = async (url) => {
-      if (url.endsWith('/usercode'))
-        return Response.json({
-          device_auth_id: 'attempt',
-          user_code: 'ABCD',
-          interval: '5',
-        });
-      if (url.endsWith('/deviceauth/token'))
-        return approved
-          ? Response.json({
-              authorization_code: 'grant',
-              code_verifier: 'verifier',
-            })
-          : new Response('', { status: 403 });
-      return Response.json({
-        access_token: 'access',
-        refresh_token: 'refresh',
-        expires_in: 3600,
-      });
-    };
-    const api = await load('src/app/api/oauth/[provider]/[action]/route.js', {
-      crypto: {},
-      'next/server': { NextResponse: { json: Response.json } },
-      '@/lib/oauth/codex-device.mjs': {
-        requestCodexDeviceCode: (cfg) =>
-          device.requestCodexDeviceCode(cfg, fetcher),
-        pollCodexDeviceCode: (cfg, id, code) =>
-          device.pollCodexDeviceCode(cfg, id, code, fetcher),
-      },
-      '@/lib/oauth/providers': {
-        getProvider: () => ({
-          config,
-          mapTokens: (data) => ({
-            accessToken: data.access_token,
-            refreshToken: data.refresh_token,
-            expiresIn: data.expires_in,
-          }),
-        }),
-      },
-      '@/models': {
-        createProviderConnection: async (data) => {
-          saved.push(data);
-          return { id: 'connection', ...data };
-        },
-      },
-      'open-sse/shared/mimoAccount.js': {},
-      '@/lib/oauth/utils/server': {},
-      '@/lib/oauth/utils/ideDetect': {},
-      '@/lib/oauth/constants/oauth': {},
-    });
-    const params = (action) => ({
-      params: Promise.resolve({ provider: 'codex', action }),
-    });
-    const started = await api.GET(
-      new Request('https://router.example/api/oauth/codex/device-code'),
-      params('device-code')
-    );
-    assert.equal(
-      (await started.json()).verification_uri,
-      'https://auth.openai.com/codex/device'
-    );
-    const poll = () =>
-      api.POST(
-        new Request('https://router.example/api/oauth/codex/poll', {
-          method: 'POST',
-          body: JSON.stringify({
-            deviceCode: 'attempt',
-            extraData: { userCode: 'ABCD' },
-          }),
-        }),
-        params('poll')
-      );
-    assert.equal((await (await poll()).json()).pending, true);
-    assert.equal(saved.length, 0);
-    approved = true;
-    assert.equal((await (await poll()).json()).success, true);
-    assert.equal(saved.length, 1);
-    assert.equal(saved[0].provider, 'codex');
-    assert.equal(saved[0].accessToken, 'access');
-    assert.equal(saved[0].refreshToken, 'refresh');
-    assert.ok(Date.parse(saved[0].expiresAt) > Date.now());
   }
 );
 

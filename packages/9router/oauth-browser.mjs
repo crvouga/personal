@@ -36,10 +36,6 @@ export function browserOAuthFlow(provider, location) {
   };
 }
 
-export function shouldUseDeviceCode(provider, location) {
-  return provider === 'codex' && !isLoopbackHostname(location.hostname);
-}
-
 // Native-app providers require loopback redirects. Hosted dashboards cannot
 // receive those callbacks: keep attempt material in the modal for manual entry.
 export async function hostedProxyAuth(provider, location, fetcher = fetch) {

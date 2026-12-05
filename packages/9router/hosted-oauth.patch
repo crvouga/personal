@@ -1,30 +1,49 @@
+diff --git a/src/shared/components/GitLabAuthModal.js b/src/shared/components/GitLabAuthModal.js
+--- a/src/shared/components/GitLabAuthModal.js
++++ b/src/shared/components/GitLabAuthModal.js
+@@ -4,12 +4,13 @@ import { useState } from "react";
+ import PropTypes from "prop-types";
+ import { Modal, Button, Input, OAuthModal } from "@/shared/components";
+ 
++import { browserOAuthFlow } from "@/lib/oauth/oauth-browser.mjs";
++
+ const GITLAB_COM = "https://gitlab.com";
+ 
+ function getRedirectUri() {
+-  if (typeof window === "undefined") return "http://localhost/callback";
+-  const port = window.location.port || (window.location.protocol === "https:" ? "443" : "80");
+-  return `http://localhost:${port}/callback`;
++  if (typeof window === "undefined") return "/callback";
++  return browserOAuthFlow("gitlab", window.location).redirectUri;
+ }
+ 
+ /**
 diff --git a/src/shared/components/OAuthModal.js b/src/shared/components/OAuthModal.js
 --- a/src/shared/components/OAuthModal.js
 +++ b/src/shared/components/OAuthModal.js
-@@ -4,7 +4,13 @@
+@@ -4,6 +4,12 @@ import { useState, useEffect, useRef, useCallback } from "react";
  import PropTypes from "prop-types";
  import { Modal, Button, Input } from "@/shared/components";
  import { useCopyToClipboard } from "@/shared/hooks/useCopyToClipboard";
 +import {
-+  browserOAuthFlow, callbackStateMatches, hostedProxyAuth, shouldUseDeviceCode,
++  browserOAuthFlow, callbackStateMatches, hostedProxyAuth,
 +  requireCallbackState, parseClaudeCallback, isTrustedCallbackOrigin,
 +} from "@/lib/oauth/oauth-browser.mjs";
-
-+const STATE_CHECKED_PROVIDERS = new Set(["claude", "codex", "xai", "antigravity", "gemini-cli", "gitlab"]);
 +
++const STATE_CHECKED_PROVIDERS = new Set(["claude", "codex", "xai", "antigravity", "gemini-cli", "gitlab"]);
+ 
  // Providers using the dynamic-port local callback proxy.
  // Browser OAuth: popup → auto callback → auto exchange → poll-status.
- const PROXY_OAUTH_PROVIDERS = new Set(["trae", "windsurf", "zed"]);
-@@ -65,27 +71,18 @@
+@@ -65,27 +71,18 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
    const startOAuthFlowRef = useRef(null);
    const { copied, copy } = useCopyToClipboard();
-
+ 
 -  // State for client-only values to avoid hydration mismatch
 -  const [isLocalhost, setIsLocalhost] = useState(false);
 -  const [placeholderUrl, setPlaceholderUrl] = useState("/callback?code=...");
 +  const placeholderUrl = `${authData?.redirectUri || "/callback"}?code=...`;
    const callbackProcessedRef = useRef(false);
-
+ 
 -  // Detect if running on localhost (client-side only)
 -  useEffect(() => {
 -    if (typeof window !== "undefined") {
@@ -36,7 +55,7 @@ diff --git a/src/shared/components/OAuthModal.js b/src/shared/components/OAuthMo
 -  }, []);
 -
    // Define all useCallback hooks BEFORE the useEffects that reference them
-
+ 
    // Exchange tokens
    const exchangeTokens = useCallback(async (code, state) => {
      if (!authData) return;
@@ -47,8 +66,8 @@ diff --git a/src/shared/components/OAuthModal.js b/src/shared/components/OAuthMo
        const res = await fetch(`/api/oauth/${provider}/exchange`, {
          method: "POST",
          headers: { "Content-Type": "application/json" },
-@@ -207,6 +204,14 @@
-
+@@ -207,6 +204,14 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
+ 
    // Trae/Windsurf/Zed proxy OAuth flow: dynamic-port local callback → auto exchange.
    const startProxyFlow = useCallback(async (providerId) => {
 +    const hostedAuth = await hostedProxyAuth(providerId, window.location);
@@ -62,12 +81,7 @@ diff --git a/src/shared/components/OAuthModal.js b/src/shared/components/OAuthMo
      // 1. Start the local callback server (returns a dynamic port + callback URL).
      const startRes = await fetch(`/api/oauth/${providerId}/start-proxy`);
      const startData = await startRes.json();
-@@ -267,10 +272,15 @@
-   // Start OAuth flow (plain function by design: it is only invoked from the
-   // open effect via ref and from user actions, so memoization would only add
-   // an identity that re-triggers effects on every parent re-render).
--  const startOAuthFlow = async () => {
-+  const startOAuthFlow = async (forceBrowser = false) => {
+@@ -271,6 +276,11 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
      if (!provider) return;
      try {
        setError(null);
@@ -76,31 +90,11 @@ diff --git a/src/shared/components/OAuthModal.js b/src/shared/components/OAuthMo
 +      setIsDeviceCode(false);
 +      setCallbackUrl("");
 +      pollingAbortRef.current = true;
-
+ 
        // Trae/Windsurf: proxy OAuth (browser mode) — handled by dedicated flow.
        // Paste-token mode is handled by handleManualSubmit (no /authorize call).
-@@ -297,7 +307,7 @@
-         "minimax-code-global",
-         "nous",
-       ];
--      if (deviceCodeProviders.includes(provider)) {
-+      if (deviceCodeProviders.includes(provider) || (forceBrowser !== true && shouldUseDeviceCode(provider, window.location))) {
-         setIsDeviceCode(true);
-         setStep("waiting");
-
-@@ -322,7 +332,9 @@
-         // Pass extraData for Kiro (contains _clientId, _clientSecret) and
-         // Qoder (contains _qoderMachineId / _qoderNonce — needed so mapTokens
-         // can persist the machine id alongside the token).
--        const extraData = provider === "kiro"
-+        const extraData = provider === "codex"
-+          ? { userCode: data.user_code }
-+          : provider === "kiro"
-           ? {
-               _clientId: data._clientId,
-               _clientSecret: data._clientSecret,
-@@ -361,14 +373,8 @@
-
+@@ -361,14 +371,8 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
+ 
        // Authorization code flow - build redirect URI (some providers require fixed ports)
        const appPort = window.location.port || (window.location.protocol === "https:" ? "443" : "80");
 -      let redirectUri;
@@ -113,10 +107,10 @@ diff --git a/src/shared/components/OAuthModal.js b/src/shared/components/OAuthMo
 -      }
 +      const browserFlow = browserOAuthFlow(provider, window.location);
 +      const { redirectUri } = browserFlow;
-
+ 
        // Build authorize URL first to get codeVerifier/state for codex server-side mode
        const authorizeUrl = new URL(`/api/oauth/${provider}/authorize`, window.location.origin);
-@@ -383,7 +389,7 @@
+@@ -383,7 +387,7 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
        // Codex: start proxy with server-side session (auto-exchange) + fallback to channels
        let codexProxyActive = false;
        let codexServerSide = false;
@@ -125,7 +119,7 @@ diff --git a/src/shared/components/OAuthModal.js b/src/shared/components/OAuthMo
          try {
            const proxyUrl = new URL(`/api/oauth/codex/start-proxy`, window.location.origin);
            proxyUrl.searchParams.set("app_port", appPort);
-@@ -402,7 +408,7 @@
+@@ -402,7 +406,7 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
        // xAI: same fixed-port server-side proxy pattern as codex (port 56121)
        let xaiProxyActive = false;
        let xaiServerSide = false;
@@ -134,7 +128,7 @@ diff --git a/src/shared/components/OAuthModal.js b/src/shared/components/OAuthMo
          try {
            const proxyUrl = new URL(`/api/oauth/xai/start-proxy`, window.location.origin);
            proxyUrl.searchParams.set("app_port", appPort);
-@@ -456,7 +462,7 @@
+@@ -456,7 +460,7 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
          if (!popupRef.current) {
            setStep("input");
          }
@@ -143,18 +137,18 @@ diff --git a/src/shared/components/OAuthModal.js b/src/shared/components/OAuthMo
          // Non-localhost or proxy failed: manual input mode
          setStep("input");
          window.open(data.authUrl, "_blank");
-@@ -584,6 +590,9 @@
-
+@@ -584,6 +588,9 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
+ 
        const { code, token, state, error: callbackError, errorDescription } = data;
-
+ 
 +      // Ignore callbacks from another tab or an earlier login attempt.
 +      if (STATE_CHECKED_PROVIDERS.has(provider) && !callbackStateMatches(authData.state, state)) return;
 +
        if (callbackError) {
          callbackProcessedRef.current = true;
          setError(errorDescription || callbackError);
-@@ -599,10 +608,7 @@
-
+@@ -599,10 +606,7 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
+ 
      // Method 1: postMessage from popup
      const handleMessage = (event) => {
 -      // Allow messages from same origin or localhost (any port)
@@ -165,19 +159,19 @@ diff --git a/src/shared/components/OAuthModal.js b/src/shared/components/OAuthMo
        
        if (event.data?.type === "oauth_callback") {
          handleCallback(event.data.data);
-@@ -652,7 +658,7 @@
+@@ -652,7 +656,7 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
        window.removeEventListener("storage", handleStorage);
        if (channel) channel.close();
      };
 -  }, [authData, exchangeTokens]);
 +  }, [authData, exchangeTokens, provider]);
-
+ 
    // Handle manual URL input
    const handleManualSubmit = async () => {
-@@ -677,6 +683,12 @@
-
+@@ -677,6 +681,12 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
+ 
        const input = callbackUrl.trim();
-
+ 
 +      if (provider === "claude") {
 +        const { code, state } = parseClaudeCallback(input, authData?.state);
 +        await exchangeTokens(code, state);
@@ -187,17 +181,17 @@ diff --git a/src/shared/components/OAuthModal.js b/src/shared/components/OAuthMo
        // Trae/Windsurf/Zed proxy flow fallback (popup blocked): paste the full callback URL
        if (PROXY_OAUTH_PROVIDERS.has(provider) && input) {
          const res = await fetch(`/api/oauth/${provider}/exchange`, {
-@@ -706,7 +718,8 @@
+@@ -706,7 +716,8 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
        }
-
+ 
        if (provider === "xai" && input && !input.includes("://") && !input.includes("?") && !input.includes("code=")) {
 -        await completeXaiManualCode(input);
 +        if (authData?.xaiServerSide) await completeXaiManualCode(input);
 +        else await exchangeTokens(input, authData?.state);
          return;
        }
-
-@@ -755,7 +768,9 @@
+ 
+@@ -755,7 +766,9 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
    const isKimchiProvider = provider === "kimchi";
    const deviceLoginUrl = deviceData?.verification_uri_complete || deviceData?.verification_uri || "";
    const modalTitle = isXaiProvider ? "Connect Grok Build OAuth" : `Connect ${providerInfo.name}`;
@@ -208,7 +202,7 @@ diff --git a/src/shared/components/OAuthModal.js b/src/shared/components/OAuthMo
      ? "http://127.0.0.1:56121/callback?code=... or copied code"
      : isKimchiProvider
        ? `${placeholderUrl.replace("code=...", "token=...")} or copied token`
-@@ -797,7 +812,7 @@
+@@ -797,7 +810,7 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
                  {step === "input" && (
                    <div className="space-y-3">
                      <p className="text-sm text-text-muted">
@@ -217,7 +211,7 @@ diff --git a/src/shared/components/OAuthModal.js b/src/shared/components/OAuthMo
                      </p>
                      <Input
                        value={callbackUrl}
-@@ -843,6 +858,7 @@
+@@ -843,6 +856,7 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
          {/* Waiting + Manual Input combined (non-device-code, non-proxy) */}
          {(step === "waiting" || step === "input") && !isDeviceCode && !PROXY_OAUTH_PROVIDERS.has(provider) && (
            <>
@@ -225,17 +219,17 @@ diff --git a/src/shared/components/OAuthModal.js b/src/shared/components/OAuthMo
              {/* Option A: Auto via popup */}
              <div className="flex items-center gap-2 px-3 py-2 border border-border rounded-lg bg-sidebar/50">
                <span className="material-symbols-outlined text-base text-primary animate-spin">
-@@ -860,6 +876,8 @@
+@@ -860,6 +874,8 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
                <div className="flex-1 h-px bg-border" />
              </div>
-
+ 
 +            </>}
 +
              {/* Option B: Manual paste */}
              <div className="space-y-4">
                <div>
-@@ -876,14 +894,16 @@
-
+@@ -876,14 +892,16 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
+ 
                <div>
                  <p className="text-sm font-medium mb-2">
 -                  Step 2: Paste the {provider === "xai" ? "callback URL or copied code" : isKimchiProvider ? "callback URL or copied token" : "callback URL"} here
@@ -254,7 +248,7 @@ diff --git a/src/shared/components/OAuthModal.js b/src/shared/components/OAuthMo
                  </p>
                  <Input
                    value={callbackUrl}
-@@ -983,9 +1003,14 @@
+@@ -983,7 +1001,7 @@ export default function OAuthModal({ isOpen, provider, providerInfo, onSuccess,
              <h3 className="text-lg font-semibold mb-2">Connection Failed</h3>
              <p className="text-sm text-red-600 mb-4">{error}</p>
              <div className="flex gap-2">
@@ -262,28 +256,21 @@ diff --git a/src/shared/components/OAuthModal.js b/src/shared/components/OAuthMo
 +              <Button onClick={() => startOAuthFlow()} variant="secondary" fullWidth>
                  Try Again
                </Button>
-+              {provider === "codex" && (
-+                <Button onClick={() => startOAuthFlow(true)} variant="secondary" fullWidth>
-+                  Use callback URL instead
-+                </Button>
-+              )}
                <Button onClick={handleClose} variant="ghost" fullWidth>
-                 Cancel
-               </Button>
 diff --git a/src/shared/components/ZedAuthModal.js b/src/shared/components/ZedAuthModal.js
 --- a/src/shared/components/ZedAuthModal.js
 +++ b/src/shared/components/ZedAuthModal.js
-@@ -4,6 +4,7 @@
+@@ -4,6 +4,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
  import PropTypes from "prop-types";
  import { Modal, Button, Input } from "@/shared/components";
  import { useCopyToClipboard } from "@/shared/hooks/useCopyToClipboard";
 +import { hostedProxyAuth, isLoopbackHostname } from "@/lib/oauth/oauth-browser.mjs";
-
+ 
  /**
   * Zed Connect modal (Codex-style):
-@@ -82,6 +83,14 @@
+@@ -82,6 +83,14 @@ export default function ZedAuthModal({ isOpen, providerInfo, onSuccess, onClose
      pollAbortRef.current = false;
-
+ 
      try {
 +      const hostedAuth = await hostedProxyAuth("zed", window.location);
 +      if (hostedAuth) {
@@ -296,7 +283,7 @@ diff --git a/src/shared/components/ZedAuthModal.js b/src/shared/components/ZedAu
        const startRes = await fetch("/api/oauth/zed/start-proxy");
        const startData = await startRes.json();
        if (!startRes.ok || !startData.success || !startData.callbackUrl) {
-@@ -156,6 +165,10 @@
+@@ -156,6 +165,10 @@ export default function ZedAuthModal({ isOpen, providerInfo, onSuccess, onClose
      (async () => {
        // Browser flow runs in parallel so paste-callback is always available.
        const browserPromise = startBrowserFlow();
@@ -304,35 +291,35 @@ diff --git a/src/shared/components/ZedAuthModal.js b/src/shared/components/ZedAu
 +        await browserPromise;
 +        return;
 +      }
-
+ 
        try {
          const res = await fetch("/api/oauth/zed/auto-import", {
-@@ -207,7 +220,7 @@
-
+@@ -207,7 +220,7 @@ export default function ZedAuthModal({ isOpen, providerInfo, onSuccess, onClose
+ 
    // Poll proxy until browser OAuth completes
    useEffect(() => {
 -    if (!authData?.state) return;
 +    if (!authData?.state || authData.manual) return;
      if (phase === "importing" || phase === "success") return;
-
+ 
      let cancelled = false;
-@@ -333,6 +346,7 @@
-
+@@ -333,6 +346,7 @@ export default function ZedAuthModal({ isOpen, providerInfo, onSuccess, onClose
+ 
          {showBrowserUi && (
            <>
 +            {!authData?.manual && <>
              <div className="flex items-center gap-2 px-3 py-2 border border-border rounded-lg bg-sidebar/50">
                <span className="material-symbols-outlined text-base text-primary animate-spin">
                  progress_activity
-@@ -348,6 +362,7 @@
+@@ -348,6 +362,7 @@ export default function ZedAuthModal({ isOpen, providerInfo, onSuccess, onClose
                <div className="flex-1 h-px bg-border" />
              </div>
-
+ 
 +            </>}
              <div className="space-y-4">
                <div>
                  <p className="text-sm font-medium mb-2">Step 1: Open this URL in your browser</p>
-@@ -371,7 +386,7 @@
+@@ -371,7 +386,7 @@ export default function ZedAuthModal({ isOpen, providerInfo, onSuccess, onClose
                <div>
                  <p className="text-sm font-medium mb-2">Step 2: Paste the callback URL here</p>
                  <p className="text-xs text-text-muted mb-2">
@@ -341,56 +328,3 @@ diff --git a/src/shared/components/ZedAuthModal.js b/src/shared/components/ZedAu
                  </p>
                  <Input
                    value={callbackUrl}
-diff --git a/src/shared/components/GitLabAuthModal.js b/src/shared/components/GitLabAuthModal.js
---- a/src/shared/components/GitLabAuthModal.js
-+++ b/src/shared/components/GitLabAuthModal.js
-@@ -4,12 +4,13 @@
- import PropTypes from "prop-types";
- import { Modal, Button, Input, OAuthModal } from "@/shared/components";
-
-+import { browserOAuthFlow } from "@/lib/oauth/oauth-browser.mjs";
-+
- const GITLAB_COM = "https://gitlab.com";
-
- function getRedirectUri() {
--  if (typeof window === "undefined") return "http://localhost/callback";
--  const port = window.location.port || (window.location.protocol === "https:" ? "443" : "80");
--  return `http://localhost:${port}/callback`;
-+  if (typeof window === "undefined") return "/callback";
-+  return browserOAuthFlow("gitlab", window.location).redirectUri;
- }
-
- /**
-diff --git a/src/app/api/oauth/[provider]/[action]/route.js b/src/app/api/oauth/[provider]/[action]/route.js
---- a/src/app/api/oauth/[provider]/[action]/route.js
-+++ b/src/app/api/oauth/[provider]/[action]/route.js
-@@ -1,4 +1,5 @@
- import crypto from "crypto";
-+import { requestCodexDeviceCode, pollCodexDeviceCode } from "@/lib/oauth/codex-device.mjs";
- import { NextResponse } from "next/server";
- import {
-   getProvider,
-@@ -236,6 +237,9 @@
-     }
-
-     if (action === "device-code") {
-+      if (provider === "codex") {
-+        return NextResponse.json(await requestCodexDeviceCode(getProvider(provider).config));
-+      }
-       const providerData = getProvider(provider);
-       if (providerData.flowType !== "device_code") {
-         return NextResponse.json({ error: "Provider does not support device code flow" }, { status: 400 });
-@@ -503,7 +507,12 @@
-       // Providers that don't use PKCE for device code
-       const noPkceProviders = ["github", "kimi", "kimi-coding", "kilocode", "codebuddy-cn", "codebuddy-intl", "glm", "nous"];
-       let result;
--      if (noPkceProviders.includes(provider)) {
-+      if (provider === "codex") {
-+        const deviceResult = await pollCodexDeviceCode(getProvider(provider).config, deviceCode, extraData?.userCode);
-+        result = deviceResult.ok
-+          ? { success: true, tokens: getProvider(provider).mapTokens(deviceResult.data) }
-+          : { success: false, ...deviceResult };
-+      } else if (noPkceProviders.includes(provider)) {
-         // kimi needs extraData._kimiDeviceId for stable X-Msh-Device-Id (CLIProxyAPI parity)
-         result = await pollForToken(provider, deviceCode, null, extraData);
-       } else if (provider === "kiro") {
