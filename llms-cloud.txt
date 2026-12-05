@@ -75,7 +75,7 @@ All consumer credentials live in Vault. Auth agent credentials use isolated `sec
 
 This is a consumer guide, not an inventory dump. State backends, provider credentials, the OpenBao storage database, administrative tunnels, and control-plane tokens are intentionally excluded from consumer instructions. They remain OpenTofu-owned and must never be reused by an application.
 
-All 14 domain registrations remain at Squarespace; registrar/DNS consolidation is cancelled. Existing Cloudflare DNS for `chrisvouga.dev`, `gamezilla.app`, `moviefinder.app` and `normalizer.app` is preserved. `bun domains inventory` and `bun domains discover` are read-only. Consumers must not transfer registrations or change shared nameservers. Cancellation evidence and the accepted disabled DNSSEC setting for unused `emulates.dev` are documented in [`packages/infra/docs/domain-migration.md`](https://github.com/crvouga/personal/blob/main/packages/infra/docs/domain-migration.md).
+All 14 domain registrations remain at Squarespace; registrar/DNS consolidation is cancelled. Existing Cloudflare DNS for `chrisvouga.dev`, `gamezilla.app`, `moviefinder.app` and `normalizer.app` is preserved. The dedicated public-fleet zone is `emulates.dev`. `bun domains inventory` and `bun domains discover` are read-only. Consumers must not transfer registrations or change shared nameservers. Cancellation evidence and the accepted disabled DNSSEC setting for `emulates.dev` are documented in [`packages/infra/docs/domain-migration.md`](https://github.com/crvouga/personal/blob/main/packages/infra/docs/domain-migration.md).
 
 ---
 

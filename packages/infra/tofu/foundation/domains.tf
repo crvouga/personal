@@ -1,5 +1,5 @@
 # Existing Cloudflare DNS is retained; all registrations remain at Squarespace.
-# Only the four previously delegated zones are managed here.
+# Managed zones include the dedicated public-fleet zone.
 locals {
   domain_zones = { for domain, spec in local.config.domains : domain => spec if spec.manage_zone && domain != local.config.zone }
   domain_zone_ids = merge(
