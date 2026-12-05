@@ -49,7 +49,7 @@ export const JOBS: readonly Job[] = [
     achievements: [
       {
         id: 'triangulator-tech-lead',
-        text: `Technical lead on [**Triangulator**](${TRIANGULATOR_DEMO_URL}), which automates university transfer-credit evaluation: staff approve, adjust, or reject ranked suggestions instead of reviewing each course by hand. Chose the tech stack, approved the design docs, set engineering practices such as CI/CD and feature flags, and took part in every technical design discussion.`,
+        text: `Led [**Triangulator**](${TRIANGULATOR_DEMO_URL}), which generated millions of transfer-credit suggestions across U.S. universities. Staff could approve, adjust, or reject ranked matches. Chose the stack, approved design docs, joined every technical design discussion, and established CI/CD and feature-flag practices.`,
         themes: [
           'leadership',
           'architecture',

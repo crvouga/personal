@@ -126,7 +126,7 @@ export const PROJECT_FACTS: readonly ProjectFact[] = [
       t: 'private',
     },
     description:
-      'Enterprise platform that automates how universities evaluate transfer credit. I was the technical lead.',
+      'Led development of a transfer-credit evaluation platform that generated millions of suggestions covering U.S. universities.',
     topics: [
       'typescript',
       'vue',

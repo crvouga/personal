@@ -16,7 +16,7 @@ Status key: **open**, **derived** (answered from repository evidence; confirm), 
 
 ## One Origin (2022 – 2025) — `src/knowledge/jobs.ts`
 
-6. **partly answered (2026-11-30)** — Triangulator: Chris chose the tech stack, approved design docs, set practices (CI/CD, feature flags) and took part in every technical design discussion (now in `jobs.ts`). Still open: institutions using it, evaluations processed, staff hours or days saved, acceptance rate of ranked suggestions, team size you led, decisions you owned. → `WORK[1].highlights` and the Triangulator case study (`src/content/case-studies/`). The homepage flagship trio uses Triangulator only once its case study exists (every homepage project needs code or a case study).
+6. **partly answered (2026-12-04)** — Triangulator covered U.S. universities and generated millions of transfer-credit suggestions. Chris picked the tech stack, approved design docs, and set engineering practices including CI/CD and feature flags. Still open: active institutional usage, evaluations processed, acceptance rate, team size, and staff time saved.
 7. **open** — Orchard LMS integration: courses or students, grade-sync volume, failure-path incident count.
 8. **open** — ASU Earned Admissions: learner volume, sync volume, what the opt-in flow changed.
 9. **partly answered (2026-12-04)** — Chris reported that about 5% of Study Hall payments had issues before the rebuild and that the rate went to zero afterward. The 5% includes issues other than outright failures. Still open: measurement period, transaction volume, and which decisions and safeguards made the flow safe to change.
@@ -114,7 +114,7 @@ Each role now has a cited market research of what its readers scan for. `/gaps/`
 48. **answered from public evidence** — gamezilla offline conflict resolution: edits queue on the device and replay on the server's confirmed order, so a later edit or deletion by someone else is never overwritten by an earlier save's confirmation (`specs/sync-engine/note-conflicts.feature`; the gamezilla case study in `src/knowledge/case-studies/`).
 49. **answered from public evidence** — Outside use: headless-combobox has 46 GitHub stars and 265 npm downloads in the last month (2026-11-30); Mockingbird has 5 stars. → `src/knowledge/measured/evidence.ts`
 50. **partly answered (2026-12-04)** — Study Hall: the before and after rates for payment issues are recorded in 9. Measurement period, transaction volume, and safeguards remain open. (Asked by 4 of 12 verdicts.)
-51. **open** — Triangulator: decisions you owned as tech lead, team size, staff time saved or suggestion acceptance rate, and how suggestions were generated and ranked. (Same as 6.)
+51. **partly answered (2026-12-04)** — Triangulator: technical lead decisions and suggestion volume are recorded in 6. Team size, staff time saved, acceptance rate, and how the suggestions were ranked remain open.
 52. **open** — Geviti: something you shipped alone from design to production, and how often you ship. (Same as 2 and 4.)
 53. **open** — Orchard grade-sync recovery: retries, idempotency, reconciliation. (Extends 7.)
 54. **open** — A One Origin reference who can speak to your scope and the recognition awards. (Extends 11 and 27.)
