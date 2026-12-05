@@ -73,26 +73,34 @@ async function publish(name: string, bundle: Bundle, file: string) {
   }
   let response = await download(name, bundle);
   if (response.status === 404) {
-    run(tofu, [
-      'gh',
-      'release',
-      'create',
-      releaseTag(name, bundle),
-      file,
-      '--repo',
-      repository,
-      '--target',
-      commit,
-      '--title',
-      `${name} Worker bundle`,
-      '--prerelease',
-      '--latest=false',
-      '--notes',
-      `Approved source: ${bundle.repository}@${bundle.revision}`,
-    ]);
-    for (let attempt = 0; attempt < 4 && response.status === 404; attempt++) {
-      await Bun.sleep(attempt * 1000);
+    const existing = Bun.spawnSync(
+      ['gh', 'release', 'view', releaseTag(name, bundle), '--repo', repository],
+      { stdout: 'ignore', stderr: 'ignore' }
+    );
+    if (!existing.success) {
+      run(tofu, [
+        'gh',
+        'release',
+        'create',
+        releaseTag(name, bundle),
+        file,
+        '--repo',
+        repository,
+        '--target',
+        commit,
+        '--title',
+        `${name} Worker bundle`,
+        '--prerelease',
+        '--latest=false',
+        '--notes',
+        `Approved source: ${bundle.repository}@${bundle.revision}`,
+      ]);
+    }
+    // GitHub can publish the release before its asset is visible on the CDN.
+    for (const delayMs of [1000, 2000, 5000, 10_000, 20_000, 30_000, 30_000]) {
+      await Bun.sleep(delayMs);
       response = await download(name, bundle);
+      if (response.status !== 404) break;
     }
   }
   if (!response.ok)
