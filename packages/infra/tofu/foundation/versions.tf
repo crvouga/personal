@@ -6,6 +6,7 @@ terraform {
     railway     = { source = "terraform-community-providers/railway", version = "= 0.6.2" }
     graphql     = { source = "sullivtr/graphql", version = "= 2.6.2" }
     cloudflare  = { source = "cloudflare/cloudflare", version = "= 5.26.0" }
+    http        = { source = "hashicorp/http", version = "= 3.5.0" }
     github      = { source = "integrations/github", version = "= 6.13.0" }
     planetscale = { source = "planetscale/planetscale", version = "= 1.12.0" }
     atlas       = { source = "ariga/atlas", version = "= 0.10.3" }

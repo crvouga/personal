@@ -1,5 +1,6 @@
 """Plan foundation with real provider schemas and mocked cloud responses."""
 
+from hashlib import sha256
 import json
 import os
 from pathlib import Path
@@ -23,15 +24,25 @@ def plan(directory, test, live=False):
     root = mirror / "infra/tofu/foundation"
     root.mkdir(parents=True)
     modules = root.parent / "modules"
+    document = json.loads((tofu_root / "modules/inventory/inventory.tf.json").read_text())
+    config = document["locals"]["inventory"]
+    # Use local fixture code while exercising the same provider schema as production.
+    workers = config["cloudflare"].setdefault("bundled_workers", {})
+    workers["foundation-worker-fixture"] = {
+        "domain": config["zone"],
+        "domain_binding": "FLEET_DOMAIN",
+        "compatibility_date": "2026-01-01",
+        "durable_objects": {"FLEETS": "Fleet"},
+        "migrations": {"new_tag": "v1", "new_sqlite_classes": ["Fleet"]},
+        "rate_limits": {"CLAIMS_BY_IP": {"namespace_id": "1001", "limit": 5, "period": 60}},
+        "bundle": {"revision": "0" * 40},
+    }
+    for worker in workers.values():
+        worker["bundle"]["sha256"] = sha256(b"export default {};").hexdigest()
     if live:
-        # Copy the modules so only this plan sees observability.live = true.
-        shutil.copytree(tofu_root / "modules", modules)
-        inventory = modules / "inventory/inventory.tf.json"
-        document = json.loads(inventory.read_text())
-        document["locals"]["inventory"]["observability"]["live"] = True
-        inventory.write_text(json.dumps(document))
-    else:
-        modules.symlink_to(tofu_root / "modules", target_is_directory=True)
+        config["observability"]["live"] = True
+    shutil.copytree(tofu_root / "modules", modules, ignore=shutil.ignore_patterns(".terraform"))
+    (modules / "inventory/inventory.tf.json").write_text(json.dumps(document))
     (mirror / "auth-relay").symlink_to(packages / "auth-relay", target_is_directory=True)
     (mirror / "infra/homelab-dashboard").symlink_to(packages / "infra/homelab-dashboard", target_is_directory=True)
     for source in (tofu_root / "foundation").glob("*.tf"):

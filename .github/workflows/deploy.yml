@@ -41,9 +41,74 @@ defaults:
   run:
     shell: bash
 jobs:
-  deploy:
-    name: Deploy
+  worker-bundles:
+    name: Build approved Worker bundles
     if: github.repository == 'crvouga/personal' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      pending: ${{ steps.build.outputs.pending }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Find configured Workers
+        id: inventory
+        run: |
+          configured=$(jq '(.locals.inventory.cloudflare.bundled_workers // {}) | length > 0' packages/infra/tofu/modules/inventory/inventory.tf.json)
+          printf 'configured=%s\n' "$configured" >> "$GITHUB_OUTPUT"
+      - uses: ./.github/actions/setup
+        if: steps.inventory.outputs.configured == 'true'
+      - name: Build Workers from approved source
+        id: build
+        if: steps.inventory.outputs.configured == 'true'
+        run: |
+          bun scripts/ci/build-worker-bundles.ts
+          if compgen -G 'packages/infra/tofu/foundation/worker-bundles/*/worker.js' > /dev/null; then
+            echo 'pending=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.0
+        if: steps.build.outputs.pending == 'true'
+        with:
+          name: worker-bundles
+          path: packages/infra/tofu/foundation/worker-bundles/
+          if-no-files-found: error
+          retention-days: 1
+  publish-worker-bundles:
+    name: Publish checksum-addressed Worker bundles
+    needs: worker-bundles
+    if: needs.worker-bundles.outputs.pending == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-worker-bundles
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: worker-bundles
+          path: packages/infra/tofu/foundation/worker-bundles
+      - name: Publish approved Worker bundles
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun scripts/ci/build-worker-bundles.ts --publish
+  deploy:
+    needs: [worker-bundles, publish-worker-bundles]
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    name: Deploy
+    if: >-
+      !cancelled() && github.repository == 'crvouga/personal' && github.ref == 'refs/heads/main'
+      && needs.worker-bundles.result == 'success'
+      && (needs.publish-worker-bundles.result == 'success' || needs.publish-worker-bundles.result == 'skipped')
     runs-on: ubuntu-latest
     # Room to wait out Railway's hourly API quota (RAILWAY_RATE_LIMIT_WAIT_SECONDS).
     timeout-minutes: 240

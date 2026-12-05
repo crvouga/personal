@@ -550,7 +550,7 @@ jobs:
       - check
       - slow
     permissions:
-      contents: read
+      contents: write
       packages: write
       id-token: write
     uses: ./.github/workflows/deploy.yml
