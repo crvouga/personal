@@ -8,7 +8,6 @@ import {
   parseClaudeCallback,
   requireCallbackState,
   hostedProxyAuth,
-  shouldUseDeviceCode,
 } from './oauth-browser.mjs';
 
 const hosted = new URL(
@@ -63,17 +62,6 @@ test('other hosted browser callbacks preserve the actual public origin', () => {
       assert.equal(flow.manual, false);
     }
   }
-});
-
-test('hosted Codex uses device login; loopback dashboards keep browser login', () => {
-  assert.equal(shouldUseDeviceCode('codex', hosted), true);
-  for (const provider of ['claude', 'xai', 'github', 'gemini-cli'])
-    assert.equal(shouldUseDeviceCode(provider, hosted), false);
-  for (const hostname of ['localhost', '127.0.0.1', '[::1]'])
-    assert.equal(
-      shouldUseDeviceCode('codex', new URL(`http://${hostname}:20128`)),
-      false
-    );
 });
 
 test('hosted native flows authorize without starting or polling remote listeners', async () => {

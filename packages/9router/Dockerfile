@@ -12,9 +12,8 @@ COPY upstream-package-lock.json ./package-lock.json
 RUN --mount=type=cache,target=/root/.npm npm ci --include=dev --no-audit --no-fund
 COPY hosted-oauth.patch /patches/hosted-oauth.patch
 COPY oauth-browser.mjs oauth-browser.test.mjs /patches/
-COPY codex-device.mjs codex-device.test.mjs /patches/
 COPY oauth-integration.test.mjs /patches/
-RUN node --test /patches/oauth-browser.test.mjs /patches/codex-device.test.mjs && patch -p1 --fuzz=0 < /patches/hosted-oauth.patch && cp /patches/oauth-browser.mjs /patches/codex-device.mjs src/lib/oauth/
+RUN node --test /patches/oauth-browser.test.mjs && patch -p1 --fuzz=0 < /patches/hosted-oauth.patch && cp /patches/oauth-browser.mjs src/lib/oauth/
 RUN NINE_ROUTER_SOURCE=/build node --test /patches/oauth-integration.test.mjs
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
