@@ -62,12 +62,12 @@ run "squarespace_domain_contract" {
     error_message = "All 14 registrations must remain at Squarespace."
   }
   assert {
-    condition     = toset([for domain, spec in output.config.domains : domain if spec.manage_zone || domain == output.config.zone]) == toset(["chrisvouga.dev", "gamezilla.app", "moviefinder.app", "normalizer.app"])
-    error_message = "Only the four original Cloudflare DNS zones may remain managed."
+    condition     = toset([for domain, spec in output.config.domains : domain if spec.manage_zone || domain == output.config.zone]) == toset(["chrisvouga.dev", "emulates.dev", "gamezilla.app", "moviefinder.app", "normalizer.app"])
+    error_message = "Manage the four existing Cloudflare DNS zones and the dedicated public-fleet zone."
   }
   assert {
     condition     = alltrue([for spec in values(output.config.domains) : !contains(keys(spec), "transfer_enabled") && !contains(keys(spec), "manage_registration") && length(spec.nameservers) >= 2])
-    error_message = "Keep original delegations and remove all registrar transfer controls."
+    error_message = "Declare delegation for each domain and keep registration outside OpenTofu."
   }
   assert {
     condition     = toset([for domain, spec in output.config.domains : domain if spec.availability == "critical"]) == toset(["chrisvouga.dev", "gamezilla.app", "moviefinder.app"]) && alltrue([for spec in values(output.config.domains) : spec.availability != "critical" || (spec.web_usage == "required" && length(spec.https) >= 2)])
@@ -75,7 +75,7 @@ run "squarespace_domain_contract" {
   }
   assert {
     condition     = output.config.domains[output.config.zone].dnssec_status == output.config.cloudflare.dnssec_status && output.config.domains["emulates.dev"].dnssec_status == "disabled"
-    error_message = "Keep primary DNSSEC policy and retain the accepted disabled DNSSEC policy for unused emulates.dev."
+    error_message = "Keep primary DNSSEC policy and retain the accepted disabled DNSSEC policy for emulates.dev."
   }
 }
 

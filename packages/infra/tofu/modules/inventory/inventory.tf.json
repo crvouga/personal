@@ -76,27 +76,47 @@
           "registrar_iana_id": "895"
         },
         "emulates.dev": {
-          "manage_zone": false,
-          "records": {},
+          "manage_zone": true,
+          "records": {
+            "fleet-control": {
+              "name": "emulates.dev",
+              "type": "AAAA",
+              "ttl": 1,
+              "proxied": true,
+              "content": "100::"
+            },
+            "fleet-hosts": {
+              "name": "*.emulates.dev",
+              "type": "AAAA",
+              "ttl": 1,
+              "proxied": true,
+              "content": "100::"
+            },
+            "spf": {
+              "name": "emulates.dev",
+              "type": "TXT",
+              "ttl": 1,
+              "proxied": false,
+              "content": "v=spf1 -all"
+            },
+            "dmarc": {
+              "name": "_dmarc.emulates.dev",
+              "type": "TXT",
+              "ttl": 1,
+              "proxied": false,
+              "content": "v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s"
+            }
+          },
           "dnssec_status": "disabled",
           "web_usage": "required",
           "https": [
             {
-              "url": "https://emulates.dev/",
-              "status": 200
-            },
-            {
-              "url": "https://www.emulates.dev/",
+              "url": "https://emulates.dev/health",
               "status": 200
             }
           ],
           "availability": "best-effort",
-          "nameservers": [
-            "nsc1.squarespacedns.com",
-            "nsc2.squarespacedns.com",
-            "nsc3.squarespacedns.com",
-            "nsc4.squarespacedns.com"
-          ],
+          "nameservers": ["carioca.ns.cloudflare.com", "dan.ns.cloudflare.com"],
           "domain_manager": "squarespace",
           "registrar_iana_id": "895"
         },
@@ -729,6 +749,39 @@
               "warp_routing": {
                 "enabled": false
               }
+            }
+          }
+        },
+        "bundled_workers": {
+          "mockingbird-public-fleets": {
+            "domain": "emulates.dev",
+            "domain_binding": "FLEET_DOMAIN",
+            "compatibility_date": "2026-01-01",
+            "durable_objects": {
+              "FLEETS": "Fleet"
+            },
+            "migrations": {
+              "new_tag": "v1",
+              "new_sqlite_classes": ["Fleet"]
+            },
+            "rate_limits": {
+              "CLAIMS_BY_IP": {
+                "namespace_id": "1001",
+                "limit": 5,
+                "period": 60
+              },
+              "CLAIMS_GLOBAL": {
+                "namespace_id": "1002",
+                "limit": 20,
+                "period": 60
+              }
+            },
+            "bundle": {
+              "repository": "crvouga/mockingbird",
+              "revision": "3a5d3680b0e962ee136d3f89daace9badd075baf",
+              "package": "@crvouga/mockingbird-adapter-cloudflare",
+              "output": "packages/adapters/cloudflare/dist/worker.js",
+              "sha256": "493534e55d8e7c30f46feb04eac4207d7023e5d0acc0ab20a7d51f82f4462e30"
             }
           }
         },
