@@ -692,7 +692,6 @@ Working examples to copy from — each links to its source repo:
 | `gitty-storybook` | https://gitty-storybook.chrisvouga.dev | [crvouga/gitty](https://github.com/crvouga/gitty) | `Dockerfile.storybook` (`.`) | 80 | `/` |
 | `lanes` | https://lanes.chrisvouga.dev | [crvouga/gitty](https://github.com/crvouga/gitty) | `./Dockerfile` (`.`) | 8787 | `/health` |
 | `llm-proxy` | https://llm-proxy.chrisvouga.dev | [crvouga/llm-server](https://github.com/crvouga/llm-server) | `proxy/Dockerfile` (`proxy`) | 8080 | `/ui` |
-| `9router` | https://9router.chrisvouga.dev | [crvouga/personal](https://github.com/crvouga/personal/tree/main/packages/9router) | `packages/9router/Dockerfile` (`packages/9router`) | 20128 | `/api/health` |
 | `pickflix` | https://pickflix.chrisvouga.dev | [crvouga/pickflix-v1](https://github.com/crvouga/pickflix-v1) | `./Dockerfile` (`.`) | 9000 | `/health` |
 | `moviefinder` | https://moviefinder.chrisvouga.dev | [crvouga/moviefinder](https://github.com/crvouga/moviefinder) | `./Dockerfile` (`.`) | 8080 | `/health` |
 | `fleet-api` | https://fleet.chrisvouga.dev | [crvouga/fleet](https://github.com/crvouga/fleet) | `./Dockerfile` (`.`) | 8080 | `/health` |

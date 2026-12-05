@@ -79,18 +79,11 @@ run "squarespace_domain_contract" {
   }
 }
 
-run "router_stateless_contract" {
+run "router_retired" {
   command = plan
   assert {
-    condition = alltrue([for service in output.config.services :
-      service.kind == "railway" && service.railway.replicas == 1 && try(service.railway.sleep, true) && !service.railway.health_check && service.env.DATA_DIR == "/tmp/9router"
-      if service.id == "9router"
-    ])
-    error_message = "9router must restore ephemeral SQLite under a single-writer lock, without a deployment healthcheck that deadlocks handoff."
-  }
-  assert {
-    condition     = length(output.config.tunnels) == 0
-    error_message = "9router public ingress belongs to Railway, not a local tunnel."
+    condition     = alltrue([for service in output.config.services : service.id != "9router"]) && length(output.config.tunnels) == 0
+    error_message = "The retired router must not be published or exposed by a local tunnel."
   }
 }
 

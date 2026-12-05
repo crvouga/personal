@@ -143,13 +143,6 @@
       "sourceUrl": "https://github.com/crvouga/personal/tree/main/packages/vault-service"
     },
     {
-      "hostname": "9router.chrisvouga.dev",
-      "url": "https://9router.chrisvouga.dev/",
-      "id": "9router",
-      "hosting": "railway",
-      "sourceUrl": "https://github.com/crvouga/personal/tree/main/packages/9router"
-    },
-    {
       "hostname": "pickflix.chrisvouga.dev",
       "url": "https://pickflix.chrisvouga.dev/",
       "id": "pickflix",

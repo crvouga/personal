@@ -52,3 +52,11 @@ must not be used as proof of deployment. The caller's pending image
 tags remain unchanged for the subsequent ordinary full plan. The strict recovery
 guard still rejects every unrelated resource change; it is not relaxed to permit
 an image rollout during stale-state repair.
+
+## 9router retirement
+
+The services root retires only the 9router Railway service, its custom domain,
+and its traffic DNS record. Review the saved plan for unrelated changes before
+applying. Keep the shared R2 bucket, the `9router/sqlite` replica, and the
+credentials needed to recover it. The old Cloudflare tunnel already returns
+404 and has no public DNS record after retirement.
