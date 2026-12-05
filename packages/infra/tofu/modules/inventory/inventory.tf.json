@@ -103,50 +103,6 @@
         "gamezilla.app": {
           "manage_zone": true,
           "records": {
-            "cname-aa22fd4baba4f989": {
-              "name": "_90814a15cb76e4130179d78a53618242.emqx.gamezilla.app",
-              "type": "CNAME",
-              "ttl": 1,
-              "proxied": false,
-              "content": "_02ebfb8b768d68f8c2ea626ace5fa0d9.wzccmgtwzk.acm-validations.aws",
-              "settings": {
-                "flatten_cname": false
-              },
-              "id": "b25633fe3ca70d8838d10c84ce68da5e"
-            },
-            "cname-c172393c318050dd": {
-              "name": "_bb57350ce78afdc32d49caed83b99d7f.emqx-dev.gamezilla.app",
-              "type": "CNAME",
-              "ttl": 1,
-              "proxied": false,
-              "content": "_a762855eda8952bcc164c6242c7bca48.wzccmgtwzk.acm-validations.aws",
-              "settings": {
-                "flatten_cname": false
-              },
-              "id": "711ae73b23306c591827397d9bf24d86"
-            },
-            "cname-dd97fa1e255b24cb": {
-              "name": "emqx-dev.gamezilla.app",
-              "type": "CNAME",
-              "ttl": 1,
-              "proxied": false,
-              "content": "a3jvd00sa8nzz8-ats.iot.us-east-1.amazonaws.com",
-              "settings": {
-                "flatten_cname": false
-              },
-              "id": "06c8cf5f58ae156d1578caf6d7ef6405"
-            },
-            "cname-8c528b048396effb": {
-              "name": "emqx.gamezilla.app",
-              "type": "CNAME",
-              "ttl": 1,
-              "proxied": false,
-              "content": "a3jvd00sa8nzz8-ats.iot.us-east-1.amazonaws.com",
-              "settings": {
-                "flatten_cname": false
-              },
-              "id": "62894430f6090bf1f72d73e43ba991ef"
-            },
             "txt-6940d8825fc54cb8": {
               "name": "_cf-probe.gamezilla.app",
               "type": "TXT",
@@ -154,14 +110,6 @@
               "proxied": false,
               "content": "probe",
               "id": "8561b4d9539f885b0609ca70e0556e90"
-            },
-            "aaaa-0e8d2a4492bfff94": {
-              "name": "api-dev.gamezilla.app",
-              "type": "AAAA",
-              "ttl": 1,
-              "proxied": true,
-              "content": "100::",
-              "id": "888e7fde8f88fb249f7d602f165ba342"
             },
             "aaaa-09ad6228becae790": {
               "name": "api.gamezilla.app",
@@ -171,14 +119,6 @@
               "content": "100::",
               "id": "b3221d3ff0f4ed1c97958c6bbb7edb25"
             },
-            "aaaa-d3dca6627625ab3a": {
-              "name": "dev.gamezilla.app",
-              "type": "AAAA",
-              "ttl": 1,
-              "proxied": true,
-              "content": "100::",
-              "id": "6a7071e5b2aae89ded30dda5c36e66f3"
-            },
             "aaaa-8b3ba6648475a571": {
               "name": "gamezilla.app",
               "type": "AAAA",
@@ -186,14 +126,6 @@
               "proxied": true,
               "content": "100::",
               "id": "1d07e285162e95b0417bf37ff68bac8b"
-            },
-            "aaaa-54b29a337bd7d3b6": {
-              "name": "www-dev.gamezilla.app",
-              "type": "AAAA",
-              "ttl": 1,
-              "proxied": true,
-              "content": "100::",
-              "id": "4dcfa2a57c08d3155b8eecfb3c3e2db9"
             },
             "aaaa-a403357a37d8e6f2": {
               "name": "www.gamezilla.app",
