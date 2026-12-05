@@ -15,7 +15,7 @@ async function runHealthCheck(statuses: readonly number[], retries: number) {
     const child = Bun.spawn([
       process.execPath,
       fileURLToPath(new URL("./health-check-urls.ts", import.meta.url)),
-      "--id", "9router",
+      "--id", "portfolio",
       "--base-url", server.url.origin,
       "--retries", String(retries),
       "--retry-delay-ms", "0",
@@ -42,7 +42,7 @@ test("CLI fails when gateway errors exhaust the configured retries", async () =>
   const result = await runHealthCheck([502], 2);
   expect(result.code).toBe(1);
   expect(result.requests).toBe(3);
-  expect(result.stderr).toContain("9router: HTTP 502");
+  expect(result.stderr).toContain("portfolio: HTTP 502");
 });
 
 test("CLI honors zero retries for gateway errors", async () => {

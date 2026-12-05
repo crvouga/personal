@@ -21,7 +21,6 @@ bun run gh:ci:watch  # after pushing; a green local check is not green CI
 | [`infra`](packages/infra/tofu/README.md)                                                               | OpenTofu infrastructure and read-only health adapters |
 | [`vault-service`](packages/vault-service)                                                              | OpenBao runtime image and Vault CLI                   |
 | [`auth-relay`](packages/auth-relay/README.md)                                                          | Shared Google-to-OIDC broker                          |
-| [`9router`](packages/9router)                                                                          | Railway routing app with SQLite replicated to R2      |
 | [`zoomies`](packages/zoomies/README.md)                                                                | Self-hosted GitHub Actions runner controller          |
 | [`personal-cli`](packages/personal-cli/README.md)                                                      | The `personal` CLI                                    |
 | [`workstation`](packages/workstation/README.md)                                                        | Portable dev-machine configuration                    |

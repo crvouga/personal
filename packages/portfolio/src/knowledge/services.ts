@@ -212,11 +212,6 @@ export const CATALOG: Readonly<Record<string, CatalogEntry>> = {
     null,
     'Dev'
   ),
-  '9router.chrisvouga.dev': entry(
-    '9router',
-    'internal-dashboard',
-    'One endpoint that routes AI requests across model providers and accounts.'
-  ),
   'zoomies.chrisvouga.dev': entry(
     'Zoomies',
     'internal-dashboard',

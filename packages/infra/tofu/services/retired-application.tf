@@ -20,3 +20,14 @@ removed {
   from = railway_custom_domain.retired_fleet_api
   lifecycle { destroy = false }
 }
+
+# Retire the router service and its dedicated ingress without touching shared
+# storage, the SQLite replica, or the retained recovery credentials.
+moved {
+  from = module.service["9router"]
+  to   = module.retired_router
+}
+removed {
+  from = module.retired_router
+  lifecycle { destroy = true }
+}
