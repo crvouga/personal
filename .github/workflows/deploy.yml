@@ -181,6 +181,41 @@ jobs:
         with:
           root: foundation
           mode: prepare
+      # One-time recovery of emulates.dev zone sub-resources cascade-deleted
+      # when run 48430020592 destroyed zone 44b06d3e7f06debcf16feeaa02aa2cd0.
+      # Cloudflare returns 403 on refresh for resources under a deleted zone;
+      # never disable refresh on ordinary preflight or deployment plans below.
+      - name: Recover absent retired emulates.dev state
+        if: steps.plan.outputs.apply == 'true'
+        run: |
+          set -euo pipefail
+          ROOT=packages/infra/tofu/foundation
+          STATE="$(tofu -chdir="${ROOT}" state list)"
+          if ! grep -Eq '^(cloudflare_dns_record\.retired_emulates_dev\[|cloudflare_zone_dnssec\.domain\["emulates\.dev"\]|cloudflare_zone_dnssec\.retired_emulates_dev)$' <<< "${STATE}"; then
+            echo "Retired emulates.dev state recovery is already complete."
+            exit 0
+          fi
+          tofu -chdir="${ROOT}" plan -input=false -refresh=false -lock-timeout=15m -parallelism=1 \
+            -target=cloudflare_dns_record.retired_emulates_dev \
+            -target=cloudflare_zone_dnssec.domain \
+            -target=cloudflare_zone_dnssec.retired_emulates_dev \
+            -out=emulates-dev-recovery.tfplan
+          tofu -chdir="${ROOT}" show -json emulates-dev-recovery.tfplan | jq -e '
+            def allowed:
+              {
+                "cloudflare_dns_record.retired_emulates_dev[\"fleet-control\"]": "b1a40581c6e60b9b36213cd986888245",
+                "cloudflare_dns_record.retired_emulates_dev[\"fleet-hosts\"]": "90ff4c6afbde00f628163f2212221dac",
+                "cloudflare_dns_record.retired_emulates_dev[\"spf\"]": "f2520fe12528a48ece1a2ec3d5ac1601",
+                "cloudflare_dns_record.retired_emulates_dev[\"dmarc\"]": "be559c5c03661bdea8214e5741b1a468",
+                "cloudflare_zone_dnssec.retired_emulates_dev": "44b06d3e7f06debcf16feeaa02aa2cd0"
+              };
+            all((.resource_changes // [])[];
+              .mode == "data" or .change.actions == ["no-op"] or
+              (.change.actions == ["forget"] and allowed[.address] == .change.before.id))
+          ' > /dev/null
+          tofu -chdir="${ROOT}" show -no-color emulates-dev-recovery.tfplan
+          tofu -chdir="${ROOT}" apply -input=false -lock-timeout=15m -parallelism=1 emulates-dev-recovery.tfplan
+          rm -f "${ROOT}/emulates-dev-recovery.tfplan"
       - name: Check deployment credentials
         if: steps.plan.outputs.apply == 'true'
         timeout-minutes: 70
