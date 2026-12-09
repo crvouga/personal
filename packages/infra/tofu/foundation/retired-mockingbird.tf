@@ -34,10 +34,26 @@ moved {
   to   = cloudflare_dns_record.retired_emulates_dev["dmarc"]
 }
 
+# The first retirement apply (run 48430020592) destroyed the emulates.dev
+# Cloudflare zone first, which cascade-deleted its DNS records and DNSSEC
+# resource on Cloudflare. Cloudflare returns 403 for sub-resources under a
+# deleted zone, so forget those already-deleted zone sub-resources from state.
 removed {
   from = cloudflare_dns_record.retired_emulates_dev
   lifecycle {
-    destroy = true
+    destroy = false
+  }
+}
+
+moved {
+  from = cloudflare_zone_dnssec.domain["emulates.dev"]
+  to   = cloudflare_zone_dnssec.retired_emulates_dev
+}
+
+removed {
+  from = cloudflare_zone_dnssec.retired_emulates_dev
+  lifecycle {
+    destroy = false
   }
 }
 
