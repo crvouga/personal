@@ -38,7 +38,7 @@ export const MOCKINGBIRD_CASE_STUDY: CaseStudy = {
     { label: 'Mockingbird source on GitHub', href: REPO },
     {
       label: 'Mockingbird documentation',
-      href: 'https://mockingbird.chrisvouga.dev/',
+      href: 'https://mockingbird.codes/',
     },
     {
       label: 'Testing and parity guide',
@@ -50,7 +50,7 @@ export const MOCKINGBIRD_CASE_STUDY: CaseStudy = {
     },
     {
       label: 'Service catalog, with each npm package',
-      href: 'https://mockingbird.chrisvouga.dev/services',
+      href: 'https://mockingbird.codes/services',
     },
   ],
   hero: {

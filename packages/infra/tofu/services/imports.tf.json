@@ -113,14 +113,6 @@
       "id": "83db052d18159889dd290724ac7d52d9/65e757f543ab75ae2f0f3bbad4cb422a"
     },
     {
-      "to": "module.service[\"mockingbird-docs\"].cloudflare_dns_record.traffic",
-      "id": "83db052d18159889dd290724ac7d52d9/3a9051d97b975cf2c0850a76be3421f6"
-    },
-    {
-      "to": "module.service[\"mockingbird-docs\"].cloudflare_dns_record.verification",
-      "id": "83db052d18159889dd290724ac7d52d9/85e0be0b418b8caef3b8053ed8031269"
-    },
-    {
       "to": "module.service[\"llm-proxy\"].cloudflare_dns_record.traffic",
       "id": "83db052d18159889dd290724ac7d52d9/0c2f1cfd8d3dd2d13fd73969a0fecaa7"
     },
@@ -179,18 +171,6 @@
     {
       "to": "module.service[\"moviefinder-app-clojurescript\"].railway_variable_collection.this",
       "id": "226ffcaf-34e8-4b88-8939-603bdcc5d427:production:TWILIO_AUTH_TOKEN:TWILIO_SERVICE_SID:DATABASE_URL:PORT:TMDB_API_READ_ACCESS_TOKEN:TWILIO_ACCOUNT_SID"
-    },
-    {
-      "to": "module.service[\"mockingbird-docs\"].railway_service.this",
-      "id": "37036ca1-705e-46b6-a023-f315e664cc7d"
-    },
-    {
-      "to": "module.service[\"mockingbird-docs\"].railway_custom_domain.this",
-      "id": "37036ca1-705e-46b6-a023-f315e664cc7d:production:mockingbird.chrisvouga.dev"
-    },
-    {
-      "to": "module.service[\"mockingbird-docs\"].railway_variable_collection.this",
-      "id": "37036ca1-705e-46b6-a023-f315e664cc7d:production:PORT"
     },
     {
       "to": "module.service[\"headless-combobox-svelte-example\"].railway_service.this",

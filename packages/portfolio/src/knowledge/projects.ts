@@ -15,7 +15,7 @@ export const PROJECT_FACTS: readonly ProjectFact[] = [
     setting: 'side',
     deployment: {
       t: 'public',
-      url: 'https://mockingbird.chrisvouga.dev/',
+      url: 'https://mockingbird.codes/',
     },
     code: {
       t: 'public',

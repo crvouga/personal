@@ -2,8 +2,8 @@
 run "services_contract" {
   command = plan
   assert {
-    condition     = length(output.config.services) == 25
-    error_message = "Maintain the expected inventory of 25 active hosted services."
+    condition     = length(output.config.services) == 23
+    error_message = "Maintain the expected inventory of 23 active hosted services."
   }
   assert {
     condition     = length(distinct([for service in output.config.services : service.id])) == length(output.config.services)
@@ -62,8 +62,8 @@ run "squarespace_domain_contract" {
     error_message = "All 14 registrations must remain at Squarespace."
   }
   assert {
-    condition     = toset([for domain, spec in output.config.domains : domain if spec.manage_zone || domain == output.config.zone]) == toset(["chrisvouga.dev", "emulates.dev", "gamezilla.app", "moviefinder.app", "normalizer.app"])
-    error_message = "Manage the four existing Cloudflare DNS zones and the dedicated public-fleet zone."
+    condition     = toset([for domain, spec in output.config.domains : domain if spec.manage_zone || domain == output.config.zone]) == toset(["chrisvouga.dev", "gamezilla.app", "moviefinder.app", "normalizer.app"])
+    error_message = "Manage the four existing Cloudflare DNS zones."
   }
   assert {
     condition     = alltrue([for spec in values(output.config.domains) : !contains(keys(spec), "transfer_enabled") && !contains(keys(spec), "manage_registration") && length(spec.nameservers) >= 2])
@@ -74,8 +74,8 @@ run "squarespace_domain_contract" {
     error_message = "Critical sites must retain apex/www availability probes."
   }
   assert {
-    condition     = output.config.domains[output.config.zone].dnssec_status == output.config.cloudflare.dnssec_status && output.config.domains["emulates.dev"].dnssec_status == "disabled"
-    error_message = "Keep primary DNSSEC policy and retain the accepted disabled DNSSEC policy for emulates.dev."
+    condition     = output.config.domains[output.config.zone].dnssec_status == output.config.cloudflare.dnssec_status
+    error_message = "Keep primary DNSSEC policy."
   }
 }
 
