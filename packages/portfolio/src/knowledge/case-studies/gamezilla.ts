@@ -39,7 +39,7 @@ export const GAMEZILLA_CASE_STUDY: CaseStudy = {
     { label: 'gamezilla, live', href: 'https://www.gamezilla.app/' },
     {
       label: 'Mockingbird, which emulates its vendors',
-      href: 'https://mockingbird.chrisvouga.dev/',
+      href: 'https://mockingbird.codes/',
     },
   ],
   hero: {

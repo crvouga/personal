@@ -34,9 +34,9 @@ export const GAMEZILLA_SPECS = {
 export const EVIDENCE: Readonly<Record<string, readonly Measurement[]>> = {
   mockingbird: [
     {
-      // https://mockingbird.chrisvouga.dev/catalog.json totals, read 2026-11-30.
+      // https://mockingbird.codes/catalog.json totals, read 2026-11-30.
       text: `129 vendor API emulators covering 1,793 of 2,087 operations, and ${count(verification.mockingbird.testCallSites)} test cases in the source`,
-      source: 'https://mockingbird.chrisvouga.dev/services',
+      source: 'https://mockingbird.codes/services',
       asOf: '2026-11-30',
     },
   ],

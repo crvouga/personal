@@ -76,47 +76,27 @@
           "registrar_iana_id": "895"
         },
         "emulates.dev": {
-          "manage_zone": true,
-          "records": {
-            "fleet-control": {
-              "name": "emulates.dev",
-              "type": "AAAA",
-              "ttl": 1,
-              "proxied": true,
-              "content": "100::"
-            },
-            "fleet-hosts": {
-              "name": "*.emulates.dev",
-              "type": "AAAA",
-              "ttl": 1,
-              "proxied": true,
-              "content": "100::"
-            },
-            "spf": {
-              "name": "emulates.dev",
-              "type": "TXT",
-              "ttl": 1,
-              "proxied": false,
-              "content": "v=spf1 -all"
-            },
-            "dmarc": {
-              "name": "_dmarc.emulates.dev",
-              "type": "TXT",
-              "ttl": 1,
-              "proxied": false,
-              "content": "v=DMARC1; p=reject; sp=reject; adkim=s; aspf=s"
-            }
-          },
+          "manage_zone": false,
+          "records": {},
           "dnssec_status": "disabled",
           "web_usage": "required",
           "https": [
             {
-              "url": "https://emulates.dev/health",
+              "url": "https://emulates.dev/",
+              "status": 200
+            },
+            {
+              "url": "https://www.emulates.dev/",
               "status": 200
             }
           ],
           "availability": "best-effort",
-          "nameservers": ["carioca.ns.cloudflare.com", "dan.ns.cloudflare.com"],
+          "nameservers": [
+            "nsc1.squarespacedns.com",
+            "nsc2.squarespacedns.com",
+            "nsc3.squarespacedns.com",
+            "nsc4.squarespacedns.com"
+          ],
           "domain_manager": "squarespace",
           "registrar_iana_id": "895"
         },
@@ -752,39 +732,7 @@
             }
           }
         },
-        "bundled_workers": {
-          "mockingbird-public-fleets": {
-            "domain": "emulates.dev",
-            "domain_binding": "FLEET_DOMAIN",
-            "compatibility_date": "2026-01-01",
-            "durable_objects": {
-              "FLEETS": "Fleet"
-            },
-            "migrations": {
-              "new_tag": "v1",
-              "new_sqlite_classes": ["Fleet"]
-            },
-            "rate_limits": {
-              "CLAIMS_BY_IP": {
-                "namespace_id": "1001",
-                "limit": 5,
-                "period": 60
-              },
-              "CLAIMS_GLOBAL": {
-                "namespace_id": "1002",
-                "limit": 20,
-                "period": 60
-              }
-            },
-            "bundle": {
-              "repository": "crvouga/mockingbird",
-              "revision": "3a5d3680b0e962ee136d3f89daace9badd075baf",
-              "package": "@crvouga/mockingbird-adapter-cloudflare",
-              "output": "packages/adapters/cloudflare/dist/worker.js",
-              "sha256": "493534e55d8e7c30f46feb04eac4207d7023e5d0acc0ab20a7d51f82f4462e30"
-            }
-          }
-        },
+        "bundled_workers": {},
         "static_workers": {
           "homelab-dashboard": {
             "script_name": "homelab-dashboard",
@@ -941,7 +889,7 @@
               "crsiebler": "push",
               "freddie-geviti": "push"
             },
-            "description": "https://mockingbird.chrisvouga.dev/",
+            "description": "https://mockingbird.codes/",
             "homepage": "",
             "default_branch": "main",
             "topics": [],
@@ -1595,61 +1543,31 @@
           {
             "name": "S3_ENDPOINT",
             "configs": ["dev", "prd"],
-            "used_by": [
-              "ci",
-              "9router",
-              "fleet-api",
-              "zoomies",
-              "mockingbird-fleet"
-            ],
+            "used_by": ["ci", "9router", "fleet-api", "zoomies"],
             "required": true
           },
           {
             "name": "S3_REGION",
             "configs": ["dev", "prd"],
-            "used_by": [
-              "ci",
-              "9router",
-              "fleet-api",
-              "zoomies",
-              "mockingbird-fleet"
-            ],
+            "used_by": ["ci", "9router", "fleet-api", "zoomies"],
             "required": true
           },
           {
             "name": "S3_ACCESS_KEY_ID",
             "configs": ["dev", "prd"],
-            "used_by": [
-              "ci",
-              "9router",
-              "fleet-api",
-              "zoomies",
-              "mockingbird-fleet"
-            ],
+            "used_by": ["ci", "9router", "fleet-api", "zoomies"],
             "required": true
           },
           {
             "name": "S3_SECRET_ACCESS_KEY",
             "configs": ["dev", "prd"],
-            "used_by": [
-              "ci",
-              "9router",
-              "fleet-api",
-              "zoomies",
-              "mockingbird-fleet"
-            ],
+            "used_by": ["ci", "9router", "fleet-api", "zoomies"],
             "required": true
           },
           {
             "name": "S3_BUCKET",
             "configs": ["dev", "prd"],
-            "used_by": [
-              "ci",
-              "9router",
-              "fleet-api",
-              "zoomies",
-              "mockingbird-fleet"
-            ],
+            "used_by": ["ci", "9router", "fleet-api", "zoomies"],
             "required": true
           },
           {
@@ -1671,14 +1589,7 @@
           {
             "name": "DATABASE_URL",
             "configs": ["dev", "prd"],
-            "used_by": [
-              "moviefinder",
-              "llm-proxy",
-              "ci",
-              "9router",
-              "pickflix",
-              "mockingbird-fleet"
-            ]
+            "used_by": ["moviefinder", "llm-proxy", "ci", "9router", "pickflix"]
           },
           {
             "name": "TMDB_API_READ_ACCESS_TOKEN",
@@ -1968,13 +1879,6 @@
             "configs": ["dev", "prd"],
             "used_by": ["lanes-zero"],
             "required": false
-          },
-          {
-            "name": "MOCKINGBIRD_FLEET_OPERATOR_TOKEN",
-            "configs": ["prd"],
-            "used_by": ["mockingbird-fleet"],
-            "required": true,
-            "generated": true
           },
           {
             "name": "CLIPROXY_FLEET_CLIENT_API_KEY",
@@ -2446,72 +2350,6 @@
           "env": {
             "PORT": "80"
           }
-        },
-        {
-          "id": "mockingbird-docs",
-          "kind": "railway",
-          "hostname": "mockingbird.chrisvouga.dev",
-          "github_repo": "crvouga/mockingbird",
-          "source_code_url": "https://github.com/crvouga/mockingbird/tree/main/sites/docs",
-          "dockerfile": "sites/docs/Dockerfile",
-          "build_context": ".",
-          "port": 80,
-          "health_check": true,
-          "env": {
-            "PORT": "80"
-          }
-        },
-        {
-          "id": "mockingbird-fleet",
-          "database_schema": "mockingbird_fleet",
-          "manage_database_schema": true,
-          "kind": "railway",
-          "hostname": "mockingbird-fleet.chrisvouga.dev",
-          "github_repo": "crvouga/mockingbird",
-          "source_code_url": "https://github.com/crvouga/mockingbird/tree/main/sites/fleet",
-          "dockerfile": "sites/fleet/Dockerfile",
-          "build_context": ".",
-          "port": 8080,
-          "health_check": true,
-          "health_path": "/health",
-          "env": {
-            "PORT": "8080",
-            "PUBLIC_URL": "https://mockingbird-fleet.chrisvouga.dev",
-            "TRUSTED_PROXY_HOPS": "1",
-            "DATABASE_SCHEMA": "mockingbird_fleet",
-            "S3_PREFIX": "mockingbird-fleet"
-          },
-          "secrets": [
-            {
-              "name": "DATABASE_URL",
-              "source": "vault"
-            },
-            {
-              "name": "S3_ENDPOINT",
-              "source": "vault"
-            },
-            {
-              "name": "S3_REGION",
-              "source": "vault"
-            },
-            {
-              "name": "S3_ACCESS_KEY_ID",
-              "source": "vault"
-            },
-            {
-              "name": "S3_SECRET_ACCESS_KEY",
-              "source": "vault"
-            },
-            {
-              "name": "S3_BUCKET",
-              "source": "vault"
-            },
-            {
-              "name": "OPERATOR_TOKEN",
-              "source": "vault",
-              "vault_key": "MOCKINGBIRD_FLEET_OPERATOR_TOKEN"
-            }
-          ]
         },
         {
           "id": "gitty-storybook",
