@@ -45,35 +45,14 @@ locals {
     color       = "f143ab"
     description = "Barrier affecting people with disabilities"
   }
-  mockingbird_labels = [
-    local.accessibility_label,
-    { name = "agent-reported", color = "5319e7", description = "Filed through docs/REPORTING_ISSUES.md; the /resolve-issues queue" },
-    { name = "bug", color = "d73a4a", description = "A mock crashes, leaks state, contradicts its README, or does not build" },
-    { name = "ci-failure", color = "b60205", description = "An important workflow is failing on main; opened and closed by ci-alerts.yml" },
-    { name = "documentation", color = "0075ca", description = "Improvements or additions to documentation" },
-    { name = "duplicate", color = "cfd3d7", description = "This issue or pull request already exists" },
-    { name = "enhancement", color = "a2eeef", description = "New feature or request" },
-    { name = "feature", color = "0e8a16", description = "An existing mock lacks an operation, parameter, event or behavior" },
-    { name = "good first issue", color = "7057ff", description = "Good for newcomers" },
-    { name = "help wanted", color = "008672", description = "Extra attention is needed" },
-    { name = "invalid", color = "e4e669", description = "This doesn't seem right" },
-    { name = "needs-info", color = "fbca04", description = "Waiting on the reporter for a version, reproduction or behavior" },
-    { name = "needs-oracle-check", color = "c5def5", description = "The claim could not be confirmed against the oracle yet" },
-    { name = "new-service", color = "1d76db", description = "Request for a vendor API the catalog does not mock yet" },
-    { name = "parity", color = "d93f0b", description = "The mock and its oracle answer the same requests differently" },
-    { name = "question", color = "d876e3", description = "Further information is requested" },
-    { name = "wontfix", color = "ffffff", description = "This will not be worked on" },
-  ]
   application_labels = {
-    for name in keys(local.application_repositories) : name => (
-      name == "mockingbird" ? local.mockingbird_labels : concat(
-        local.standard_labels,
-        contains(["connect-four", "match-three", "simon-says"], name) ? [local.dependency_label] : [],
-        name == "violets-garden" ? [local.accessibility_label] : [],
-        # Labels a repository already uses beyond the standard set, such as
-        # Dependabot's, so adoption does not delete them.
-        try(local.application_repositories[name].extra_labels, []),
-      )
+    for name in keys(local.application_repositories) : name => concat(
+      local.standard_labels,
+      contains(["connect-four", "match-three", "simon-says"], name) ? [local.dependency_label] : [],
+      name == "violets-garden" ? [local.accessibility_label] : [],
+      # Labels a repository already uses beyond the standard set, such as
+      # Dependabot's, so adoption does not delete them.
+      try(local.application_repositories[name].extra_labels, []),
     )
   }
   application_environments = merge([
@@ -350,10 +329,6 @@ import {
   for_each = local.existing_repository_secrets
   to       = github_actions_secret.repository[each.key]
   id       = "${each.value.repository}:${each.value.name}"
-}
-import {
-  to = github_repository_ruleset.application_default_branch["mockingbird"]
-  id = "mockingbird:23647164"
 }
 
 resource "github_repository" "workspace" {

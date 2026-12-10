@@ -1,82 +1,143 @@
-# Retire Mockingbird platform infrastructure: the public-fleets Durable Object
-# Worker, the pending emulates.dev Cloudflare zone and DNS records, and the
-# mockingbird_fleet PostgreSQL schema. Docs now deploy directly from
-# crvouga/mockingbird to Cloudflare Workers Static Assets on mockingbird.codes.
+# Hand off crvouga/mockingbird completely so this personal platform no longer
+# manages its repository settings, collaborators, labels, branch protection, or
+# Actions secrets. Every removed block uses destroy = false so nothing on GitHub
+# is deleted or altered.
 moved {
-  from = cloudflare_workers_script.bundled["mockingbird-public-fleets"]
-  to   = cloudflare_workers_script.retired_mockingbird_public_fleets
+  from = github_repository.application["mockingbird"]
+  to   = github_repository.handed_off_mockingbird
 }
 
 removed {
-  from = cloudflare_workers_script.retired_mockingbird_public_fleets
-  lifecycle {
-    destroy = true
-  }
-}
-
-moved {
-  from = cloudflare_dns_record.domain["emulates.dev:fleet-control"]
-  to   = cloudflare_dns_record.retired_emulates_dev["fleet-control"]
-}
-
-moved {
-  from = cloudflare_dns_record.domain["emulates.dev:fleet-hosts"]
-  to   = cloudflare_dns_record.retired_emulates_dev["fleet-hosts"]
-}
-
-moved {
-  from = cloudflare_dns_record.domain["emulates.dev:spf"]
-  to   = cloudflare_dns_record.retired_emulates_dev["spf"]
-}
-
-moved {
-  from = cloudflare_dns_record.domain["emulates.dev:dmarc"]
-  to   = cloudflare_dns_record.retired_emulates_dev["dmarc"]
-}
-
-# The first retirement apply (run 48430020592) destroyed the emulates.dev
-# Cloudflare zone first, which cascade-deleted its DNS records and DNSSEC
-# resource on Cloudflare. Cloudflare returns 403 for sub-resources under a
-# deleted zone, so forget those already-deleted zone sub-resources from state.
-removed {
-  from = cloudflare_dns_record.retired_emulates_dev
+  from = github_repository.handed_off_mockingbird
   lifecycle {
     destroy = false
   }
 }
 
 moved {
-  from = cloudflare_zone_dnssec.domain["emulates.dev"]
-  to   = cloudflare_zone_dnssec.retired_emulates_dev
+  from = github_branch_default.application["mockingbird"]
+  to   = github_branch_default.handed_off_mockingbird
 }
 
 removed {
-  from = cloudflare_zone_dnssec.retired_emulates_dev
+  from = github_branch_default.handed_off_mockingbird
   lifecycle {
     destroy = false
   }
 }
 
 moved {
-  from = cloudflare_zone.domain["emulates.dev"]
-  to   = cloudflare_zone.retired_emulates_dev
+  from = github_actions_repository_permissions.application["mockingbird"]
+  to   = github_actions_repository_permissions.handed_off_mockingbird
 }
 
 removed {
-  from = cloudflare_zone.retired_emulates_dev
+  from = github_actions_repository_permissions.handed_off_mockingbird
   lifecycle {
-    destroy = true
+    destroy = false
   }
 }
 
 moved {
-  from = postgresql_schema.application["mockingbird-fleet"]
-  to   = postgresql_schema.retired_mockingbird_fleet
+  from = github_workflow_repository_permissions.application["mockingbird"]
+  to   = github_workflow_repository_permissions.handed_off_mockingbird
 }
 
 removed {
-  from = postgresql_schema.retired_mockingbird_fleet
+  from = github_workflow_repository_permissions.handed_off_mockingbird
   lifecycle {
-    destroy = true
+    destroy = false
+  }
+}
+
+moved {
+  from = github_repository_vulnerability_alerts.application["mockingbird"]
+  to   = github_repository_vulnerability_alerts.handed_off_mockingbird
+}
+
+removed {
+  from = github_repository_vulnerability_alerts.handed_off_mockingbird
+  lifecycle {
+    destroy = false
+  }
+}
+
+moved {
+  from = github_repository_dependabot_security_updates.application["mockingbird"]
+  to   = github_repository_dependabot_security_updates.handed_off_mockingbird
+}
+
+removed {
+  from = github_repository_dependabot_security_updates.handed_off_mockingbird
+  lifecycle {
+    destroy = false
+  }
+}
+
+moved {
+  from = github_repository_collaborators.application["mockingbird"]
+  to   = github_repository_collaborators.handed_off_mockingbird
+}
+
+removed {
+  from = github_repository_collaborators.handed_off_mockingbird
+  lifecycle {
+    destroy = false
+  }
+}
+
+moved {
+  from = github_issue_labels.application["mockingbird"]
+  to   = github_issue_labels.handed_off_mockingbird
+}
+
+removed {
+  from = github_issue_labels.handed_off_mockingbird
+  lifecycle {
+    destroy = false
+  }
+}
+
+moved {
+  from = github_repository_ruleset.application_default_branch["mockingbird"]
+  to   = github_repository_ruleset.handed_off_mockingbird
+}
+
+removed {
+  from = github_repository_ruleset.handed_off_mockingbird
+  lifecycle {
+    destroy = false
+  }
+}
+
+moved {
+  from = github_actions_secret.repository["mockingbird:GENEBYGENE_CLIENT_ID"]
+  to   = github_actions_secret.handed_off_mockingbird["GENEBYGENE_CLIENT_ID"]
+}
+
+moved {
+  from = github_actions_secret.repository["mockingbird:GENEBYGENE_CLIENT_SECRET"]
+  to   = github_actions_secret.handed_off_mockingbird["GENEBYGENE_CLIENT_SECRET"]
+}
+
+moved {
+  from = github_actions_secret.repository["mockingbird:JUNCTION_API_KEY"]
+  to   = github_actions_secret.handed_off_mockingbird["JUNCTION_API_KEY"]
+}
+
+moved {
+  from = github_actions_secret.repository["mockingbird:PADDLE_API_KEY"]
+  to   = github_actions_secret.handed_off_mockingbird["PADDLE_API_KEY"]
+}
+
+moved {
+  from = github_actions_secret.repository["mockingbird:STRIPE_SECRET_KEY"]
+  to   = github_actions_secret.handed_off_mockingbird["STRIPE_SECRET_KEY"]
+}
+
+removed {
+  from = github_actions_secret.handed_off_mockingbird
+  lifecycle {
+    destroy = false
   }
 }

@@ -128,7 +128,7 @@ variable "freeze" {{
         run("plan", "-input=false", "-detailed-exitcode")
         timestamp = "2026-10-05T00:00:00Z"
         run("plan", "-input=false", "-detailed-exitcode")
-        missing.add(("mockingbird", "PADDLE_API_KEY"))
+        missing.add(("moviefinder.app-rust", "DOCKER_PASSWORD"))
         plan()
         run("apply", "-input=false", "-parallelism=1", "adopt.tfplan")
         run("plan", "-input=false", "-detailed-exitcode")

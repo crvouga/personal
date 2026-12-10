@@ -634,6 +634,11 @@
             "from": "chrisvouga.dev",
             "to_service": "portfolio",
             "status": 301
+          },
+          {
+            "from": "mockingbird.chrisvouga.dev",
+            "to": "mockingbird.codes",
+            "status": 301
           }
         ],
         "custom_rulesets": {
@@ -882,38 +887,6 @@
               "path": "/"
             },
             "actions_secrets": ["DOCKER_USERNAME", "DOCKER_PASSWORD"]
-          },
-          "mockingbird": {
-            "collaborators": {
-              "braden-dev": "push",
-              "crsiebler": "push",
-              "freddie-geviti": "push"
-            },
-            "description": "https://mockingbird.codes/",
-            "homepage": "",
-            "default_branch": "main",
-            "topics": [],
-            "vulnerability_alerts": false,
-            "dependabot_security_updates": false,
-            "secret_scanning": "enabled",
-            "secret_scanning_push_protection": "enabled",
-            "has_discussions": true,
-            "allow_squash_merge": false,
-            "allow_rebase_merge": false,
-            "allow_auto_merge": true,
-            "allow_update_branch": true,
-            "delete_branch_on_merge": true,
-            "squash_merge_commit_title": "PR_TITLE",
-            "environments": [],
-            "actions_secrets": [
-              "GENEBYGENE_CLIENT_ID",
-              "GENEBYGENE_CLIENT_SECRET",
-              "JUNCTION_API_KEY",
-              "PADDLE_API_KEY",
-              "STRIPE_SECRET_KEY"
-            ],
-            "managed_publisher": false,
-            "required_status_checks": ["Commitlint", "Check"]
           },
           "moviefinder.app-clojurescript": {
             "description": null,
@@ -1672,18 +1645,6 @@
             "name": "DOCKER_PASSWORD",
             "configs": ["prd"],
             "used_by": ["github-actions"],
-            "required": true
-          },
-          {
-            "name": "MOCKINGBIRD_JUNCTION_API_KEY",
-            "configs": ["prd"],
-            "used_by": ["github-actions", "mockingbird"],
-            "required": true
-          },
-          {
-            "name": "MOCKINGBIRD_STRIPE_SECRET_KEY",
-            "configs": ["prd"],
-            "used_by": ["github-actions", "mockingbird"],
             "required": true
           },
           {

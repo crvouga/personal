@@ -138,8 +138,6 @@ Reuse these instead of creating duplicates. Adding a key means a human updates t
 | `PORTFOLIO_GITHUB_TOKEN` | dev, prd | ci, portfolio | yes |
 | `DOCKER_USERNAME` | prd | github-actions | yes |
 | `DOCKER_PASSWORD` | prd | github-actions | yes |
-| `MOCKINGBIRD_JUNCTION_API_KEY` | prd | github-actions, mockingbird | yes |
-| `MOCKINGBIRD_STRIPE_SECRET_KEY` | prd | github-actions, mockingbird | yes |
 | `OPENAI_API_KEY` | dev, prd | ci, opencode |  |
 | `9ROUTER_PASSWORD` | prd | 9router | yes |
 | `9ROUTER_JWT_SECRET` | prd | 9router | yes |

@@ -105,7 +105,7 @@ run "complete_adoption_plan" {
     error_message = "Foundation adoption must preserve every platform-managed publisher."
   }
   assert {
-    condition     = length(github_actions_secret.repository) == 31 && length(output.unavailable_repository_secrets) == 0
+    condition     = length(github_actions_secret.repository) == 26 && length(output.unavailable_repository_secrets) == 0
     error_message = "GitHub-only secrets must be adopted without a duplicate plaintext Vault input."
   }
   assert {
@@ -121,12 +121,12 @@ run "complete_adoption_plan" {
 run "missing_secrets_skip_only_their_resources" {
   command = plan
   override_data {
-    target = data.github_actions_secrets.repository["mockingbird"]
+    target = data.github_actions_secrets.repository["moviefinder.app-rust"]
     values = { secrets = [] }
   }
   assert {
-    condition     = length(github_actions_secret.repository) == 26 && length(output.unavailable_repository_secrets) == 5
-    error_message = "Missing Mockingbird credentials must not block unrelated foundation resources or other repositories' secrets."
+    condition     = length(github_actions_secret.repository) == 24 && length(output.unavailable_repository_secrets) == 2
+    error_message = "Missing repository credentials must not block unrelated foundation resources or other repositories' secrets."
   }
 }
 
@@ -136,7 +136,7 @@ run "unrelated_invalid_vault_values_do_not_block_adoption" {
     vault_inputs = jsonencode({ secrets = { prd = { DOCKER_PASSWORD = "  ", TAILSCALE_API_TOKEN = "test-tailscale-token" } }, admin_passwords = {} })
   }
   assert {
-    condition     = length(github_actions_secret.repository) == 31
+    condition     = length(github_actions_secret.repository) == 26
     error_message = "GitHub secret adoption must not depend on the content of unrelated Vault fields."
   }
 }
@@ -199,15 +199,8 @@ run "personal_repository_freeze" {
 run "protected_publisher_handoff" {
   command = plan
   assert {
-    condition     = !contains(keys(github_repository_file.publish), "mockingbird")
-    error_message = "The platform must not write Mockingbird's protected publisher directly."
-  }
-  assert {
-    condition = alltrue([for check in one(github_repository_ruleset.application_default_branch["mockingbird"].rules).required_status_checks[0].required_check : check.integration_id == {
-      Commitlint = 15368
-      Check      = 15368
-    }[check.context]]) && length(one(github_repository_ruleset.application_default_branch["mockingbird"].rules).required_status_checks[0].required_check) == 2
-    error_message = "Mockingbird's main must require exactly Commitlint and Check from GitHub Actions, matching its own pr-ready ruleset."
+    condition     = !contains(keys(github_repository.application), "mockingbird") && !contains(keys(github_repository_file.publish), "mockingbird")
+    error_message = "Mockingbird is self-contained and must not be managed by the personal platform."
   }
 }
 

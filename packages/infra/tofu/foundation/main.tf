@@ -283,6 +283,16 @@ resource "cloudflare_dns_record" "redirect" {
   proxied = true
 }
 
+resource "cloudflare_dns_record" "redirect_hosts" {
+  for_each = toset([for redirect in local.config.cloudflare.redirects : redirect.from if redirect.from != local.config.zone])
+  zone_id  = cloudflare_zone.primary.id
+  name     = each.key
+  type     = "A"
+  content  = local.config.cloudflare.placeholder_ipv4
+  ttl      = 1
+  proxied  = true
+}
+
 resource "cloudflare_ruleset" "redirects" {
   zone_id = cloudflare_zone.primary.id
   name    = local.config.cloudflare.redirect_ruleset_name
@@ -298,7 +308,7 @@ resource "cloudflare_ruleset" "redirects" {
         status_code           = redirect.status
         preserve_query_string = true
         target_url = {
-          expression = "concat(\"https://${one([for service in local.config.services : service.hostname if service.id == redirect.to_service])}\", http.request.uri.path)"
+          expression = "concat(\"https://${try(redirect.to, null) != null ? redirect.to : one([for service in local.config.services : service.hostname if service.id == redirect.to_service])}\", http.request.uri.path)"
         }
       }
     }

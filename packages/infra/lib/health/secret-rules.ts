@@ -54,7 +54,6 @@ export const RULES: Readonly<Record<string, Rule>> = {
   PORTFOLIO_GITHUB_TOKEN: matches(/^(ghp_|gho_|ghu_|ghs_|github_pat_)\S+$/, "does not look like a GitHub token", "warn"),
   OPENAI_API_KEY: matches(/^sk-\S+$/, "does not start with sk-", "warn"),
   RESEND_API_KEY: matches(/^re_\S+$/, "does not start with re_", "warn"),
-  MOCKINGBIRD_STRIPE_SECRET_KEY: matches(/^(sk|rk)_(live|test)_\S+$/, "does not look like a Stripe secret key", "warn"),
   TWILIO_ACCOUNT_SID: matches(/^AC[0-9a-f]{32}$/, "is not a Twilio account SID (AC + 32 hex)"),
   TWILIO_SERVICE_SID: matches(/^VA[0-9a-f]{32}$/, "is not a Twilio Verify service SID (VA + 32 hex)"),
   TWILIO_AUTH_TOKEN: matches(/^[0-9a-f]{32}$/, "is not a 32-character hex Twilio auth token", "warn"),
