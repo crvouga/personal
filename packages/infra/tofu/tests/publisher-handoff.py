@@ -12,8 +12,11 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 tofu_root = Path(__file__).resolve().parents[1]
-inventory = json.loads((tofu_root / "modules/inventory/inventory.tf.json").read_text())["locals"]["inventory"]
-settings = inventory["github"]["repositories"]["mockingbird"]
+settings = {
+    "default_branch": "main",
+    "managed_publisher": False,
+    "required_status_checks": ["Commitlint", "Check"],
+}
 writes = []
 commit = {"sha": "b" * 40, "commit": {"message": "original publisher", "committer": {"name": "GitHub", "email": "noreply@github.com"}},
           "files": [{"filename": ".github/workflows/publish.yml", "status": "added"}]}

@@ -43,18 +43,3 @@ The original encrypted owner-operation state, browser profile, baselines,
 receipts, private source backup and cancellation plan/apply proof remain under
 ignored `.domain-migration/`. Preserve these recovery records; do not commit or
 publish them or replay old migration plans.
-
-## Dedicated public-fleet zone
-
-The planned control origin for Mockingbird public fleets is
-`https://emulates.dev`, with fleet and local-app aliases under
-`*.emulates.dev`. This replaces the parked Squarespace landing page and
-retains its SPF and DMARC records. The registration remains at Squarespace.
-
-Foundation creates the dedicated Cloudflare zone and returns its assigned
-nameservers in `domain_nameservers`. The registrar owner sets those exact
-nameservers at Squarespace after confirming the zone is ready for delegation.
-The assigned pair must match inventory. Once active, verify the control
-`/health` endpoint and TLS on a generated fleet subdomain before publishing
-the origin to consumers. A pending zone and a passing OpenTofu plan alone
-do not verify public service readiness.

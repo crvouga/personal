@@ -199,12 +199,11 @@ The branch ruleset and generated credentials move to generic resource addresses;
 review the saved plans to confirm no table destruction, credential rotation,
 workflow overwrite or branch protection removal.
 
-Mockingbird also owns its protected publisher. Its `removed` block forgets the
-platform file resource without rewriting or deleting the live workflow. Its
-existing ruleset moves to the generic resource address with Commitlint and Check
-required, the same two checks Mockingbird's own `bun run pr:ready ruleset` enforces.
-GitGuardian is not required there: it never reports on Mockingbird's pull requests,
-so requiring it blocked every merge.
+Mockingbird is fully self-contained and no longer managed by this repository:
+its former Railway services, `emulates.dev` zone, `mockingbird-public-fleets`
+Worker, `mockingbird_fleet` schema, and GitHub repository/ruleset/label/secret
+resources have all been retired or handed off (`destroy = false` for the GitHub
+repository resources so `crvouga/mockingbird` keeps its settings intact).
 
 ## Normal operations
 
