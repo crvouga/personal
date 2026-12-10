@@ -739,8 +739,8 @@
         },
         "bundled_workers": {},
         "static_workers": {
-          "homelab-dashboard": {
-            "script_name": "homelab-dashboard",
+          "homelab": {
+            "script_name": "homelab",
             "hostname": "homelab.chrisvouga.dev",
             "html_file": "homelab-dashboard/index.html"
           }

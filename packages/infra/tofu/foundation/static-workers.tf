@@ -35,3 +35,17 @@ resource "cloudflare_workers_custom_domain" "static" {
   service     = cloudflare_workers_script.static[each.key].script_name
   environment = "production"
 }
+
+# The dashboard Worker was renamed from homelab-dashboard to homelab. Moving the
+# instances makes the rename a replacement of the same resources, so OpenTofu
+# detaches the custom domain before deleting the old script and attaches it to
+# the new one afterwards, instead of racing two attachments of one hostname.
+moved {
+  from = cloudflare_workers_script.static["homelab-dashboard"]
+  to   = cloudflare_workers_script.static["homelab"]
+}
+
+moved {
+  from = cloudflare_workers_custom_domain.static["homelab-dashboard"]
+  to   = cloudflare_workers_custom_domain.static["homelab"]
+}

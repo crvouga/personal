@@ -251,7 +251,7 @@ run "homelab_dashboard_and_router_dns" {
     error_message = "GL-MT3000 must resolve via an unproxied Cloudflare A record to 192.168.8.1."
   }
   assert {
-    condition     = cloudflare_workers_script.static["homelab-dashboard"].script_name == "homelab-dashboard" && cloudflare_workers_custom_domain.static["homelab-dashboard"].hostname == "homelab.chrisvouga.dev" && cloudflare_workers_custom_domain.static["homelab-dashboard"].service == "homelab-dashboard"
+    condition     = cloudflare_workers_script.static["homelab"].script_name == "homelab" && cloudflare_workers_custom_domain.static["homelab"].hostname == "homelab.chrisvouga.dev" && cloudflare_workers_custom_domain.static["homelab"].service == "homelab"
     error_message = "The homelab dashboard Worker must serve homelab.chrisvouga.dev."
   }
 }
