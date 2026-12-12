@@ -28,7 +28,7 @@ jobs:
   panel:
     name: Candidate panel
     # OIDC to Vault only works for branches in this repository.
-    if: github.repository == 'crvouga/personal' && (github.event_name != 'pull_request'
+    if: github.repository == 'crvouga-organization/personal' && (github.event_name != 'pull_request'
       || github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 30

@@ -43,7 +43,7 @@ defaults:
 jobs:
   worker-bundles:
     name: Build approved Worker bundles
-    if: github.repository == 'crvouga/personal' && github.ref == 'refs/heads/main'
+    if: github.repository == 'crvouga-organization/personal' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -106,7 +106,7 @@ jobs:
       id-token: write
     name: Deploy
     if: >-
-      !cancelled() && github.repository == 'crvouga/personal' && github.ref == 'refs/heads/main'
+      !cancelled() && github.repository == 'crvouga-organization/personal' && github.ref == 'refs/heads/main'
       && needs.worker-bundles.result == 'success'
       && (needs.publish-worker-bundles.result == 'success' || needs.publish-worker-bundles.result == 'skipped')
     runs-on: ubuntu-latest
@@ -210,7 +210,7 @@ jobs:
           cache-from: type=registry,ref=ghcr.io/crvouga/chrisvouga-vault:buildcache
           cache-to: type=registry,ref=ghcr.io/crvouga/chrisvouga-vault:buildcache,mode=max,ignore-error=true
           labels: >
-            org.opencontainers.image.source=https://github.com/crvouga/personal
+            org.opencontainers.image.source=https://github.com/crvouga-organization/personal
 
             org.opencontainers.image.description=Standalone OpenBao vault for
             chrisvouga.dev
@@ -309,7 +309,7 @@ jobs:
   failure_issues:
     name: Open or close failure issues
     if: "!cancelled() && github.event_name != 'push' && github.ref == 'refs/heads/main' &&
-      github.repository == 'crvouga/personal'"
+      github.repository == 'crvouga-organization/personal'"
     needs: deploy
     runs-on: ubuntu-latest
     timeout-minutes: 5

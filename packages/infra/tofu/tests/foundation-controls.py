@@ -13,6 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 tofu_root = Path(__file__).resolve().parents[1]
 inventory = json.loads((tofu_root / "modules/inventory/inventory.tf.json").read_text())["locals"]["inventory"]
 repository = inventory["github"]["infra_repo"]
+owner = {"login": inventory["github"]["org"], "id": 2, "type": "Organization"}
 repository_name = repository.split("/")[1]
 project_id = "00000000-0000-4000-8000-000000000001"
 environment_id = "00000000-0000-4000-8000-000000000002"
@@ -35,8 +36,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         path = self.path.split("?", 1)[0]
-        if "/orgs/" in path:
-            return self.reply({"message": "Not Found"}, 404)
+        if path.endswith("/orgs/" + owner["login"]):
+            return self.reply(owner)
         if "/users/" in path:
             return self.reply({"login": "crvouga", "id": 1, "type": "User"})
         if path.endswith("/vulnerability-alerts"):
@@ -46,7 +47,7 @@ class Handler(BaseHTTPRequestHandler):
         if path.endswith("/repos/" + repository):
             settings = inventory["github"]["pr_ready"]["repo_settings"]
             return self.reply({**settings, "id": 123, "name": repository_name, "full_name": repository,
-                               "owner": {"login": "crvouga", "id": 1, "type": "User"},
+                               "owner": owner,
                                "private": False, "permissions": {"admin": True}, "has_pages": False})
         raise AssertionError("Unexpected GitHub read: " + path)
 
@@ -145,7 +146,7 @@ terraform {{
   required_providers {{ github = {{ source = "integrations/github", version = "= 6.13.0" }} }}
 }}
 provider "github" {{
-  owner = "crvouga"
+  owner = "{owner['login']}"
   token = "test-github-token"
   base_url = "http://127.0.0.1:{server.server_port}/"
 }}
