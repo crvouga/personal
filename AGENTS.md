@@ -4,6 +4,8 @@
 
 All code is written by agents and merged by CI; nobody reviews it. CI is the only gate.
 
+GitHub quota is shared. Use local Git for history and diffs. Assign one watcher per PR or CI run, prefer T3 watch events for PRs, and never run parallel polling loops. Stop watching terminal or inactive work. Honor Retry-After and reset times with jitter; do not retry mutations blindly. A paused or unavailable check is not a pass.
+
 - Only pick up issues labeled `ready`. One task = one small PR.
 - Branch from fresh `main`: `git fetch origin && git switch -c agent/<task>-<slug> origin/main` (T3 worktrees use `t3/*`; both count as agent branches). Never push to `main`.
 - Open the PR as a draft, run `bun run check` until it passes, then mark it ready. Marking an agent PR ready turns on squash auto-merge, so it merges by itself once `Check` passes (`gh pr merge --auto --squash` does the same by hand).

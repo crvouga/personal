@@ -43,7 +43,8 @@ async function statusCommand(): Promise<Outcome> {
   const snapshot = await localSnapshot();
   const branch = await currentBranch();
   const pr = await viewPr(branch);
-  const checks = pr ? summarizeChecks(await pollChecks(branch)) : null;
+  const checks =
+    pr?.state === 'OPEN' ? summarizeChecks(await pollChecks(branch)) : null;
   return ok({
     ...snapshot,
     pr,
