@@ -240,7 +240,7 @@ function checksOutcome(
 
 export async function checksCommand(flags: Flags): Promise<Outcome> {
   const branch = await currentBranch();
-  const intervalMs = intFlag(flags, 'interval', 20) * 1000;
+  const intervalMs = intFlag(flags, 'interval', 60) * 1000;
   const deadline = Date.now() + intFlag(flags, 'timeout', 1800) * 1000;
   for (;;) {
     const poll = await pollChecks(branch);
