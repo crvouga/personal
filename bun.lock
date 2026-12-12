@@ -207,7 +207,7 @@
       "name": "@pkgs/workstation",
       "version": "0.0.0",
       "dependencies": {
-        "@crvouga/homelab": "0.39.1",
+        "@crvouga/homelab": "0.40.0",
         "@inquirer/prompts": "catalog:",
         "@pkgs/assert": "workspace:*",
         "@pkgs/openrouter": "workspace:*",
@@ -409,7 +409,7 @@
 
     "@conventional-changelog/template": ["@conventional-changelog/template@1.4.0", "", {}, "sha512-aalGyl7dbB5PArRebDIX43ZvBlXrYm9uWzGJ26t+4SzJVPsOuvfILGGbw5X4yX7i50YEmJ8zvbiWnqH/AAnZqg=="],
 
-    "@crvouga/homelab": ["@crvouga/homelab@0.39.1", "", { "dependencies": { "@inquirer/prompts": "9.0.0", "boxen": "9.0.0", "bun": "1.4.5", "chalk": "6.0.1", "cli-table3": "0.6.5", "commander": "15.1.0", "fuse.js": "7.5.0", "ora": "10.0.0", "p-limit": "7.3.3", "p-wait-for": "7.0.0", "write-file-atomic": "8.0.0", "yaml": "2.9.1", "zod": "4.6.7" }, "bin": { "homelab": "bin/homelab.mjs" } }, "sha512-7QYAnofyz9/T8+vf6et5s5uL5oRHlIgwgh8v/gt2gUSzv5EN208fwqnRugJFCC49dUGs4CIjWBzXECaNpbEpdw=="],
+    "@crvouga/homelab": ["@crvouga/homelab@0.40.0", "", { "dependencies": { "@inquirer/prompts": "9.0.0", "boxen": "9.0.0", "bun": "1.4.5", "chalk": "6.0.1", "cli-table3": "0.6.5", "commander": "15.1.0", "fuse.js": "7.5.0", "ora": "10.0.0", "p-limit": "7.3.3", "p-wait-for": "7.0.0", "write-file-atomic": "8.0.0", "yaml": "2.9.1", "zod": "4.6.7" }, "bin": { "homelab": "bin/homelab.mjs" } }, "sha512-PKGzxB7M6PPkIIj5gbsui26ONl7KTB+xh890xEdTAKejO1ItOBX2xnaTvAqPnAtk07qf5fNMMmnTsozfwuPzlQ=="],
 
     "@crvouga/personal": ["@crvouga/personal@workspace:packages/personal-cli"],
 
