@@ -207,7 +207,7 @@
       "name": "@pkgs/workstation",
       "version": "0.0.0",
       "dependencies": {
-        "@crvouga/homelab": "0.36.5",
+        "@crvouga/homelab": "0.39.1",
         "@inquirer/prompts": "catalog:",
         "@pkgs/assert": "workspace:*",
         "@pkgs/openrouter": "workspace:*",
@@ -409,7 +409,7 @@
 
     "@conventional-changelog/template": ["@conventional-changelog/template@1.4.0", "", {}, "sha512-aalGyl7dbB5PArRebDIX43ZvBlXrYm9uWzGJ26t+4SzJVPsOuvfILGGbw5X4yX7i50YEmJ8zvbiWnqH/AAnZqg=="],
 
-    "@crvouga/homelab": ["@crvouga/homelab@0.36.5", "", { "dependencies": { "@inquirer/prompts": "8.8.1", "boxen": "9.0.0", "bun": "1.4.5", "chalk": "6.0.1", "cli-table3": "0.6.5", "commander": "15.1.0", "fuse.js": "7.5.0", "ora": "10.0.0", "p-wait-for": "7.0.0", "write-file-atomic": "8.0.0", "yaml": "^2.8.0", "zod": "4.6.7" }, "bin": { "homelab": "bin/homelab.mjs" } }, "sha512-jMVDn/sPTrfFXC97aI4xzX26VOC6gpEn5Hp3F/Gg8h/FOF2t6xeCggn/52eritIaBBXoJBqmRB/wKS5IQghoTg=="],
+    "@crvouga/homelab": ["@crvouga/homelab@0.39.1", "", { "dependencies": { "@inquirer/prompts": "9.0.0", "boxen": "9.0.0", "bun": "1.4.5", "chalk": "6.0.1", "cli-table3": "0.6.5", "commander": "15.1.0", "fuse.js": "7.5.0", "ora": "10.0.0", "p-limit": "7.3.3", "p-wait-for": "7.0.0", "write-file-atomic": "8.0.0", "yaml": "2.9.1", "zod": "4.6.7" }, "bin": { "homelab": "bin/homelab.mjs" } }, "sha512-7QYAnofyz9/T8+vf6et5s5uL5oRHlIgwgh8v/gt2gUSzv5EN208fwqnRugJFCC49dUGs4CIjWBzXECaNpbEpdw=="],
 
     "@crvouga/personal": ["@crvouga/personal@workspace:packages/personal-cli"],
 
@@ -1987,6 +1987,8 @@
 
     "@conventional-changelog/git-client/semver": ["semver@7.8.5", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-Y7/KDsb8LjooZpwaqGyulO6DQlksgCncchHGk+sZIY4SBvUocMBEFH5Ur1fI4dV+Jvl0w6cjvucaIi40puRioA=="],
 
+    "@crvouga/homelab/@inquirer/prompts": ["@inquirer/prompts@9.0.0", "", { "dependencies": { "@inquirer/checkbox": "^6.0.0", "@inquirer/confirm": "^7.0.0", "@inquirer/editor": "^6.0.0", "@inquirer/expand": "^6.0.0", "@inquirer/input": "^6.0.0", "@inquirer/number": "^5.0.0", "@inquirer/password": "^6.0.0", "@inquirer/rawlist": "^6.0.0", "@inquirer/search": "^5.0.0", "@inquirer/select": "^6.0.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-HYgPpvwYk/TNWZJ7jVxU19/OEyS5r875vjnNwyy4oylAT5fZh8NKY6QlRX34PXTZILrcvxej7D0rZxi41GRg5Q=="],
+
     "@emnapi/core/tslib": ["tslib@2.8.1", "", {}, "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w=="],
 
     "@emnapi/runtime/tslib": ["tslib@2.8.1", "", {}, "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w=="],
@@ -2189,6 +2191,26 @@
 
     "@commitlint/config-validator/ajv/json-schema-traverse": ["json-schema-traverse@1.0.0", "", {}, "sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug=="],
 
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/checkbox": ["@inquirer/checkbox@6.0.0", "", { "dependencies": { "@inquirer/ansi": "^3.0.0", "@inquirer/core": "^13.0.0", "@inquirer/figures": "^3.0.0", "@inquirer/type": "5.0.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-D9AkyqcipQsUvdGv5Lt1gGR70fIsF4N97atL93rxZPlfUHTStWgVv/DBmteUprNBYsSRH6j0LYcF5hy9WhFdww=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/confirm": ["@inquirer/confirm@7.0.0", "", { "dependencies": { "@inquirer/core": "^13.0.0", "@inquirer/type": "5.0.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-tGTIicOClKThpxfQuGZZXSsWlYPUHA6nIXrmsSpzUe3nDTqp+yz4CMR9Yk7/g89aW7iRAIOvCTtsx1XHey4UBQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/editor": ["@inquirer/editor@6.0.0", "", { "dependencies": { "@inquirer/core": "^13.0.0", "@inquirer/external-editor": "^4.0.0", "@inquirer/type": "5.0.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-cOj1GNjAL7mtBo6NMGZy6/BSl2YLyjoXsm/7Xk5J6OAzC9b6hclfbi12i0jc/cDpMKnUmn+oEER2Yo8GXRI9tQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/expand": ["@inquirer/expand@6.0.0", "", { "dependencies": { "@inquirer/core": "^13.0.0", "@inquirer/type": "5.0.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-AvGBQ5lNoA5ifPPYioSwXcmFVtnwD48y2ySRPnbO3gySgQFNDOc2kzjCaa8t3dIRW8j1qYmZa+QtIF0mtDFksw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/input": ["@inquirer/input@6.0.0", "", { "dependencies": { "@inquirer/core": "^13.0.0", "@inquirer/type": "5.0.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-ZNBZwrlSFeeupSxQNubeO1bWLKWkaTk6LThCJS77EcpgmCotcaEjEr8Cf2ceGU8+WJTj4xG3Q6otwFeiF5f2Mg=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/number": ["@inquirer/number@5.0.0", "", { "dependencies": { "@inquirer/core": "^13.0.0", "@inquirer/type": "5.0.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-Mgxw/f5L7WlfibOxTxSaFzI30m90rf9jF0uoI8mkqlrD1A6C2Zzr0NsHixtYD6+sV3BIK+giPGhFw4mVxIyYbA=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/password": ["@inquirer/password@6.0.0", "", { "dependencies": { "@inquirer/ansi": "^3.0.0", "@inquirer/core": "^13.0.0", "@inquirer/type": "5.0.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-gEJ/W6drDvcam59YN0zKkDU9ygjnwOB7nlnPnWOi2oh6j8HmsmfxUWQ8CeW1OTmQHx/6ozqXWn1XWkrdUO2mIw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/rawlist": ["@inquirer/rawlist@6.0.0", "", { "dependencies": { "@inquirer/core": "^13.0.0", "@inquirer/type": "5.0.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-8+DY+YnuW9ORlHK90plcCkIfztRntfEDi/TXwa1qLGeK0oQ9XHEIcN2TV9YxFCW63GVvwE3XVCYq2OdvCLngYQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/search": ["@inquirer/search@5.0.0", "", { "dependencies": { "@inquirer/core": "^13.0.0", "@inquirer/figures": "^3.0.0", "@inquirer/type": "5.0.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-QOCAuveiETw7r+YWP0dvYwOmEiiVfiwkR3PAjhkZMFNeHR+EkMY7FHZDIxU3Wx0m2VmeR0NhWeUFYYMY5ai2pw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/select": ["@inquirer/select@6.0.0", "", { "dependencies": { "@inquirer/ansi": "^3.0.0", "@inquirer/core": "^13.0.0", "@inquirer/figures": "^3.0.0", "@inquirer/type": "5.0.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-MLurEATHk4YQMT7p9gHU1ISse0GsYlajzsOXx1+kdyMqmA6ntj+nSBQcK+T274Wj0rzQnUoHEqrOmcypgl9ysw=="],
+
     "@rolldown/binding-wasm32-wasi/@emnapi/core/@emnapi/wasi-threads": ["@emnapi/wasi-threads@2.2.0", "", { "dependencies": { "tslib": "^2.4.0" } }, "sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw=="],
 
     "@rolldown/binding-wasm32-wasi/@emnapi/core/tslib": ["tslib@2.8.1", "", {}, "sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w=="],
@@ -2287,6 +2309,60 @@
 
     "yaml-language-server/ajv/json-schema-traverse": ["json-schema-traverse@1.0.0", "", {}, "sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug=="],
 
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/checkbox/@inquirer/ansi": ["@inquirer/ansi@3.0.0", "", {}, "sha512-8pNussqb3nGqsQsCVy88QFufzJ6rd+S0oVbyGgAEnADlUgUGK2pmZa+jTKGLKLeaklgybN9e28ADhccrT/TAgQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/checkbox/@inquirer/core": ["@inquirer/core@13.0.0", "", { "dependencies": { "@inquirer/ansi": "^3.0.0", "@inquirer/figures": "^3.0.0", "@inquirer/type": "5.0.0", "cli-width": "^4.1.0", "fast-string-width": "^3.0.2", "fast-wrap-ansi": "^0.2.0", "mute-stream": "^4.0.0", "signal-exit": "^4.1.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-4c9wWVTqyCLzwf7reqClSmlnRlAxSny90b+FujztqtpICw+hrU9hDLvuflE20y/vQYuMV6e3N8xIPuQKfKw+dQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/checkbox/@inquirer/figures": ["@inquirer/figures@3.0.0", "", {}, "sha512-ky0IXEptzTbT/z8OhIbk2L/jl3VMHMsdROXZPgMgsrdZQrMaTumKVA9hydmSt9nJnhBTdDKY3yF5u1/0sBJQ4A=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/checkbox/@inquirer/type": ["@inquirer/type@5.0.0", "", { "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-hfKzrHRF+4MP/xhKEIDKw37ZiltPj8HvELkd27ejuu9u0ux7aVuilOt/kh51KgvOyrTDdP/FhpWJWcSO+xUyQw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/confirm/@inquirer/core": ["@inquirer/core@13.0.0", "", { "dependencies": { "@inquirer/ansi": "^3.0.0", "@inquirer/figures": "^3.0.0", "@inquirer/type": "5.0.0", "cli-width": "^4.1.0", "fast-string-width": "^3.0.2", "fast-wrap-ansi": "^0.2.0", "mute-stream": "^4.0.0", "signal-exit": "^4.1.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-4c9wWVTqyCLzwf7reqClSmlnRlAxSny90b+FujztqtpICw+hrU9hDLvuflE20y/vQYuMV6e3N8xIPuQKfKw+dQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/confirm/@inquirer/type": ["@inquirer/type@5.0.0", "", { "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-hfKzrHRF+4MP/xhKEIDKw37ZiltPj8HvELkd27ejuu9u0ux7aVuilOt/kh51KgvOyrTDdP/FhpWJWcSO+xUyQw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/editor/@inquirer/core": ["@inquirer/core@13.0.0", "", { "dependencies": { "@inquirer/ansi": "^3.0.0", "@inquirer/figures": "^3.0.0", "@inquirer/type": "5.0.0", "cli-width": "^4.1.0", "fast-string-width": "^3.0.2", "fast-wrap-ansi": "^0.2.0", "mute-stream": "^4.0.0", "signal-exit": "^4.1.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-4c9wWVTqyCLzwf7reqClSmlnRlAxSny90b+FujztqtpICw+hrU9hDLvuflE20y/vQYuMV6e3N8xIPuQKfKw+dQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/editor/@inquirer/external-editor": ["@inquirer/external-editor@4.0.0", "", { "dependencies": { "chardet": "^2.1.1", "iconv-lite": "^0.7.2" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-/e75oDjQzMygyqwgwaD03KwZ3pj4+1NJbEf6T0eTG5DX246XwXmKF85YOD39QnPo5a764zyrcWN52pppgSQllQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/editor/@inquirer/type": ["@inquirer/type@5.0.0", "", { "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-hfKzrHRF+4MP/xhKEIDKw37ZiltPj8HvELkd27ejuu9u0ux7aVuilOt/kh51KgvOyrTDdP/FhpWJWcSO+xUyQw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/expand/@inquirer/core": ["@inquirer/core@13.0.0", "", { "dependencies": { "@inquirer/ansi": "^3.0.0", "@inquirer/figures": "^3.0.0", "@inquirer/type": "5.0.0", "cli-width": "^4.1.0", "fast-string-width": "^3.0.2", "fast-wrap-ansi": "^0.2.0", "mute-stream": "^4.0.0", "signal-exit": "^4.1.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-4c9wWVTqyCLzwf7reqClSmlnRlAxSny90b+FujztqtpICw+hrU9hDLvuflE20y/vQYuMV6e3N8xIPuQKfKw+dQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/expand/@inquirer/type": ["@inquirer/type@5.0.0", "", { "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-hfKzrHRF+4MP/xhKEIDKw37ZiltPj8HvELkd27ejuu9u0ux7aVuilOt/kh51KgvOyrTDdP/FhpWJWcSO+xUyQw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/input/@inquirer/core": ["@inquirer/core@13.0.0", "", { "dependencies": { "@inquirer/ansi": "^3.0.0", "@inquirer/figures": "^3.0.0", "@inquirer/type": "5.0.0", "cli-width": "^4.1.0", "fast-string-width": "^3.0.2", "fast-wrap-ansi": "^0.2.0", "mute-stream": "^4.0.0", "signal-exit": "^4.1.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-4c9wWVTqyCLzwf7reqClSmlnRlAxSny90b+FujztqtpICw+hrU9hDLvuflE20y/vQYuMV6e3N8xIPuQKfKw+dQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/input/@inquirer/type": ["@inquirer/type@5.0.0", "", { "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-hfKzrHRF+4MP/xhKEIDKw37ZiltPj8HvELkd27ejuu9u0ux7aVuilOt/kh51KgvOyrTDdP/FhpWJWcSO+xUyQw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/number/@inquirer/core": ["@inquirer/core@13.0.0", "", { "dependencies": { "@inquirer/ansi": "^3.0.0", "@inquirer/figures": "^3.0.0", "@inquirer/type": "5.0.0", "cli-width": "^4.1.0", "fast-string-width": "^3.0.2", "fast-wrap-ansi": "^0.2.0", "mute-stream": "^4.0.0", "signal-exit": "^4.1.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-4c9wWVTqyCLzwf7reqClSmlnRlAxSny90b+FujztqtpICw+hrU9hDLvuflE20y/vQYuMV6e3N8xIPuQKfKw+dQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/number/@inquirer/type": ["@inquirer/type@5.0.0", "", { "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-hfKzrHRF+4MP/xhKEIDKw37ZiltPj8HvELkd27ejuu9u0ux7aVuilOt/kh51KgvOyrTDdP/FhpWJWcSO+xUyQw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/password/@inquirer/ansi": ["@inquirer/ansi@3.0.0", "", {}, "sha512-8pNussqb3nGqsQsCVy88QFufzJ6rd+S0oVbyGgAEnADlUgUGK2pmZa+jTKGLKLeaklgybN9e28ADhccrT/TAgQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/password/@inquirer/core": ["@inquirer/core@13.0.0", "", { "dependencies": { "@inquirer/ansi": "^3.0.0", "@inquirer/figures": "^3.0.0", "@inquirer/type": "5.0.0", "cli-width": "^4.1.0", "fast-string-width": "^3.0.2", "fast-wrap-ansi": "^0.2.0", "mute-stream": "^4.0.0", "signal-exit": "^4.1.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-4c9wWVTqyCLzwf7reqClSmlnRlAxSny90b+FujztqtpICw+hrU9hDLvuflE20y/vQYuMV6e3N8xIPuQKfKw+dQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/password/@inquirer/type": ["@inquirer/type@5.0.0", "", { "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-hfKzrHRF+4MP/xhKEIDKw37ZiltPj8HvELkd27ejuu9u0ux7aVuilOt/kh51KgvOyrTDdP/FhpWJWcSO+xUyQw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/rawlist/@inquirer/core": ["@inquirer/core@13.0.0", "", { "dependencies": { "@inquirer/ansi": "^3.0.0", "@inquirer/figures": "^3.0.0", "@inquirer/type": "5.0.0", "cli-width": "^4.1.0", "fast-string-width": "^3.0.2", "fast-wrap-ansi": "^0.2.0", "mute-stream": "^4.0.0", "signal-exit": "^4.1.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-4c9wWVTqyCLzwf7reqClSmlnRlAxSny90b+FujztqtpICw+hrU9hDLvuflE20y/vQYuMV6e3N8xIPuQKfKw+dQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/rawlist/@inquirer/type": ["@inquirer/type@5.0.0", "", { "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-hfKzrHRF+4MP/xhKEIDKw37ZiltPj8HvELkd27ejuu9u0ux7aVuilOt/kh51KgvOyrTDdP/FhpWJWcSO+xUyQw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/search/@inquirer/core": ["@inquirer/core@13.0.0", "", { "dependencies": { "@inquirer/ansi": "^3.0.0", "@inquirer/figures": "^3.0.0", "@inquirer/type": "5.0.0", "cli-width": "^4.1.0", "fast-string-width": "^3.0.2", "fast-wrap-ansi": "^0.2.0", "mute-stream": "^4.0.0", "signal-exit": "^4.1.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-4c9wWVTqyCLzwf7reqClSmlnRlAxSny90b+FujztqtpICw+hrU9hDLvuflE20y/vQYuMV6e3N8xIPuQKfKw+dQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/search/@inquirer/figures": ["@inquirer/figures@3.0.0", "", {}, "sha512-ky0IXEptzTbT/z8OhIbk2L/jl3VMHMsdROXZPgMgsrdZQrMaTumKVA9hydmSt9nJnhBTdDKY3yF5u1/0sBJQ4A=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/search/@inquirer/type": ["@inquirer/type@5.0.0", "", { "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-hfKzrHRF+4MP/xhKEIDKw37ZiltPj8HvELkd27ejuu9u0ux7aVuilOt/kh51KgvOyrTDdP/FhpWJWcSO+xUyQw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/select/@inquirer/ansi": ["@inquirer/ansi@3.0.0", "", {}, "sha512-8pNussqb3nGqsQsCVy88QFufzJ6rd+S0oVbyGgAEnADlUgUGK2pmZa+jTKGLKLeaklgybN9e28ADhccrT/TAgQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/select/@inquirer/core": ["@inquirer/core@13.0.0", "", { "dependencies": { "@inquirer/ansi": "^3.0.0", "@inquirer/figures": "^3.0.0", "@inquirer/type": "5.0.0", "cli-width": "^4.1.0", "fast-string-width": "^3.0.2", "fast-wrap-ansi": "^0.2.0", "mute-stream": "^4.0.0", "signal-exit": "^4.1.0" }, "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-4c9wWVTqyCLzwf7reqClSmlnRlAxSny90b+FujztqtpICw+hrU9hDLvuflE20y/vQYuMV6e3N8xIPuQKfKw+dQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/select/@inquirer/figures": ["@inquirer/figures@3.0.0", "", {}, "sha512-ky0IXEptzTbT/z8OhIbk2L/jl3VMHMsdROXZPgMgsrdZQrMaTumKVA9hydmSt9nJnhBTdDKY3yF5u1/0sBJQ4A=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/select/@inquirer/type": ["@inquirer/type@5.0.0", "", { "peerDependencies": { "@types/node": ">=18" }, "optionalPeers": ["@types/node"] }, "sha512-hfKzrHRF+4MP/xhKEIDKw37ZiltPj8HvELkd27ejuu9u0ux7aVuilOt/kh51KgvOyrTDdP/FhpWJWcSO+xUyQw=="],
+
     "cli-table3/string-width/strip-ansi/ansi-regex": ["ansi-regex@5.0.1", "", {}, "sha512-quJQXlTSUGL2LH9SUXo8VwsY4soanhgo6LNSm84E1LBcE8s3O0wpdiRzyR9z/ZZJMlMWv37qOOb9pdJlMUEKFQ=="],
 
     "eslint-plugin-lingui/@typescript-eslint/utils/@typescript-eslint/scope-manager/@typescript-eslint/visitor-keys": ["@typescript-eslint/visitor-keys@8.72.1", "", { "dependencies": { "@typescript-eslint/types": "8.72.1", "eslint-visitor-keys": "^5.0.0" } }, "sha512-SB8xqipSzZHUePCCLNeYxqnxq83X61/qzNhjQGbTfjxGZIeOEP7tBgWYX05Tcd6CgE02WdTJnh5b8kMZJ/+bnQ=="],
@@ -2302,6 +2378,96 @@
     "eslint-plugin-lingui/@typescript-eslint/utils/@typescript-eslint/typescript-estree/semver": ["semver@7.8.6", "", { "bin": { "semver": "bin/semver.js" } }, "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw=="],
 
     "inquirer/cli-cursor/restore-cursor/onetime": ["onetime@5.1.2", "", { "dependencies": { "mimic-fn": "^2.1.0" } }, "sha512-kbpaSSGJTWdAY5KPVeMOKXSrPtr8C8C7wodJbcsd51jRnmD+GZu8Y0VoU6Dm5Z4vWr0Ig/1NKuWRKf7j5aaYSg=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/checkbox/@inquirer/core/cli-width": ["cli-width@4.1.0", "", {}, "sha512-ouuZd4/dm2Sw5Gmqy6bGyNNNe1qt9RpmxveLSO7KcgsTnU7RXfsw+/bukWGo1abgBiMAic068rclZsO4IWmmxQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/checkbox/@inquirer/core/mute-stream": ["mute-stream@4.0.0", "", {}, "sha512-gSrprq0fJ3EiOErzjdIZrjysVVmJ4uu1QWfCDss5LypA5OXvrMje5Ym5z6V6RLyJ2eF87lasX7t6a0AnFvZblg=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/checkbox/@inquirer/core/signal-exit": ["signal-exit@4.1.0", "", {}, "sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/confirm/@inquirer/core/@inquirer/ansi": ["@inquirer/ansi@3.0.0", "", {}, "sha512-8pNussqb3nGqsQsCVy88QFufzJ6rd+S0oVbyGgAEnADlUgUGK2pmZa+jTKGLKLeaklgybN9e28ADhccrT/TAgQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/confirm/@inquirer/core/@inquirer/figures": ["@inquirer/figures@3.0.0", "", {}, "sha512-ky0IXEptzTbT/z8OhIbk2L/jl3VMHMsdROXZPgMgsrdZQrMaTumKVA9hydmSt9nJnhBTdDKY3yF5u1/0sBJQ4A=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/confirm/@inquirer/core/cli-width": ["cli-width@4.1.0", "", {}, "sha512-ouuZd4/dm2Sw5Gmqy6bGyNNNe1qt9RpmxveLSO7KcgsTnU7RXfsw+/bukWGo1abgBiMAic068rclZsO4IWmmxQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/confirm/@inquirer/core/mute-stream": ["mute-stream@4.0.0", "", {}, "sha512-gSrprq0fJ3EiOErzjdIZrjysVVmJ4uu1QWfCDss5LypA5OXvrMje5Ym5z6V6RLyJ2eF87lasX7t6a0AnFvZblg=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/confirm/@inquirer/core/signal-exit": ["signal-exit@4.1.0", "", {}, "sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/editor/@inquirer/core/@inquirer/ansi": ["@inquirer/ansi@3.0.0", "", {}, "sha512-8pNussqb3nGqsQsCVy88QFufzJ6rd+S0oVbyGgAEnADlUgUGK2pmZa+jTKGLKLeaklgybN9e28ADhccrT/TAgQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/editor/@inquirer/core/@inquirer/figures": ["@inquirer/figures@3.0.0", "", {}, "sha512-ky0IXEptzTbT/z8OhIbk2L/jl3VMHMsdROXZPgMgsrdZQrMaTumKVA9hydmSt9nJnhBTdDKY3yF5u1/0sBJQ4A=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/editor/@inquirer/core/cli-width": ["cli-width@4.1.0", "", {}, "sha512-ouuZd4/dm2Sw5Gmqy6bGyNNNe1qt9RpmxveLSO7KcgsTnU7RXfsw+/bukWGo1abgBiMAic068rclZsO4IWmmxQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/editor/@inquirer/core/mute-stream": ["mute-stream@4.0.0", "", {}, "sha512-gSrprq0fJ3EiOErzjdIZrjysVVmJ4uu1QWfCDss5LypA5OXvrMje5Ym5z6V6RLyJ2eF87lasX7t6a0AnFvZblg=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/editor/@inquirer/core/signal-exit": ["signal-exit@4.1.0", "", {}, "sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/editor/@inquirer/external-editor/iconv-lite": ["iconv-lite@0.7.3", "", { "dependencies": { "safer-buffer": ">= 2.1.2 < 3.0.0" } }, "sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/expand/@inquirer/core/@inquirer/ansi": ["@inquirer/ansi@3.0.0", "", {}, "sha512-8pNussqb3nGqsQsCVy88QFufzJ6rd+S0oVbyGgAEnADlUgUGK2pmZa+jTKGLKLeaklgybN9e28ADhccrT/TAgQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/expand/@inquirer/core/@inquirer/figures": ["@inquirer/figures@3.0.0", "", {}, "sha512-ky0IXEptzTbT/z8OhIbk2L/jl3VMHMsdROXZPgMgsrdZQrMaTumKVA9hydmSt9nJnhBTdDKY3yF5u1/0sBJQ4A=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/expand/@inquirer/core/cli-width": ["cli-width@4.1.0", "", {}, "sha512-ouuZd4/dm2Sw5Gmqy6bGyNNNe1qt9RpmxveLSO7KcgsTnU7RXfsw+/bukWGo1abgBiMAic068rclZsO4IWmmxQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/expand/@inquirer/core/mute-stream": ["mute-stream@4.0.0", "", {}, "sha512-gSrprq0fJ3EiOErzjdIZrjysVVmJ4uu1QWfCDss5LypA5OXvrMje5Ym5z6V6RLyJ2eF87lasX7t6a0AnFvZblg=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/expand/@inquirer/core/signal-exit": ["signal-exit@4.1.0", "", {}, "sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/input/@inquirer/core/@inquirer/ansi": ["@inquirer/ansi@3.0.0", "", {}, "sha512-8pNussqb3nGqsQsCVy88QFufzJ6rd+S0oVbyGgAEnADlUgUGK2pmZa+jTKGLKLeaklgybN9e28ADhccrT/TAgQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/input/@inquirer/core/@inquirer/figures": ["@inquirer/figures@3.0.0", "", {}, "sha512-ky0IXEptzTbT/z8OhIbk2L/jl3VMHMsdROXZPgMgsrdZQrMaTumKVA9hydmSt9nJnhBTdDKY3yF5u1/0sBJQ4A=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/input/@inquirer/core/cli-width": ["cli-width@4.1.0", "", {}, "sha512-ouuZd4/dm2Sw5Gmqy6bGyNNNe1qt9RpmxveLSO7KcgsTnU7RXfsw+/bukWGo1abgBiMAic068rclZsO4IWmmxQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/input/@inquirer/core/mute-stream": ["mute-stream@4.0.0", "", {}, "sha512-gSrprq0fJ3EiOErzjdIZrjysVVmJ4uu1QWfCDss5LypA5OXvrMje5Ym5z6V6RLyJ2eF87lasX7t6a0AnFvZblg=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/input/@inquirer/core/signal-exit": ["signal-exit@4.1.0", "", {}, "sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/number/@inquirer/core/@inquirer/ansi": ["@inquirer/ansi@3.0.0", "", {}, "sha512-8pNussqb3nGqsQsCVy88QFufzJ6rd+S0oVbyGgAEnADlUgUGK2pmZa+jTKGLKLeaklgybN9e28ADhccrT/TAgQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/number/@inquirer/core/@inquirer/figures": ["@inquirer/figures@3.0.0", "", {}, "sha512-ky0IXEptzTbT/z8OhIbk2L/jl3VMHMsdROXZPgMgsrdZQrMaTumKVA9hydmSt9nJnhBTdDKY3yF5u1/0sBJQ4A=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/number/@inquirer/core/cli-width": ["cli-width@4.1.0", "", {}, "sha512-ouuZd4/dm2Sw5Gmqy6bGyNNNe1qt9RpmxveLSO7KcgsTnU7RXfsw+/bukWGo1abgBiMAic068rclZsO4IWmmxQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/number/@inquirer/core/mute-stream": ["mute-stream@4.0.0", "", {}, "sha512-gSrprq0fJ3EiOErzjdIZrjysVVmJ4uu1QWfCDss5LypA5OXvrMje5Ym5z6V6RLyJ2eF87lasX7t6a0AnFvZblg=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/number/@inquirer/core/signal-exit": ["signal-exit@4.1.0", "", {}, "sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/password/@inquirer/core/@inquirer/figures": ["@inquirer/figures@3.0.0", "", {}, "sha512-ky0IXEptzTbT/z8OhIbk2L/jl3VMHMsdROXZPgMgsrdZQrMaTumKVA9hydmSt9nJnhBTdDKY3yF5u1/0sBJQ4A=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/password/@inquirer/core/cli-width": ["cli-width@4.1.0", "", {}, "sha512-ouuZd4/dm2Sw5Gmqy6bGyNNNe1qt9RpmxveLSO7KcgsTnU7RXfsw+/bukWGo1abgBiMAic068rclZsO4IWmmxQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/password/@inquirer/core/mute-stream": ["mute-stream@4.0.0", "", {}, "sha512-gSrprq0fJ3EiOErzjdIZrjysVVmJ4uu1QWfCDss5LypA5OXvrMje5Ym5z6V6RLyJ2eF87lasX7t6a0AnFvZblg=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/password/@inquirer/core/signal-exit": ["signal-exit@4.1.0", "", {}, "sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/rawlist/@inquirer/core/@inquirer/ansi": ["@inquirer/ansi@3.0.0", "", {}, "sha512-8pNussqb3nGqsQsCVy88QFufzJ6rd+S0oVbyGgAEnADlUgUGK2pmZa+jTKGLKLeaklgybN9e28ADhccrT/TAgQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/rawlist/@inquirer/core/@inquirer/figures": ["@inquirer/figures@3.0.0", "", {}, "sha512-ky0IXEptzTbT/z8OhIbk2L/jl3VMHMsdROXZPgMgsrdZQrMaTumKVA9hydmSt9nJnhBTdDKY3yF5u1/0sBJQ4A=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/rawlist/@inquirer/core/cli-width": ["cli-width@4.1.0", "", {}, "sha512-ouuZd4/dm2Sw5Gmqy6bGyNNNe1qt9RpmxveLSO7KcgsTnU7RXfsw+/bukWGo1abgBiMAic068rclZsO4IWmmxQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/rawlist/@inquirer/core/mute-stream": ["mute-stream@4.0.0", "", {}, "sha512-gSrprq0fJ3EiOErzjdIZrjysVVmJ4uu1QWfCDss5LypA5OXvrMje5Ym5z6V6RLyJ2eF87lasX7t6a0AnFvZblg=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/rawlist/@inquirer/core/signal-exit": ["signal-exit@4.1.0", "", {}, "sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/search/@inquirer/core/@inquirer/ansi": ["@inquirer/ansi@3.0.0", "", {}, "sha512-8pNussqb3nGqsQsCVy88QFufzJ6rd+S0oVbyGgAEnADlUgUGK2pmZa+jTKGLKLeaklgybN9e28ADhccrT/TAgQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/search/@inquirer/core/cli-width": ["cli-width@4.1.0", "", {}, "sha512-ouuZd4/dm2Sw5Gmqy6bGyNNNe1qt9RpmxveLSO7KcgsTnU7RXfsw+/bukWGo1abgBiMAic068rclZsO4IWmmxQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/search/@inquirer/core/mute-stream": ["mute-stream@4.0.0", "", {}, "sha512-gSrprq0fJ3EiOErzjdIZrjysVVmJ4uu1QWfCDss5LypA5OXvrMje5Ym5z6V6RLyJ2eF87lasX7t6a0AnFvZblg=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/search/@inquirer/core/signal-exit": ["signal-exit@4.1.0", "", {}, "sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/select/@inquirer/core/cli-width": ["cli-width@4.1.0", "", {}, "sha512-ouuZd4/dm2Sw5Gmqy6bGyNNNe1qt9RpmxveLSO7KcgsTnU7RXfsw+/bukWGo1abgBiMAic068rclZsO4IWmmxQ=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/select/@inquirer/core/mute-stream": ["mute-stream@4.0.0", "", {}, "sha512-gSrprq0fJ3EiOErzjdIZrjysVVmJ4uu1QWfCDss5LypA5OXvrMje5Ym5z6V6RLyJ2eF87lasX7t6a0AnFvZblg=="],
+
+    "@crvouga/homelab/@inquirer/prompts/@inquirer/select/@inquirer/core/signal-exit": ["signal-exit@4.1.0", "", {}, "sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw=="],
 
     "eslint-plugin-lingui/@typescript-eslint/utils/@typescript-eslint/typescript-estree/minimatch/brace-expansion": ["brace-expansion@5.0.9", "", { "dependencies": { "balanced-match": "^4.0.2" } }, "sha512-ScQ4IuvIEF1TMlP7Zt+vjJ//9zlPb2SDcxWxM3bk8s6t6GGdJ7KO1dCcTidOPJKePW30LE/2cT7wCyPho9/Wxg=="],
   }
