@@ -19,9 +19,9 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@types/bun": "catalog:",
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "pdf-lib": "^1.17.1",
-    "playwright": "^1.65.1",
+    "playwright": "^1.65.2",
     "prettier": "catalog:",
     "typescript": "catalog:",
     "zod": "4.6.7"
