@@ -262,8 +262,6 @@ resource "github_actions_variable" "migration_ready" {
   value         = tostring(var.migration_ready)
 }
 
-# crvouga is a personal account, so distribute the dispatch credential to the
-# actual repositories instead of attempting to create organization secrets.
 resource "github_actions_secret" "dispatch" {
   for_each = setunion(
     toset([for service in local.config.services : split("/", service.github_repo)[1] if try(service.github_repo, null) != null]),

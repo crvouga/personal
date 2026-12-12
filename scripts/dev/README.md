@@ -1,6 +1,6 @@
 ## Machine setup: macOS, Windows and Linux
 
-This is the shared development setup for **crvouga/personal**. One versioned
+This is the shared development setup for **crvouga-organization/personal**. One versioned
 manifest, `mise.toml`, owns the developer tools; `mise.lock` and `.mise/locks/`
 own resolved artifacts and dependency graphs. Both bootstraps apply that same
 manifest to the current user globally. Other projects can override versions with
@@ -12,14 +12,14 @@ install the toolchain.
 macOS / Linux, in Bash (download first so the script is reviewable):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/crvouga/personal/main/scripts/dev/bootstrap.sh -o /tmp/workspace-bootstrap.sh
+curl -fsSL https://raw.githubusercontent.com/crvouga-organization/personal/main/scripts/dev/bootstrap.sh -o /tmp/workspace-bootstrap.sh
 bash /tmp/workspace-bootstrap.sh
 ```
 
 Native Windows, in x64 PowerShell (5.1 or newer):
 
 ```powershell
-Invoke-WebRequest https://raw.githubusercontent.com/crvouga/personal/main/scripts/dev/bootstrap.ps1 -OutFile "$env:TEMP\workspace-bootstrap.ps1"
+Invoke-WebRequest https://raw.githubusercontent.com/crvouga-organization/personal/main/scripts/dev/bootstrap.ps1 -OutFile "$env:TEMP\workspace-bootstrap.ps1"
 & "$env:TEMP\workspace-bootstrap.ps1"
 ```
 
@@ -256,7 +256,7 @@ without pulling or touching project dependencies; `personal workstation tools ch
 them. Sync is explicit; Git commits do not silently update other machines.
 
 Multiple development computers are kept in sync by
-[homelab](https://github.com/crvouga/homelab), run from this checkout at the
+[homelab](https://github.com/crvouga-organization/homelab), run from this checkout at the
 pinned `fleet.revision` with `fleet.json` (see [T3 project actions](#t3-project-actions)).
 Fleet machines get their toolchain from homelab's own pins, not from this file:
 when the global mise config carries homelab's marker, setup installs this
@@ -303,7 +303,7 @@ Actions: `warm`, `portfolio`,
 `workstation-net-fix-check`, `fleet-sync`, `fleet-preview`, `fleet-status`,
 `fleet-health`, `fleet-repair`, `fleet-t3-status`, `infra-cliproxy`.
 Workstation actions run the `personal workstation` command of the same name. The
-fleet actions and `infra-cliproxy` run [homelab](https://github.com/crvouga/homelab)
+fleet actions and `infra-cliproxy` run [homelab](https://github.com/crvouga-organization/homelab)
 at the commit pinned in `fleet.revision`, with this repository's `fleet.json`, through
 `scripts/dev/fleet.sh`. Label each T3 script `Domain: Command words` (`Homelab: Sync`,
 `Homelab: Preview`, `Homelab: Health`, `Workstation: Net check`, `Infra: Cliproxy model health`
@@ -336,7 +336,7 @@ remain per-machine prerequisites. Configuration actions affect the current machi
 ### Ubuntu T3 canary and console recovery
 
 Use MS-A2 for the first rollout of the managed T3 workload limits tracked in
-[homelab#629](https://github.com/crvouga/homelab/issues/629). Record the candidate
+[homelab#629](https://github.com/crvouga-organization/homelab/issues/629). Record the candidate
 revision and the worker's applied Homelab revision before and after the rollout.
 Use the candidate's `fleet:commands` catalog to confirm the worker-only apply
 procedure. A fleet-wide sync is the promotion step.
